@@ -2,7 +2,6 @@ package com.knowprogram.loans.controller;
 
 import com.knowprogram.loans.constants.LoansConstants;
 import com.knowprogram.loans.dto.ContactDto;
-import com.knowprogram.loans.dto.ContactDto;
 import com.knowprogram.loans.dto.ErrorResponseDto;
 import com.knowprogram.loans.dto.LoansDto;
 import com.knowprogram.loans.dto.ResponseDto;
@@ -48,15 +47,6 @@ public class LoansController {
     @Autowired
     private Environment environment;
 
-    @Value("${build.version}")
-    private String buildVersion;
-
-    @Autowired
-    private ContactDto contactDto;
-
-    @Autowired
-    private Environment environment;
-
     @Operation(summary = "Create Loan REST API", description = "REST API to create new Loan")
     @ApiResponses({@ApiResponse(responseCode = "201", description = "Loan created successfully"),
             @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(schema =
@@ -74,8 +64,8 @@ public class LoansController {
             @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(schema =
             @Schema(implementation = ErrorResponseDto.class)))})
     @GetMapping("/fetch")
-    public ResponseEntity<LoansDto> fetchLoanDetails(@RequestParam @Pattern(regexp = "[0-9]{10}", message = "Mobile " +
-            "Number should be 10 digits") String mobileNumber) {
+    public ResponseEntity<LoansDto> fetchLoanDetails(@RequestParam @Pattern(regexp = "[0-9]{10}", message =
+            "Mobile " + "Number should be 10 digits") String mobileNumber) {
         return ResponseEntity.status(HttpStatus.OK).body(loansService.fetchLoan(mobileNumber));
     }
 
