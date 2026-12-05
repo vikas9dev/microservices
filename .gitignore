@@ -88,3 +88,6 @@ Thumbs.db
 # # Ignore Kubernetes or Docker-related files
 # k8s/
 # docker-compose.override.yml
+
+# Ignore Captions
+**/captions/
