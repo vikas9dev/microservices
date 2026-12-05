@@ -33,7 +33,7 @@ So microservices will stay an in-demand skill for the next few years 🎯.
 | 13 | Package Kubernetes deployments 📦 | Helm (Kubernetes package manager) |
 | 14 | Create a Kubernetes cluster in the cloud and deploy everything there ☁️ | A cloud provider |
 
-![Microservices What we are Going To Build](/doc/images/Microservices_What_we_are_Going_To_Build.png)
+![Microservices What we are Going To Build](images/Microservices_What_we_are_Going_To_Build.png)
 
 *Figure 1: What we are Going To Build?*
 
@@ -59,7 +59,7 @@ A few decades ago, the popular choice was a **monolith**. In a monolithic applic
 
 Think of it as **one giant building**: every department shares the same walls, the same doors and the same foundation.
 
-![Monolithic Architecture](/doc/images/Monolithic_Architecture.png)
+![Monolithic Architecture](images/Monolithic_Architecture.png)
 
 #### ✅ Advantages of Monolithic Architecture
 
@@ -88,7 +88,7 @@ SOA brought one big idea: **stop mixing the UI and the backend — split them**.
 
 This breaks the tight coupling between the frontend and the backend. That alone was a big win.
 
-![SOA Architecture](/doc/images/SOA_Architecture.png)
+![SOA Architecture](images/SOA_Architecture.png)
 
 #### ✅ Advantages of SOA
 
@@ -118,7 +118,7 @@ The UI logic lives on its own. On the backend, we can run as many microservices 
 
 Think of a **food court** — a row of independent stalls. Each stall has its own kitchen, its own menu and its own staff. If one stall closes for the night, the others keep serving. **That independence is the whole point.**
 
-![Microservices Architecture](/doc/images/Microservices_Architecture.png)
+![Microservices Architecture](images/Microservices_Architecture.png)
 
 #### ✅ Advantages of Microservices
 
