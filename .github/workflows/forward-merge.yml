@@ -1,0 +1,89 @@
+# Forward-merge: carry every change on a course part branch into the next part.
+#
+# Part branches are named NN_<topic> (01_introducation, 02_containers_and_cloud_native, ...).
+# When branch NN changes, this opens (or updates) a PR from forward/NN-to-MM into the
+# branch with the next number MM. Merging that PR changes MM, which runs this workflow
+# again for MM -> the next part. New part branches are picked up automatically.
+#
+# Merge forward PRs with "Create a merge commit" (never squash or rebase), so Git
+# remembers what was already forwarded and the same conflicts do not come back.
+
+name: Forward merge
+
+on:
+  push:
+    branches:
+      - "[0-9][0-9]_*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: forward-merge-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out all branches
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Find the next part branch
+        id: next
+        run: |
+          src="${GITHUB_REF_NAME}"
+          num=$((10#${src:0:2}))
+          prefix=$(printf '%02d_' $((num + 1)))
+          dst=$(git for-each-ref --format='%(refname:lstrip=3)' "refs/remotes/origin/${prefix}*" | head -n 1)
+          if [ -z "$dst" ]; then
+            echo "No branch starting with ${prefix}. Nothing to forward."
+          fi
+          echo "src=$src" >> "$GITHUB_OUTPUT"
+          echo "dst=$dst" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the forward-merge PR
+        if: steps.next.outputs.dst != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ steps.next.outputs.src }}
+          DST: ${{ steps.next.outputs.dst }}
+        run: |
+          set -euo pipefail
+          fwd="forward/${SRC}-to-${DST}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git merge-base --is-ancestor "origin/${SRC}" "origin/${DST}"; then
+            echo "${DST} already contains everything from ${SRC}."
+            exit 0
+          fi
+
+          pr=$(gh pr list --head "$fwd" --base "$DST" --state open --json number --jq '.[0].number // empty')
+
+          if [ -n "$pr" ]; then
+            # A forward PR is already open: add the new commits to its branch.
+            git switch -c "$fwd" "origin/$fwd"
+            if git merge --no-edit "origin/${SRC}"; then
+              git push origin "$fwd"
+              echo "Updated PR #$pr."
+            else
+              git merge --abort
+              gh pr comment "$pr" --body "⚠️ New commits on \`${SRC}\` conflict with this branch. Merge \`${SRC}\` into \`${fwd}\` locally, resolve the conflicts, and push."
+            fi
+          else
+            # No open PR: start a fresh forward branch at the tip of SRC.
+            git push --force origin "refs/remotes/origin/${SRC}:refs/heads/${fwd}"
+            gh pr create --base "$DST" --head "$fwd" \
+              --title "Forward-merge ${SRC} into ${DST}" \
+              --body "$(printf '%s\n' \
+                "Automatic PR: brings the latest changes from \`${SRC}\` into \`${DST}\`." \
+                "" \
+                "- If GitHub shows conflicts, resolve them on \`${fwd}\`, not on \`${SRC}\`, so \`${SRC}\` stays clean." \
+                "- ⚠️ Merge with **Create a merge commit**. Do not squash or rebase, or the same conflicts come back next time." \
+                "- After the merge, the next forward PR (\`${DST}\` → next part) opens automatically.")"
+          fi
