@@ -204,7 +204,7 @@ Go to **[start.spring.io](https://start.spring.io)** — the official **Spring I
 | **Package name** | `com.knowprogram.accounts` | Generated from group + artifact — keep it |
 | **Packaging** | **Jar** | The app will later run in a Docker container and on Kubernetes |
 | **Configuration** | **YAML** | All properties are written in YAML |
-| **Java** | 17 | Minimum for Spring Boot 3. Do not use Java 8 or 11 — they force an old Spring Boot version |
+| **Java** | 25 | The latest LTS. Spring Boot 3 needs at least Java 17. Do not use Java 8 or 11 — they force an old Spring Boot version |
 
 > 💡 Use the **same package names, class names and project structure** in every microservice. Then it is easy to compare your code with the reference code and find a problem yourself.
 

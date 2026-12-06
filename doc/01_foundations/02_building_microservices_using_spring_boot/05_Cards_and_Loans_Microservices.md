@@ -94,7 +94,7 @@ In the `pom.xml`, I followed consistent naming conventions:
 <artifactId>loans</artifactId>
 <version>1.0.0</version>
 <name>Loans Microservice</name>
-<java.version>17</java.version>
+<java.version>25</java.version>
 ```
 
 Dependencies include Spring Boot Starter Web, Data JPA, Validation, Actuator, H2 Database, Lombok, SpringDoc OpenAPI, and DevTools — pretty much the same as Accounts Microservice to keep standards consistent.
