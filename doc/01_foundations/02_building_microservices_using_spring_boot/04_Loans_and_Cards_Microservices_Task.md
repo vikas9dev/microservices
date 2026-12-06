@@ -32,7 +32,7 @@ Create **two** projects at [https://start.spring.io](https://start.spring.io), o
 
   * Language: Java
   * Build Tool: Maven
-  * Spring Boot Version: 3.5.0
+  * Spring Boot Version: 3.5.16 (or a newer 3.5.x)
   * Group: `com.knowprogram`
   * Packaging: Jar
   * Java Version: 17
