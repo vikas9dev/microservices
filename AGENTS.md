@@ -58,14 +58,15 @@ The course is incremental. Each part branch builds on the previous one:
 **Every change to part NN must also reach every later part.** The workflow `.github/workflows/forward-merge.yml` does this:
 
 1. A PR merges into `NN_*`.
-2. The workflow opens (or updates) a PR from `forward/NN_…-to-MM_…` into the next part branch `MM_*`.
-3. A person reviews and merges it (merge commit). That triggers the next hop.
+2. The workflow opens a PR from `forward/NN_…-to-MM_…` into the next part branch `MM_*`.
+3. **No conflict:** the workflow merges that PR itself, with a merge commit, and goes on to the next part (`MM` → the one after). One run carries a change through every later part.
+4. **Conflict:** the workflow leaves the PR open, comments on it, and stops. A person resolves it and merges it by hand. That merge runs the workflow again for the remaining parts.
 
 Rules for forward PRs:
 
 - **Fix conflicts on the `forward/…` branch**, never on the source part branch. The source branch must not get code from later parts.
-- A change that only the later part needs (for example a Dockerfile update after a Java upgrade in part 01) also goes on the `forward/…` branch, before the merge.
-- The workflow never merges by itself. New `NN_*` branches are picked up automatically by their number prefix.
+- ⚠️ **"No conflict" does not mean "works".** A clean merge can still break a later part. For example, a Java upgrade in part 01 also needs a Java 25 Docker base image in part 02. After a change like that, check the later parts and fix them with a normal PR into each part branch.
+- New `NN_*` branches are picked up automatically by their number prefix.
 
 ## 4. Building and running
 
