@@ -541,13 +541,26 @@ Add the plugin **next to** `spring-boot-maven-plugin` (do not replace it):
     <groupId>com.google.cloud.tools</groupId>
     <artifactId>jib-maven-plugin</artifactId>
     <version>3.4.5</version>
+    <dependencies>
+        <!-- Jib 3.4.5 bundles an ASM that cannot read Java 25 classes (major version 69) -->
+        <dependency>
+            <groupId>org.ow2.asm</groupId>
+            <artifactId>asm</artifactId>
+            <version>9.8</version>
+        </dependency>
+    </dependencies>
     <configuration>
+        <from>
+            <image>eclipse-temurin:25-jre</image>
+        </from>
         <to>
             <image>vikas9dev/${project.artifactId}:s4</image>
         </to>
     </configuration>
 </plugin>
 ```
+
+⚠️ With Java 25, set `<from><image>` (Jib 3.4.5 only picks base images up to Java 21) and add a newer `asm` (9.8) so Jib can read Java 25 class files.
 
 Then build into local Docker (note the capital **B**):
 
