@@ -371,7 +371,7 @@ So the JAR alone cannot run on a machine without Java. In Docker, the **base ima
 3. **📝 Explain each instruction in this Dockerfile. 🔥**
 
 ```dockerfile
-FROM openjdk:17-jdk-slim
+FROM eclipse-temurin:25-jre
 COPY target/accounts-0.0.1-SNAPSHOT.jar accounts-0.0.1-SNAPSHOT.jar
 ENTRYPOINT [ "java", "-jar", "/accounts-0.0.1-SNAPSHOT.jar" ]
 ```
@@ -384,7 +384,7 @@ ENTRYPOINT [ "java", "-jar", "/accounts-0.0.1-SNAPSHOT.jar" ]
 
 | Instruction | What it does |
 |---|---|
-| `FROM` | Sets the **base image**. Our image starts on top of an image that already has Java 17. `slim` is a smaller variant. |
+| `FROM` | Sets the **base image**. Our image starts on top of an image that already has the Java 25 runtime (JRE). |
 | `COPY` | Copies a file **from the build context** (the `accounts` folder) **into the image**. First part = source on our machine. Second part = destination in the image (the root `/`). |
 | `ENTRYPOINT` | Sets the command that runs **when a container starts**. The path is `/accounts-…jar` because `COPY` put the JAR at the image root, not in `target/`. |
 
@@ -392,7 +392,7 @@ So the image has the two things the app needs: a **Java runtime** (from `FROM`) 
 
 💡 The JSON array form of `ENTRYPOINT` is the **exec form**. Docker runs the command directly, without a shell.
 
-⚠️ The `openjdk` image on Docker Hub is **deprecated**. Use an official vendor image such as **Eclipse Temurin** or **Amazon Corretto**. A JRE image (for example `eclipse-temurin:<version>-jre`) is enough, because the app is already compiled.
+⚠️ The base image's Java version must be the same as, or newer than, the version the JAR was compiled for (25 here). Avoid the deprecated `openjdk` image. A JRE image is enough, because the app is already compiled.
 
 ⚠️ `MAINTAINER` is deprecated. Use `LABEL` for metadata.
 
