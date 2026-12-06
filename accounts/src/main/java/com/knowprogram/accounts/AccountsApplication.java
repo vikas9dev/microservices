@@ -11,7 +11,25 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 
 @SpringBootApplication
 @EnableJpaAuditing(auditorAwareRef = "auditAwareImpl")
-@OpenAPIDefinition(info = @Info(title = "Accounts Microservice Rest API Documentation", version = "1.0", description = "Documentation Accounts API v1.0", contact = @Contact(name = "Vaibhav", email = "example@gmail.com", url = "https://www.knowprogram.com/"), license = @License(name = "Apache 2.0", url = "https://www.knowprogram.com/")), externalDocs = @ExternalDocumentation(url = "https://www.knowprogram.com/"))
+@OpenAPIDefinition(
+    info = @Info(
+        title = "Accounts Microservice Rest API Documentation",
+        version = "1.0",
+        description = "Documentation Accounts API v1.0",
+        contact = @Contact(
+            name = "Vaibhav",
+            email = "example@gmail.com",
+            url = "https://github.com/vikas9dev/microservices"
+        ),
+        license = @License(
+            name = "Apache 2.0",
+            url = "https://www.knowprogram.com/"
+        )
+    ),
+    externalDocs = @ExternalDocumentation(
+        url = "https://github.com/vikas9dev/microservices"
+    )
+)
 public class AccountsApplication {
 
     public static void main(String[] args) {
