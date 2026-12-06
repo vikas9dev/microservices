@@ -6,7 +6,9 @@ This folder holds the **interview Q&A for every section of the microservices cou
 |---|---|
 | `01_Building_MS_QnA.md` | 02 Building microservices using Spring Boot |
 | `02_Right_Sizing_QnA.md` | 03 Right-sizing microservices |
-| `03_…_QnA.md` onwards | The next sections, in course order |
+| `03_Docker_QnA.md` | 04 Docker |
+| `04_Cloud_Native_QnA.md` | 05 Cloud-native & 15-factor |
+| `05_…_QnA.md` onwards | The next sections, in course order |
 
 ## 1. Follow the Java repo's Q&A standard
 
