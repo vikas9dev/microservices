@@ -183,7 +183,18 @@ This is the real block from `cards/pom.xml`:
     <groupId>com.google.cloud.tools</groupId>
     <artifactId>jib-maven-plugin</artifactId>
     <version>3.4.5</version>
+    <dependencies>
+        <!-- Jib 3.4.5 bundles an ASM that cannot read Java 25 classes (major version 69) -->
+        <dependency>
+            <groupId>org.ow2.asm</groupId>
+            <artifactId>asm</artifactId>
+            <version>9.8</version>
+        </dependency>
+    </dependencies>
     <configuration>
+        <from>
+            <image>eclipse-temurin:25-jre</image>
+        </from>
         <to>
             <image>vikas9dev/${project.artifactId}:s4</image>
         </to>
@@ -193,6 +204,8 @@ This is the real block from `cards/pom.xml`:
 
 - `<to><image>` is the target image name.
 - `${project.artifactId}` becomes `cards` at build time.
+- `<from><image>` is the base image. Jib 3.4.5 picks a base image by itself only up to Java 21. For Java 25 we must set it, or the build fails with *"Your project is using Java 25 but the base image is for Java 21"*.
+- The extra `asm` dependency lets Jib read Java 25 class files. Without it the build fails with *"Unsupported class file major version 69"*. This is the fix from the Jib FAQ.
 
 ### Step 2 — Build the image into local Docker
 

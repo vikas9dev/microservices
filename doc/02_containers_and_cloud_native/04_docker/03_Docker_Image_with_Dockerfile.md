@@ -161,7 +161,7 @@ This is the real `accounts/Dockerfile` in this repo:
 
 ```dockerfile
 # Start with a base image containing Java runtime
-FROM openjdk:17-jdk-slim
+FROM eclipse-temurin:25-jre
 
 # Add the application's jar to the image
 COPY target/accounts-0.0.1-SNAPSHOT.jar accounts-0.0.1-SNAPSHOT.jar
@@ -174,7 +174,7 @@ ENTRYPOINT [ "java", "-jar", "/accounts-0.0.1-SNAPSHOT.jar" ]
 
 | Instruction | Value in our file | What it does | Why we need it |
 |---|---|---|---|
-| `FROM` | `openjdk:17-jdk-slim` | Sets the **base image**. Our image starts on top of an image that already has Java 17. | Our app is a Java app. We do not install Java by hand; we reuse an image that has it. `slim` means a smaller variant. |
+| `FROM` | `eclipse-temurin:25-jre` | Sets the **base image**. Our image starts on top of an image that already has the Java 25 runtime. | Our app is a Java app. We do not install Java by hand; we reuse an image that has it. The Java version must be the same as, or newer than, `<java.version>` in `pom.xml` (25). |
 | `COPY` | `target/accounts-0.0.1-SNAPSHOT.jar accounts-0.0.1-SNAPSHOT.jar` | Copies a file **from the build context** (our `accounts` folder) **into the image file system**. First part = source on our machine. Second part = destination in the image (the root `/`). | Puts our application code inside the image. |
 | `ENTRYPOINT` | `[ "java", "-jar", "/accounts-0.0.1-SNAPSHOT.jar" ]` | Sets the command that runs **when a container starts** from this image. | Starts the Spring Boot app. The path is `/accounts-…jar` because `COPY` placed the JAR at the image root, not in `target/`. |
 
@@ -196,10 +196,11 @@ LABEL "org.opencontainers.image.authors"="vikas9dev"
 
 | Base image | Contains | When to use |
 |---|---|---|
-| `openjdk:17-jdk-slim` (our repo) | Full JDK 17 (compiler + runtime), slim OS | Works, but the JDK is more than we need to only **run** a JAR. |
-| `eclipse-temurin:<version>-jre` | Only the Java **runtime** (JRE) | A good runtime choice. The app is already compiled, so we do not need the compiler inside the image. |
+| `eclipse-temurin:25-jre` (our repo) | Only the Java 25 **runtime** (JRE) | ✅ The app is already compiled, so we do not need the compiler inside the image. Smaller and safer. |
+| `eclipse-temurin:25-jdk` | Full JDK 25 (compiler + runtime) | Only if something inside the container must compile code. |
+| `openjdk:17-jdk-slim` (old) | Full JDK 17 | ❌️ Deprecated image, and Java 17 cannot run a JAR compiled for Java 25. |
 
-> ⚠️ The `openjdk` image on Docker Hub is **deprecated**. Official vendor images such as **Eclipse Temurin** or **Amazon Corretto** are the common replacements. When you pick an image on hub.docker.com, prefer an **official image** with many downloads, and pick an exact **tag** (for example `17-jre`). A tag selects one version of an image.
+> ⚠️ The `openjdk` image on Docker Hub is **deprecated**. Official vendor images such as **Eclipse Temurin** or **Amazon Corretto** are the common replacements. When you pick an image on hub.docker.com, prefer an **official image** with many downloads, and pick an exact **tag** (for example `25-jre`). A tag selects one version of an image.
 
 > 🎯 **Remember:** a Dockerfile does **not** create a container. It holds the instructions Docker uses to build an **image**. We create containers from that image later.
 
