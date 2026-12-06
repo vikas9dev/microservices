@@ -153,7 +153,7 @@ The old way was to download JAR files by hand and add them to the classpath. Wit
 
 **Example:** you add `spring-boot-starter-web` to `pom.xml`. Maven pulls it and everything it needs. You never copy a JAR by hand.
 
-✅ **In our microservices:** each service declares its dependencies in its own `pom.xml` (Spring Boot 3.5.0, Java 25). Maven builds one fat JAR, for example `accounts-0.0.1-SNAPSHOT.jar`, which goes into the image.
+✅ **In our microservices:** each service declares its dependencies in its own `pom.xml` (Spring Boot 3.5.16, Java 25). Maven builds one fat JAR, for example `accounts-0.0.1-SNAPSHOT.jar`, which goes into the image.
 
 ### Factor 4 — Design, Build, Release, Run
 
