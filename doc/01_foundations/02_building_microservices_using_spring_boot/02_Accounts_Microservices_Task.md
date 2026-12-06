@@ -19,7 +19,7 @@ Develop a robust Spring Boot microservice named `Accounts Microservice`. This se
 
   * Language: Java
   * Build Tool: Maven
-  * Spring Boot Version: 3.5.0
+  * Spring Boot Version: 3.5.16 (or a newer 3.5.x)
   * Group: `com.knowprogram`
   * Artifact: `accounts`
   * Name: `accounts`

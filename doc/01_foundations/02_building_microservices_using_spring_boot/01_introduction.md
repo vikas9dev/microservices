@@ -196,7 +196,7 @@ Go to **[start.spring.io](https://start.spring.io)** — the official **Spring I
 |---|---|---|
 | **Project** | Maven | The build tool used in the whole course |
 | **Language** | Java | — |
-| **Spring Boot** | 3.5.0 | Pick the latest **stable** version available to you |
+| **Spring Boot** | 3.5.16 | Use **3.5.16 or a newer 3.5.x**. See the note below the table |
 | **Group** | `com.knowprogram` | Base package for the whole course |
 | **Artifact** | `accounts` | First of the three EazyBank microservices (accounts, loans, cards) |
 | **Name** | `accounts` | — |
@@ -205,6 +205,8 @@ Go to **[start.spring.io](https://start.spring.io)** — the official **Spring I
 | **Packaging** | **Jar** | The app will later run in a Docker container and on Kubernetes |
 | **Configuration** | **YAML** | All properties are written in YAML |
 | **Java** | 25 | The latest LTS. Spring Boot 3 needs at least Java 17. Do not use Java 8 or 11 — they force an old Spring Boot version |
+
+> ⚠️ **Why 3.5.16 and not 3.5.0?** Part 02 builds a Docker image with `mvn spring-boot:build-image` (Buildpacks). Spring Boot 3.5.0 talks to Docker with an old API version (1.24). Docker Engine 29 and newer accept only API 1.40 or newer, so the build fails with *"client version 1.24 is too old"*. Spring Boot 3.5.16 works with new Docker versions. It is a patch release, so the code does not change.
 
 > 💡 Use the **same package names, class names and project structure** in every microservice. Then it is easy to compare your code with the reference code and find a problem yourself.
 
