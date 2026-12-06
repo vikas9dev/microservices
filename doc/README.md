@@ -1,9 +1,10 @@
 # Microservices with Spring Boot, Docker and Kubernetes — Notes
 
-The course has 21 chapters. These notes group them into **8 parts**. Each part solves one kind of problem.
+The course has 21 chapters. These notes group them into **8 parts**, after a short **00 Prerequisites** setup part. Each part solves one kind of problem.
 
 | Part | Chapters | Lectures | Theme |
 |---|---|---|---|
+| [00 Prerequisites](00_prerequisites/) | [Java 25](00_prerequisites/01_Java_25.md) · [Maven](00_prerequisites/02_Maven.md) | — | Tools to install before you start |
 | [01 Foundations](01_foundations/) | [01 Introduction](01_foundations/01_introduction/) · [02 Building microservices using Spring Boot](01_foundations/02_building_microservices_using_spring_boot/) · [03 Right-sizing microservices](01_foundations/03_right_sizing_microservices/) | 37 | What microservices are, and building the first three services |
 | [02 Containers & Cloud-Native](02_containers_and_cloud_native/) | [04 Docker](02_containers_and_cloud_native/04_docker/) · [05 Cloud-native & 15-factor](02_containers_and_cloud_native/05_cloud_native_and_15_factor/) | 27 | Packaging and running services anywhere |
 | [03 Configuration & Data](03_configuration_and_data/) | [06 Configuration management](03_configuration_and_data/06_configuration_management/) · [07 MySQL database](03_configuration_and_data/07_mysql_database/) | 32 | Config outside the code, and a real database |
