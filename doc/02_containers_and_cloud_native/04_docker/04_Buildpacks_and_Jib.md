@@ -78,6 +78,14 @@ The app must be packaged as a **JAR**. JAR is Maven's default packaging, so you 
 
 A Spring Initializr project already has this plugin. Its **`build-image`** goal builds an OCI image with Cloud Native Buildpacks. You only add the **image name** inside `<configuration>`.
 
+> ⭐ **The only lines you add:**
+>
+> ```xml
+> <image>
+>     <name>vikas9dev/${project.artifactId}:s4</name>
+> </image>
+> ```
+
 This is the real plugin block from `loans/pom.xml`:
 
 ```xml
