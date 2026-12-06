@@ -69,7 +69,7 @@ Rules for forward PRs:
 
 ## 4. Building and running
 
-- **Java 25**, Spring Boot 3.5.0, Maven. There is no Maven wrapper (`mvnw`) yet — use a local `mvn`.
+- **Java 25**, Spring Boot 3.5.0, Maven. There is no Maven wrapper (`mvnw`) yet — use a local `mvn`. Setup guides: [`doc/00_prerequisites/`](doc/00_prerequisites/).
 - Make sure `JAVA_HOME` points to a JDK 25 before building.
 - Base package: `com.knowprogram`. Ports: accounts **8080**, loans **8090**, cards **9000**.
 
