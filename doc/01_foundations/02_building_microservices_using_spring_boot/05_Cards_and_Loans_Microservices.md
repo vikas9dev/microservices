@@ -1,5 +1,9 @@
 # Cards and Loans Microservices
 
+> [!NOTE]
+> **This is the PROCESS document.** It shows *how* to build the Loans and Cards microservices step by step, with code.  
+> The task list (*what* to build, as a checklist) is in [04 — Loans and Cards Microservices Task](04_Loans_and_Cards_Microservices_Task.md).
+
 ## 1. 🔥 Your Next Challenge: Build Cards and Loans Microservices with the Same Standards!
 
 Congrats! 🎉 We’ve completed the **Accounts Microservice** business logic along with all the key standards we discussed. Now, it's your turn to **build the Cards and Loans Microservices** following the *same* guidelines and best practices. Let me walk you through the process so you can get started confidently! 🚀
@@ -75,13 +79,11 @@ Also, I’ve included important links for your reference:
 
 Everything you need to succeed is there! 📚
 
-I hope this gives you a clear path forward for your assignment. Take your time, explore the repo, and build those Cards and Loans microservices with confidence. I’ll be explaining the code and deeper concepts for these microservices in upcoming lectures. Until then, happy coding! 👋✨
-
 ---
 
-## 2. ## 🚀 Building and Testing the Loans Microservice: A Quick Walkthrough
+## 2. 🚀 Building and Testing the Loans Microservice: A Quick Walkthrough
 
-I hope you’ve had success building the **Loans** and **Cards** microservices! If not, no worries — I’m here to walk you through everything quickly. Make sure to **download the code from the GitHub repo** and set it up in your IDE so you can test the microservices using Postman by sending requests and validating responses. 🛠️
+Download the code from the GitHub repo and set it up in your IDE, so you can test the microservices with Postman by sending requests and checking the responses. 🛠️
 
 ### Project Setup & Dependencies 📦
 
@@ -184,7 +186,7 @@ public ResponseEntity<String> createLoan(@RequestParam String mobileNumber) {
 
 ### Service Layer & Business Logic 💼
 
-The `LoanServiceImpl` implements logic similar to Accounts:
+The `LoansService` class implements logic similar to Accounts:
 
 * Check if loan exists by mobile number, throw exception if yes
 * Generate random 2-digit loan number, set default loan type & amounts
@@ -205,7 +207,7 @@ All API endpoints return clear validation errors and handle exceptions gracefull
 
 * Invalid input like negative numbers or invalid mobile numbers triggers validation errors
 * Lookup failures return `ResourceNotFoundException` with meaningful messages
-* Postman tests confirm 201, 200, 417, and 404 responses work as expected
+* Postman tests confirm 201, 200, 500, and 404 responses work as expected
 
 ### Testing with Postman 🧪
 
@@ -217,13 +219,11 @@ POST http://localhost:8090/api/create?mobileNumber=9999999999
 
 Then fetch, update, and delete loans using the same mobile number. Always use the same mobile number across Accounts, Loans, and Cards services for smooth integration.
 
-By repeatedly building and testing these microservices, you’ll internalize best practices, coding standards, and architecture patterns. Next up: **Cards Microservice**, which follows a very similar structure and logic. Stay tuned! 🙌
-
-If you want, you can skip the next lecture if you're confident — but repetition helps solidify these concepts deeply. Thanks for following along, and see you in the next session! 👋
+By repeatedly building and testing these microservices, you’ll internalize best practices, coding standards, and architecture patterns.
 
 ---
 
-## 3. ## 🚀 Quick Guide to Setting Up and Understanding the Cards Microservice
+## 3. 🚀 Quick Guide to Setting Up and Understanding the Cards Microservice
 
 In this section, we’ll rapidly walk through the **Cards Microservice** setup and code explanation. Since we’ve covered similar steps for the Accounts and Loans microservices, this will be a streamlined overview focusing on the essentials. Let’s dive in! ⚡
 
@@ -334,10 +334,10 @@ Basic snippet:
 ```java
 @RestController
 @RequestMapping("/api")
+@RequiredArgsConstructor
 public class CardsController {
 
-  @Autowired
-  private CardService cardService;
+  private final CardsService cardService;
 
   @PostMapping("/create")
   public ResponseEntity<?> createCard(@RequestParam String mobileNumber) {
@@ -356,7 +356,7 @@ public class CardsController {
 
 ### 7. Service Layer 💼
 
-`CardServiceImpl` implements business logic:
+The `CardsService` class implements business logic:
 
 * **Create Card:** Check if a card exists for the mobile number. If yes, throw an exception; if no, generate a new 12-digit random card number, set default credit limit (`100,000`), and save.
 * **Fetch Card:** Retrieve card by mobile number or throw ResourceNotFoundException.
@@ -400,6 +400,6 @@ You can test validation errors by sending invalid data (e.g., wrong card number 
 * Build and run your application in debug mode on port **9000**.
 * Access Swagger UI at `http://localhost:9000/swagger-ui/index.html` to explore the Cards APIs documentation.
 
-🎉 With this, your **Cards Microservice** is complete and aligned with the standards established for the course! Take your time to explore each microservice, test all endpoints thoroughly, and understand the codebase deeply. This foundation will prepare you for more advanced concepts ahead. Enjoy the learning journey — and yes, don’t forget to take a well-deserved break! ☕️✨
+🎉 With this, your **Cards Microservice** is complete and aligned with the standards established for the course!
 
 ---

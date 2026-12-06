@@ -1,234 +1,57 @@
 # Building Microservices using Spring Boot
 
-## 1. 🚀 The First Challenge in Building Microservices (And How to Solve It) 🧱➡️☁️
+> [!NOTE]
+> **This is the PROCESS document.** It shows *how* to build the Accounts microservice step by step, with code.  
+> The task list (*what* to build, as a checklist) is in [02 — Accounts Microservices Task](02_Accounts_Microservices_Task.md).
 
-In the previous lectures, we explored **what microservices are** and how they differ from **monolithic** and **SOA** architectures 🏗️🆚🧩. By now, it's clear that microservices offer a lot of advantages — flexibility, scalability, independent deployment, and more 🔄⚙️💡.
+## Contents
 
-But here comes the next big question: **How do we actually build microservices in real-world projects?** 🤔 At the end of the day, some brilliant developer (like you! 👨‍💻👩‍💻) has to write the code, usually using a backend language like **Java**.
+**Project setup**
 
-Throughout this course, we’ll introduce several real-world challenges that developers often face while building microservices — and more importantly, I’ll show you the best practices and solutions to overcome them 🛠️✅.
+- [1. Creating Your First REST API in Spring Boot: Hello World Example](#1--creating-your-first-rest-api-in-spring-boot-hello-world-example-)
+- [2. Setting Up Database Configuration with YAML & H2 Console in Spring Boot](#2--setting-up-database-configuration-with-yaml--h2-console-in-spring-boot)
+- [3. LOMBOK ISSUE IN INTELLIJ IDEA](#3--lombok-issue-in-intellij-idea)
 
-Let’s begin with **Challenge #1: How do we efficiently build and deploy microservices?**
+**Data layer: entities and DTOs**
 
-In traditional web applications (like monoliths), we usually:
+- [4. Creating Entity Classes & Repositories with Spring Data JPA](#4--creating-entity-classes--repositories-with-spring-data-jpa)
+- [5. Understanding the DTO Pattern in Web Applications](#5--understanding-the-dto-pattern-in-web-applications-)
+- [6. Creating DTO Classes for the Accounts Microservice](#6--creating-dto-classes-for-the-accounts-microservice-)
 
-* Write all our code in Java 🧾
-* Package it as a **WAR** or **EAR** file 📦
-* Deploy it manually to a web server like **Tomcat** 🔁
+**CRUD APIs**
 
-This process is **time-consuming** and doesn’t scale well. Imagine doing this for **hundreds or even thousands of microservices** — it would be chaotic and nearly impossible to manage! 😵‍💫
+- [7. Building the Core Business Logic in Accounts Microservice](#7--building-the-core-business-logic-in-accounts-microservice)
+- [8. Implementing Customer Registration with Exception Handling in Spring Boot](#8--implementing-customer-registration-with-exception-handling-in-spring-boot)
+- [9. Building a REST API to Fetch Customer & Account Details by Mobile Number](#9--building-a-rest-api-to-fetch-customer--account-details-by-mobile-number-)
+- [10. Building the Update Account Details API in the Accounts Microservice](#10--building-the-update-account-details-api-in-the-accounts-microservice-)
+- [11. Building the DELETE API in the Accounts Microservice](#11--building-the-delete-api-in-the-accounts-microservice)
 
-So, what’s the solution? Let’s count to five while you guess... 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 🎯
+**Errors and validation**
 
-### 🪄 The Answer is: **Spring Boot**
+- [12. Handling Runtime Exceptions with Global Exception Handler in Spring Boot](#12--handling-runtime-exceptions-with-global-exception-handler-in-spring-boot)
+- [13. Enforcing Input Validations in REST APIs with Spring Boot](#13--enforcing-input-validations-in-rest-apis-with-spring-boot)
+- [19. Status Code for Failed Update and Delete Operations](#19--status-code-for-failed-update-and-delete-operations)
 
-**Spring Boot** is the framework that solves this exact problem. With Spring Boot, we can:
+**Auditing**
 
-* Rapidly develop microservices using minimal configuration 🏃‍♂️💻
-* Skip the manual packaging and server deployment ❌📦
-* Use embedded servers like **Tomcat** for faster deployment ⚡
-* Seamlessly integrate with CI/CD pipelines for **automated deployment** 🚀
+- [14. Automating Metadata Auditing with Spring Data JPA in AccountsMicroservices](#14--automating-metadata-auditing-with-spring-data-jpa-in-accountsmicroservices)
 
-💡 Throughout this course, we’ll use **Spring Boot** to build all our microservices. Don’t worry — I’ll explain every concept clearly, from creating REST endpoints to managing configurations.
+**API documentation (springdoc OpenAPI)**
 
-But here’s a small heads-up: If you're completely new to **Spring Framework** and concepts like *Beans*, *Autowiring*, *Spring MVC*, or *Spring Security*, I highly recommend brushing up on the basics first 📚.
+- [15. Documenting REST APIs in AccountsMicroservice with Spring Doc OpenAPI](#15--documenting-rest-apis-in-accountsmicroservice-with-spring-doc-openapi-)
+- [16. Enhancing REST API Documentation with OpenAPI Annotations in Spring Boot](#16--enhancing-rest-api-documentation-with-openapi-annotations-in-spring-boot)
+- [17. Enhancing REST API Documentation with @Tag, @Operation & @ApiResponse Annotations](#17--enhancing-rest-api-documentation-with-tag-operation--apiresponse-annotations)
+- [18. Enhancing Schema Object Documentation with @Schema Annotation for Clearer APIs](#18--enhancing-schema-object-documentation-with-schema-annotation-for-clearer-apis)
 
-Of course, you can take **any course** you like — what matters is that you’re **confident with Spring** before diving deep into microservices 🔍.
+**Reference**
 
-Once you’re comfortable with the basics, you’re all set to join us in the exciting journey of building real-world microservices with Spring Boot 🎉💼
-
----
-
-## 2. 🌱 Introduction to Spring Boot: The Ultimate Framework for Java Microservices 🚀
-
-We talked about one of the key challenges developers face when building microservices — and we also saw how **Spring Boot** is the best solution to overcome that 🧱➡️⚙️. So now you might be wondering: **What exactly is Spring Boot, and why is it the top choice for building Java-based microservices?** Let’s dive in! 🏊‍♂️
-
-Spring Boot is a powerful framework built on top of the **Spring Framework**. It simplifies the process of developing and deploying Java web applications — especially microservices — by reducing the need for complex configurations and boilerplate code 🎯📉. With Spring Boot, you can focus on your **business logic** while the framework takes care of the heavy lifting — like packaging, running, and deploying your app inside an **embedded server** like Tomcat 🚀📦.
-
-This means every microservice you build becomes a **self-contained, executable JAR** (also known as a **fat jar** or **uber jar**), bundled with everything it needs to run — no need for separate servers like Tomcat, Jetty, or JBoss! 🗃️🔥
-
-Let’s break down the key advantages of using Spring Boot for microservices:
-
-🔧 **Auto Configuration & Dependency Injection**
-Spring Boot provides out-of-the-box support for common configurations. As soon as you start building a web app, it automatically sets up things like embedded Tomcat on port 8080 — saving you a ton of setup time! If the default settings don't suit your needs, you can easily override them using properties 🛠️🧩.
-
-🔥 **Embedded Web Servers**
-Forget installing and managing external servers. Spring Boot apps run with embedded servers like Tomcat, Jetty, or Undertow. This makes your services portable, lightweight, and cloud-ready ☁️📦.
-
-📊 **Production-Ready Features**
-Spring Boot comes with **Actuator**, a built-in toolkit that exposes application health checks, metrics, and configurations with zero effort. Monitoring, debugging, and managing your services becomes effortless 👀📈.
-
-⚡ **Quick Project Bootstrap with Starters**
-Gone are the days of manually adding and configuring dozens of dependencies. With Spring Boot **starter projects**, you just declare what you need — like MySQL, Kafka, or Redis — and it handles the rest 🔌📦. This drastically improves development speed and consistency across projects.
-
-☁️ **Cloud Native & DevOps Friendly**
-Spring Boot apps are **cloud-ready** by design. You can easily **containerize** them using Docker 🐳, deploy them to Kubernetes ☸️, or host them on cloud platforms like AWS, Azure, or GCP 🌍. Later in the course, you’ll learn how to build containers and deploy your microservices to a real Kubernetes cluster.
-
-🛠️ **Simplified Architecture**
-Let’s visualize the shift:
-In traditional monolithic apps, you needed:
-
-* Java Runtime (JVM) 🖥️
-* External web servers (Tomcat, Jetty, etc.) ⚙️
-* WAR/EAR packaging and manual deployments 📂🛠️
-
-With Spring Boot, you only need:
-
-* Java Runtime (JVM)
-* A **fat jar** that includes the embedded server and all dependencies
-  Just run the jar, and your microservice is live! 🏁✨
-
-This simplification doesn’t just make life easier for developers — it also reduces the operational burden on **DevOps** and **platform teams**, who no longer need to manage server environments for each service 🧑‍💼🤝👨‍💻.
-
-To sum it up: **Spring Boot is modern, efficient, cloud-friendly, and perfect for building scalable microservices**. As we progress through this course, you'll see these advantages in action through hands-on demos and real-world examples 💡🧪.
-
-Don’t worry if you’re still new to Spring Boot — I’ll walk you through everything step-by-step. By the end of the course, you'll be fully confident in using it to build powerful microservices. See you in the next lecture! 👋😊
+- [20. Essential Spring Boot Annotations & Classes for Building REST APIs](#20--essential-spring-boot-annotations--classes-for-building-rest-apis)
 
 ---
 
-## 3. 🔗 Understanding REST Services: The Backbone of Microservices Communication 🧩
+## 1. 🚀 Creating Your First REST API in Spring Boot: Hello World Example 🌍
 
-When we talk about building microservices using frameworks like Spring Boot, we're essentially talking about building **RESTful services** behind the scenes 🌐. After all, what *is* a microservice? It’s a small, independent service that exposes its business functionality via APIs — typically through **REST APIs** — to other services or frontend applications 💬➡️🖥️.
-
-REST services enable **synchronous communication** between systems — meaning when one application calls a microservice, it waits for the response before proceeding ⏳➡️✅. While asynchronous communication using tools like Kafka or RabbitMQ is also common (and we'll explore that later in the course), REST is the most widely used pattern — and it's our starting point 🚦📬.
-
-### 🧾 What is a REST Service?
-
-REST (Representational State Transfer) is an architectural style that works over the **HTTP protocol**. Compared to older SOAP-based services, REST is **lightweight**, primarily because it uses **JSON** for data exchange instead of verbose XML ⚖️📉. This makes it ideal for modern web and mobile applications.
-
-When building a REST service, you expose **endpoints** that can be invoked by clients (like a browser, mobile app, or another backend service). These endpoints map to various operations — for example, creating or retrieving data — and are defined using standard HTTP methods 📡💻.
-
-REST APIs are everywhere:
-
-* A frontend UI (React, Angular, etc.) talks to your backend via REST.
-* Two microservices talk to each other through REST.
-* Even third-party apps can consume your service through RESTful endpoints 🔄🌍.
-
-### 🔁 CRUD Operations and HTTP Methods
-
-At the heart of REST lies **CRUD** — Create, Read, Update, and Delete. Each of these operations maps to a specific HTTP method:
-
-🆕 **POST** — Used to **create** new data
-📖 **GET** — Used to **read** or retrieve data
-✏️ **PUT**/**PATCH** — Used to **update** existing data
-🗑️ **DELETE** — Used to **remove** data
-
-The difference between **PUT** and **PATCH** is that PUT updates the **entire resource**, while PATCH updates **specific fields** 🔍.
-
-Using these methods correctly ensures your APIs follow widely accepted web standards, which improves readability, usability, and interoperability 🧭.
-
-### 🛡️ Input Validation is a Must
-
-Don’t rely on the client to validate inputs — that’s risky 😬. REST APIs should perform **server-side input validation** to protect against invalid or malicious requests. Whether the client is a browser, mobile app, or another server, your backend must verify every input carefully ✅🔐.
-
-### ⚠️ Handle Exceptions Gracefully
-
-REST APIs must also provide **meaningful error responses**. If something goes wrong — whether it's a business logic issue or a system error — always send clear, well-structured messages back to the client 📛📬. This saves time, improves debugging, and avoids painful support calls 😵📞.
-
-### 📝 Document Your APIs (Seriously!)
-
-When your system has **hundreds or even thousands of REST endpoints**, documentation is critical 📚. Standards like **OpenAPI** and **Swagger** help you:
-
-* Define request/response formats
-* List all available endpoints
-* Share validation rules
-* Make life easier for your consumers (both internal and external) 🗺️
-
-Without good documentation, client teams will constantly reach out with basic questions — draining your time and increasing onboarding friction. Well-documented APIs = happier developers and smoother collaboration 🤝✨.
-
-To summarize, building RESTful services is the foundation of microservices architecture — and doing it right involves following some important standards:
-
-* ✅ Correct usage of HTTP methods
-* 🛡️ Strong input validation
-* ⚠️ Proper exception handling
-* 📘 Thorough documentation
-
-In the upcoming lectures, 👋 I’ll walk you through building REST services with **Spring Boot** while implementing all of these best practices. Get ready to build robust, production-ready APIs! 💪🚀
-
----
-
-## 4. 🚀 Getting Started with Spring Boot Microservices: Hands-On Guide
-
-Finally, it’s time to get our hands dirty by creating microservices using the powerful **Spring Boot framework**! Building RESTful web applications or microservices with Spring Boot is super easy and fast. Let me walk you through the first step.
-
-Head over to [Spring Initializer - https://start.spring.io](https://start.spring.io), the official Spring Boot project initializer. Here, you configure your project settings like language, build tool, Spring Boot version, and dependencies.
-
-### Step 1: Choose Your Project Setup
-
-* **Language:** Java
-* **Build Tool:** Maven
-* **Spring Boot Version:** 3.5.0 (always pick the latest stable version)
-* **Group:** `com.knowprogram`
-* **Artifact:** `accounts` (since we’re starting with the Accounts microservice for our People Bank example)
-* **Name:** `accounts`
-* **Description:** `Microservice for accounts`
-* **Package Name:** auto-generated as `com.knowprogram.accounts`
-* **Packaging:** Jar (ideal for Spring Boot microservices and containerization)
-* **Java Version:** 17 (minimum requirement for Spring Boot 3+; do not use 8 or 11)
-
-```plaintext
-Group: com.knowprogram  
-Artifact: accounts  
-Packaging: Jar  
-Java Version: 17  
-```
-
-### Step 2: Select Dependencies
-
-Add these essential dependencies for your microservice:
-
-* **Spring Web:** Provides all you need to build REST APIs with embedded Tomcat server.
-* **H2 Database:** In-memory database, easy to start without external installations. (Later, we will switch to MySQL with Docker.)
-* **Spring Data JPA:** Simplifies database operations and ORM support.
-* **Spring Boot Actuator:** For monitoring and managing your microservice (health checks, metrics).
-* **Spring Boot DevTools:** Enhances developer productivity with automatic restarts and live reloads during development (only works in dev mode).
-* **Lombok:** Reduces boilerplate code like getters/setters with simple annotations.
-* **Validation:** Enables standard request validation on incoming data.
-
-### Why follow the exact group, artifact, and package naming?
-
-Many learners face issues when their project structure or naming diverges from the tutorial. To help you troubleshoot faster and compare code easily, please **stick to the exact naming conventions and package structures** I use in this course.
-
-### Step 3: Generate and Import the Project
-
-Click **Generate** on start.spring.io, and a ZIP file (e.g., `accounts.zip`) will download. Extract it into your workspace folder, for example:
-
-```bash
-/workspace/microservices/section2/accounts
-```
-
-Open the project in your favorite IDE (I recommend **IntelliJ IDEA Community Edition** — free and widely used):
-
-* Open IntelliJ IDEA → File → Open → Navigate to your extracted folder → Open
-* When prompted with “Maven build script found,” click **Load** to enable Maven support
-* Verify the Maven projects tab shows your project correctly.
-
-Go inside the project and run `mvn clean install` to build the project.
-
-### Step 4: Explore the Project Structure
-
-Inside `src/main/java/com/knowprogram/accounts`, locate the main class:
-
-```java
-@SpringBootApplication
-public class AccountsApplication {
-    public static void main(String[] args) {
-        SpringApplication.run(AccountsApplication.class, args);
-    }
-}
-```
-
-The `@SpringBootApplication` annotation is a shortcut for enabling auto-configuration, component scanning, and configuration support.
-
-### What’s Next?
-
-Currently, the microservice has no REST APIs. In the next lecture, we will create a simple **Hello World** REST endpoint to test your setup.
-
----
-
-## 5. 🚀 Creating Your First REST API in Spring Boot: Hello World Example 🌍
-
-In the previous lecture, we built a basic Spring Boot web application. Now, let's enhance it by adding a simple REST API that responds with **"Hello World"**. If you’re already comfortable with Spring Boot basics, feel free to fast-forward this section to keep the pace exciting. But if you’re new to this, I recommend following along carefully to grasp the essentials.
+Let's add a simple REST API that responds with **"Hello World"** to the basic Spring Boot web application.
 
 ### Step 1: Create the Controller Package & Class 📦
 
@@ -265,7 +88,21 @@ public class AccountsController {
 
 ### Step 3: Build and Run Your Application 🏃‍♂️
 
-* Make sure to **enable annotation processing** in your IDE because we are using Lombok later (your IDE will prompt you for this).
+> [!IMPORTANT]
+> **⚠️ Enable Annotation Processing in IntelliJ IDEA**
+>
+> **Do this once, before you write any Lombok code.** Lombok (`@Getter`, `@Setter`, `@Data`, `@AllArgsConstructor`, …) generates code **at compile time** through an *annotation processor*. If annotation processing is **off**, IntelliJ does not run Lombok, and the build fails with errors like `cannot find symbol: method getName()` — even though your code is correct.
+>
+> **How to turn it on:**
+>
+> 1. Open **Settings** (Linux / Windows: `Ctrl + Alt + S`) or **Preferences** (macOS: `Cmd + ,`).
+> 2. In the search box, type **`annotation`**.
+> 3. Open **Build, Execution, Deployment → Compiler → Annotation Processors**.
+> 4. ✅ Tick **Enable annotation processing**.
+> 5. Click **Apply → OK**, then **Build → Rebuild Project**.
+>
+> 💡 IntelliJ may also show a pop-up *"Lombok requires enabled annotation processing"* — click **Enable** there. If Lombok errors still appear, see [§3 LOMBOK ISSUE IN INTELLIJ IDEA](#3--lombok-issue-in-intellij-idea).
+
 * Build your project.
 * Run your main Spring Boot application class (`AccountsApplication`).
 
@@ -277,6 +114,12 @@ Open your browser and navigate to:
 
 ```
 http://localhost:8080/sayHello
+```
+
+Or, from a terminal:
+
+```bash
+curl http://localhost:8080/sayHello
 ```
 
 You should see:
@@ -319,17 +162,16 @@ If you want your IDE to look like mine with a dark theme and nice fonts:
 * Go to **Preferences > Plugins**.
 * Search and install themes like **Dark Purple Theme** or **One Dark Theme**.
 * After installation, go to **Appearance & Behavior > Appearance** and select your theme.
-* Also, enable **annotation processing** by searching “annotation” in preferences and ticking **Enable annotation processing**.
 
-This helps Lombok annotations work smoothly and gives your IDE a sleek look.
+> ⚠️ Did you enable **annotation processing**? It is required for Lombok — see the **IMPORTANT** box in Step 3 above.
 
-That's it for this section! 🎉 You now have a working Spring Boot microservice skeleton with your first REST endpoint. In the next lecture, we’ll explore more APIs and business logic.
+You now have a working Spring Boot microservice skeleton with your first REST endpoint.
 
 ---
 
-## 6. 🚀 Setting Up Database Configuration with YAML & H2 Console in Spring Boot
+## 2. 🚀 Setting Up Database Configuration with YAML & H2 Console in Spring Boot
 
-In the previous lecture, we built a simple REST API that says **Hello World** 🌍. Now, before we create more REST APIs for CRUD operations, we must ensure our database setup is ready to interact with data. Currently, we’re using the in-memory **H2 database**, and to configure it properly, we define settings inside the Spring Boot configuration file.
+Before we create more REST APIs for CRUD operations, we must ensure our database setup is ready to interact with data. Currently, we’re using the in-memory **H2 database**, and to configure it properly, we define settings inside the Spring Boot configuration file.
 
 ### From `application.properties` to `application.yml` 📁
 
@@ -359,7 +201,7 @@ spring:
 
 ### How YAML Works 📝
 
-* Use indentation (spaces or tabs) to create hierarchy — no repeated prefixes needed like in `.properties`.
+* Use indentation (**spaces only — tabs are not allowed in YAML**) to create hierarchy — no repeated prefixes needed like in `.properties`.
 * Each level is denoted by a colon `:` after the key.
 * Values are separated by a space after the colon.
 * Correct indentation is **critical**; otherwise, Spring Boot won’t parse the file correctly.
@@ -390,6 +232,46 @@ spring:
 * Common standard in cloud-native environments.
 * Supports complex configurations without repetition.
 * Expected to become the default in Spring Boot.
+
+### Reading Values from Environment Variables: `${VAR:default}` 🌍
+
+A value in `application.yml` does not have to be fixed. It can come from an **environment variable** (or a JVM system property), with a **default value** as a fallback:
+
+```yaml
+server:
+  port: ${SERVER_PORT:8081}
+```
+
+How Spring Boot reads `${SERVER_PORT:8081}`:
+
+| Situation | Port used |
+|---|---|
+| The system **has** a variable `SERVER_PORT` (for example `SERVER_PORT=9090`) | `9090` — the variable wins |
+| The system does **not** have `SERVER_PORT` | `8081` — the default after the `:` |
+
+* Syntax: `${NAME:default}`. The part before `:` is the variable name; the part after `:` is the default.
+* Without a default (`${SERVER_PORT}`), the app **fails to start** if the variable is missing (`Could not resolve placeholder 'SERVER_PORT'`).
+* It works for **any** property, not only the port — for example a DB URL, a username, or the logging pattern:
+
+```yaml
+logging:
+  pattern:
+    console: ${LOG_PATTERN_CONSOLE:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) - %msg%n}
+```
+
+**How to set the variable:**
+
+| Where | How |
+|---|---|
+| Linux / macOS terminal | `export SERVER_PORT=9090` and then run the app |
+| Windows (PowerShell) | `$env:SERVER_PORT="9090"` |
+| Command line (JVM system property) | `java -DSERVER_PORT=9090 -jar accounts.jar` |
+| IntelliJ IDEA | **Run → Edit Configurations → Environment variables** → `SERVER_PORT=9090` |
+| Docker | `docker run -e SERVER_PORT=9090 ...` |
+
+**Why this matters for microservices:** the **same JAR / Docker image** runs in dev, test and production. Only the environment variables change. You never rebuild the app to change a port or a URL.
+
+> 💡 For the accounts microservice we keep the default port **8080**. `8081` above is only an example.
 
 ### Setting Up the H2 Database 🗄️
 
@@ -453,19 +335,17 @@ Once your app is running, open the H2 console (`localhost:8080/h2-console`), con
 * Use `schema.sql` for automatic table creation on startup.
 * Spring Boot handles all heavy lifting behind the scenes — no boilerplate code needed!
 
-In the next lecture, we’ll explore how to use Spring Data JPA repositories to interact with these tables for CRUD operations. Stay tuned! 🎉
-
 ---
 
-## 7. 👉 LOMBOK ISSUE IN INTELLIJ IDEA
+## 3. 👉 LOMBOK ISSUE IN INTELLIJ IDEA
 
-Starting with the next lecture, we'll be using Lombok annotations in our code. However, some students using the latest version of IntelliJ IDEA might encounter compilation issues related to these annotations. To ensure a smooth experience, please follow the steps below.
+From here on, the code uses Lombok annotations. In recent versions of IntelliJ IDEA, these annotations can cause compilation errors. To avoid them, follow the steps below.
 
 If you’re not facing any issues, feel free to skip these instructions.
 
-### 🛠️ Step 1: Enable Annotation Processing in IntelliJ IDEA
+### 🛠️ Step 1: Enable Annotation Processing in IntelliJ IDEA ⚠️
 
-Open IntelliJ IDEA, navigate to: Settings --> Build, Execution, Deployment --> Compiler --> Annotation Processors and ensure that the checkbox **Enable annotation processing** is checked.
+> **This is the most common cause of Lombok errors.** Open **Settings** → search **`annotation`** → **Build, Execution, Deployment → Compiler → Annotation Processors** → ✅ tick **Enable annotation processing** → **Apply → OK** → **Build → Rebuild Project**. (Full steps: the **IMPORTANT** box in §1, Step 3.)
 
 ### 🛠️ Step 2: Update `pom.xml` Build Configuration
 
@@ -499,7 +379,7 @@ This snippet ensures that the Spring Boot Maven plugin is included, while also c
 
 ---
 
-## 8. 🚀 Creating Entity Classes & Repositories with Spring Data JPA
+## 4. 🚀 Creating Entity Classes & Repositories with Spring Data JPA
 
 In the previous lesson, we successfully created two tables—`accounts` and `customer`—inside our in-memory H2 database. 🔧 As we progress, we'll use the same structure even when migrating to a MySQL database in future sections. But for now, it's time to write the **Java code to interact with these tables**, allowing us to **create, read, update, and delete** (CRUD) data.
 
@@ -646,15 +526,13 @@ With `JpaRepository`, we gain access to dozens of ready-to-use methods like `sav
 * ✅ Used Lombok to reduce boilerplate code.
 * ✅ Set up repositories to interact with the DB using Spring Data JPA.
 
-Up next, we’ll implement the service layer and expose endpoints to interact with our database. Stay tuned! 🎯
-
 ---
 
-## 9. 💡 Understanding the DTO Pattern in Web Applications 🚀
+## 5. 💡 Understanding the DTO Pattern in Web Applications 🚀
 
 Previously, we created entity classes to represent each table in our database. These entity classes allow us to **create**, **read**, **update**, and **delete** customer and account data within our web application. But what happens when a client wants **both customer and account data in a single request**? 🤔
 
-Can we send two separate entities in the response? ❌ Not really. A REST API can only return **one object per response**. So, what do we do?
+Can we send two separate entities in the response? ❌️ Not really. A REST API can only return **one object per response**. So, what do we do?
 
 You might think of creating a new class that holds fields from both `Customer` and `Account` entities. While technically possible, **this approach is not ideal**. Why? Because entity classes are **tightly coupled to the database schema** and should **only represent the database tables**. Reusing them across layers can lead to tight coupling, reduced flexibility, and potential maintenance nightmares.
 
@@ -687,7 +565,7 @@ Now that you understand the DTO pattern and its advantages, your next step is to
 
 ---
 
-## 10. ✨ Creating DTO Classes for the Accounts Microservice 🛠️
+## 6. ✨ Creating DTO Classes for the Accounts Microservice 🛠️
 
 In this section, let’s roll up our sleeves and **create the DTO classes** for the entity classes defined in our `accounts` microservice. These DTOs will serve as **clean and structured response objects** between our backend and client applications — without exposing internal database structures. 🔐
 
@@ -706,7 +584,7 @@ import lombok.Data;
 
 @Data
 public class AccountsDto {
-    private String accountNumber;
+    private Long accountNumber;
     private String accountType;
     private String branchAddress;
 }
@@ -752,7 +630,7 @@ public class ResponseDto {
 
 > 💡 The `@AllArgsConstructor` annotation helps us quickly create full-argument constructors when returning responses.
 
-### ⚠️ Step 5: Create `ErrorResponseDto` Class for Error Responses ❌
+### ⚠️ Step 5: Create `ErrorResponseDto` Class for Error Responses ❌️
 
 When something goes wrong, send a detailed error response back to the client. The `ErrorResponseDto` includes the API path, error code, message, and timestamp.
 
@@ -791,7 +669,7 @@ With `AccountsDto`, `CustomerDto`, `ResponseDto`, and `ErrorResponseDto` now in 
 
 ---
 
-## 11. 🚀 Building the Core Business Logic in Accounts Microservice
+## 7. 🚀 Building the Core Business Logic in Accounts Microservice
 
 It's time to roll up your sleeves and dive into the heart of our **Accounts Microservice** 💡. In this phase, we're going to build the REST API endpoint that allows clients to create new customer accounts and persist the data into our in-memory **H2 database**. Along the way, we'll cover industry best practices like **DTO patterns**, **exception handling**, **response standards**, and **layered architecture**.
 
@@ -842,36 +720,36 @@ public class AccountsConstants {
 
 ### 🧩 Step 4: Designing the Service Layer
 
-Next, we move our business logic into a `service` package. Create an interface named `IAccountsService`:
-
-```java
-public interface IAccountsService {
-    /**
-     * Creates a new account using customer details.
-     * @param customerDto The input DTO with customer data
-     */
-    void createAccount(CustomerDto customerDto);
-}
-```
-
-Now, add an implementation class `AccountsServiceImpl` under `service.impl`:
+Next, we move our business logic into a `service` package. Create a service class named `AccountService`:
 
 ```java
 @Service
-@AllArgsConstructor
-public class AccountsServiceImpl implements IAccountsService {
+@RequiredArgsConstructor
+public class AccountService {
 
     private final AccountsRepository accountsRepository;
     private final CustomerRepository customerRepository;
 
-    @Override
+    /**
+     * Creates a new account using customer details.
+     * @param customerDto The input DTO with customer data
+     */
     public void createAccount(CustomerDto customerDto) {
         // Logic will go here
     }
 }
 ```
 
-> 💡 We use Lombok's `@AllArgsConstructor` to simplify constructor injection. If only one constructor exists, Spring Boot auto-wires it automatically.
+> 💡 **Why no `IAccountsService` interface?** The course creates an interface (`IAccountsService`) plus an implementation (`AccountsServiceImpl`). With only **one** implementation, the interface adds a file and an extra jump in the IDE, and gives nothing back:
+>
+> * Spring proxies **classes** (CGLIB), so `@Transactional` and AOP work without an interface.
+> * Mockito mocks **classes**, so tests do not need one either.
+>
+> Add an interface only when there is real variation — a second implementation, an external provider you may swap, or a module boundary. In IntelliJ it is one step later: **Refactor → Extract Interface**. See [the Q&A file](../../09_Q%26A/01_Building_MS_QnA.md), *"Is a service interface needed with only one implementation?"*.
+
+> 💡 We use Lombok's `@RequiredArgsConstructor` for constructor injection: it creates a constructor for the `private final` fields only. If only one constructor exists, Spring auto-wires it — no `@Autowired` needed.
+>
+> ⚠️ The course uses `@AllArgsConstructor` here. Avoid it for injection: it turns **every** field into a constructor parameter, so adding a plain field like `private int retryCount = 3;` makes Spring look for an `int` bean and **startup fails**. Keep `@AllArgsConstructor` for entities and DTOs. See [the Q&A file](../../09_Q%26A/01_Building_MS_QnA.md), *"`@AllArgsConstructor` or `@RequiredArgsConstructor` for injection?"*.
 
 ### 🔄 Step 5: Mapping DTOs to Entities
 
@@ -921,13 +799,11 @@ At this point, we've:
 ✅ Created mappers for DTO-Entity conversion
 ✅ Followed Spring Boot and clean code best practices
 
-You're now well-equipped to build production-grade endpoints! 🎯 In the next session, we’ll write the logic that actually persists data into our **H2 database**.
-
 ---
 
-## 12. 🚀 Implementing Customer Registration with Exception Handling in Spring Boot
+## 8. 🚀 Implementing Customer Registration with Exception Handling in Spring Boot
 
-Now that we've built the mapping logic for converting DTOs to entities, it's time to implement the business logic inside `AccountServiceImpl`. Let's walk through the key steps involved in saving a customer, creating a linked bank account, and handling duplicate registrations using Spring Boot and Spring Data JPA. 🧩
+Now that we've built the mapping logic for converting DTOs to entities, it's time to implement the business logic inside `AccountService`. Let's walk through the key steps involved in saving a customer, creating a linked bank account, and handling duplicate registrations using Spring Boot and Spring Data JPA. 🧩
 
 ### 🔄 Mapping `CustomerDto` to `Customer` Entity
 
@@ -976,10 +852,13 @@ private Accounts createNewAccount(Customer customer) {
 And the utility to generate a random 10-digit account number:
 
 ```java
-private String generateAccountNumber() {
-    return String.valueOf(new Random().nextInt(900000000) + 1000000000);
+private long generateAccountNumber() {
+    // lower bound included, upper bound excluded -> always 10 digits
+    return ThreadLocalRandom.current().nextLong(1_000_000_000L, 10_000_000_000L);
 }
 ```
+
+> ⚠️ **Check the range.** A common version is `100000000 + new Random().nextInt(900000000)`. It gives only **9 digits** (100,000,000 to 999,999,999). Then the 10-digit validation on `accountNumber` rejects every update. `ThreadLocalRandom.nextLong(min, max)` takes both bounds and needs no `new Random()` on each call.
 
 ### ❗ Validating Unique Mobile Numbers
 
@@ -991,7 +870,7 @@ Optional<Customer> findByMobileNumber(String mobileNumber);
 
 Spring will generate the query based on this naming convention.
 
-In `AccountServiceImpl`, validate the mobile number before saving:
+In `AccountService`, validate the mobile number before saving:
 
 ```java
 Optional<Customer> optionalCustomer = customerRepository.findByMobileNumber(customerDto.getMobileNumber());
@@ -1054,6 +933,20 @@ Use Postman to test the API `POST /api/create`. Here's a sample JSON body:
 }
 ```
 
+The same request with `curl`:
+
+```bash
+curl -i -X POST http://localhost:8080/api/create \
+  -H "Content-Type: application/json" \
+  -d '{
+        "name": "Rocco Jerry",
+        "email": "rocco.jerry@example.com",
+        "mobileNumber": "9876543210"
+      }'
+```
+
+> 💡 **curl tips:** `-i` prints the HTTP status and headers along with the body. The `\` at each line end continues the command (Linux / macOS / Git Bash). In Windows PowerShell, use `curl.exe` and put the command on one line (or replace `\` with a backtick `` ` ``).
+
 Ensure field names match the `CustomerDto` structure. Spring Boot uses Jackson under the hood to convert JSON into POJO and vice versa.
 
 If fields like `createdAt` or `createdBy` are missing and non-nullable, populate them before saving:
@@ -1065,14 +958,14 @@ customer.setCreatedBy("System");
 
 ### 🛠️ Autowiring Services Using Constructor Injection
 
-In `AccountsController`, use Lombok’s `@AllArgsConstructor` for constructor-based injection:
+In `AccountsController`, use Lombok’s `@RequiredArgsConstructor` with a `private final` field for constructor-based injection:
 
 ```java
 @RestController
 @RequestMapping("/api")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class AccountsController {
-    private final IAccountsService accountsService;
+    private final AccountService accountsService;
 
     @PostMapping("/create")
     public ResponseEntity<ResponseDto> createAccount(@RequestBody CustomerDto customerDto) {
@@ -1098,7 +991,7 @@ With this, your account creation logic is robust and production-ready! 🚀 Next
 
 ---
 
-## 13. 🔍 Building a REST API to Fetch Customer & Account Details by Mobile Number 📱
+## 9. 🔍 Building a REST API to Fetch Customer & Account Details by Mobile Number 📱
 
 In this section, we'll implement a **REST API** that fetches **customer and bank account details** using the **mobile number** as an input. This is a typical use case in banking applications where end users or client systems want to retrieve information using a mobile number as a unique identifier.
 
@@ -1118,15 +1011,15 @@ public ResponseEntity<CustomerDto> fetchAccountDetails(@RequestParam String mobi
 * `@RequestParam` captures the **query parameter**: `?mobileNumber=xxxx`.
 * Returns a **CustomerDto** wrapped in a `ResponseEntity`.
 
-### 🔧 Step 2: Add Method to Service Interface
+### 🔧 Step 2: Add Method to the Service
 
-In `IAccountService`, declare an abstract method:
+In `AccountService`, add a public method:
 
 ```java
-CustomerDto fetchAccount(String mobileNumber);
+public CustomerDto fetchAccount(String mobileNumber) {
+    // implemented in Step 5
+}
 ```
-
-Then, implement it in `AccountServiceImpl`.
 
 ### ⚠️ Step 3: Create Custom Exception – `ResourceNotFoundException`
 
@@ -1159,7 +1052,7 @@ public ResponseEntity<ErrorResponseDto> handleResourceNotFoundException(Resource
 }
 ```
 
-### 📦 Step 5: Implement Business Logic in `AccountServiceImpl`
+### 📦 Step 5: Implement Business Logic in `AccountService`
 
 Use repositories to fetch `Customer` and `Account` entities:
 
@@ -1185,8 +1078,17 @@ Return the `customerDto` from the service layer.
 ### 🧪 Step 7: Test the API
 
 * Call: `GET http://localhost:8080/api/fetch?mobileNumber=9876543210`
+
+```bash
+# valid number
+curl -i "http://localhost:8080/api/fetch?mobileNumber=9876543210"
+
+# number that does not exist → 404
+curl -i "http://localhost:8080/api/fetch?mobileNumber=0000000000"
+```
+
 * Valid number: ✅ Returns `CustomerDto` with embedded `AccountsDto`.
-* Invalid number: ❌ Throws `ResourceNotFoundException`.
+* Invalid number: ❌️ Throws `ResourceNotFoundException`.
 
 Sample response on success:
 
@@ -1219,11 +1121,11 @@ Sample error response:
 * Use meaningful HTTP status codes for better client understanding.
 * Always handle edge cases—like missing records—with descriptive errors.
 
-This API is now fully functional and aligned with REST principles. 🔁 Test locally and ensure it matches your GitHub repo code. Debugging is part of the learning process—keep exploring and happy coding! 🚀
+This API is now fully functional and aligned with REST principles.
 
 ---
 
-## 14. ✨ Building the Update Account Details API in the Accounts Microservice 🔄
+## 10. ✨ Building the Update Account Details API in the Accounts Microservice 🔄
 
 So far, our **Accounts Microservice** has REST APIs that support **creating** and **fetching** account details. The next logical step is to enable clients to **update** account details via a new REST API. 🔧
 
@@ -1241,16 +1143,17 @@ We want to let client applications, update the account data (except for the **ac
 
 ### 🧪 Step-by-Step: Service Layer Changes
 
-1. **Define the method in `IAccountService`:**
+1. **Add the method to `AccountService`:**
 
 ```java
-boolean updateAccount(CustomerDto customerDto);
+public boolean updateAccount(CustomerDto customerDto) {
+    // logic below
+}
 ```
 
 2. **Implement the method in `AccountService`:**
 
 ```java
-@Override
 public boolean updateAccount(CustomerDto customerDto) {
     boolean isUpdated = false;
     AccountsDto accountsDto = customerDto.getAccountsDto();
@@ -1287,37 +1190,62 @@ In `AccountsController`, add the following method:
 public ResponseEntity<ResponseDto> updateAccount(@RequestBody CustomerDto customerDto) {
     boolean isUpdated = accountsService.updateAccount(customerDto);
     return isUpdated ? ResponseEntity.status(HttpStatus.OK).body(new ResponseDto(AccountsConstants.STATUS_200, AccountsConstants.MESSAGE_200))
-        : ResponseEntity.status(HttpStatus.EXPECTATION_FAILED).body(new ResponseDto(AccountsConstants.STATUS_417, AccountsConstants.MESSAGE_417_UPDATE));
+        : ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ResponseDto(AccountsConstants.STATUS_500, AccountsConstants.MESSAGE_500_UPDATE));
 }
 ```
 
 ### 🔄 Testing the Update API
 
-1. **Create an account** using the `POST /api/create` endpoint.
-2. **Fetch account data** via the `GET /api/accounts/{mobileNumber}` endpoint.
-3. **Use the same payload** to update account details using:
+1. **Create an account** using the `POST /api/create` endpoint (see the `curl` in §8).
+2. **Fetch account data** via `GET /api/fetch?mobileNumber={mobileNumber}`, and copy the `accountNumber` from the response:
 
-```curl
-PUT /api/update
-Content-Type: application/json
-Body:
-{
-  "name": "Rocco Jerry",
-  "email": "rocco@knowprogram.com",
-  "mobileNumber": "8800000000",
-  "accountType": "Current",
-  "branchAddress": "124 Main St",
-  "accountNumber": "existing-account-number"
-}
+```bash
+curl -s "http://localhost:8080/api/fetch?mobileNumber=9876543210"
 ```
+
+3. **Use the same payload** to update account details. The account fields go **inside** the nested `accountsDto` object — that is where `updateAccount` reads them:
+
+```bash
+curl -i -X PUT http://localhost:8080/api/update \
+  -H "Content-Type: application/json" \
+  -d '{
+        "name": "Rocco Jerry",
+        "email": "rocco@knowprogram.com",
+        "mobileNumber": "8800000000",
+        "accountsDto": {
+          "accountNumber": 1234567890,
+          "accountType": "Current",
+          "branchAddress": "124 Main St"
+        }
+      }'
+```
+
+> Replace `1234567890` with the real `accountNumber` from step 2. The JSON key must match the field name in your `CustomerDto` (here `accountsDto`; in the code it is `accountDTO`).
 
 🔁 On success, you’ll get a 200 OK response.
 
 4. **Verify changes** by calling the GET API again with the new `mobileNumber`.
 
-### ❌ Negative Test Case
+### ❌️ Negative Test Case
 
-Try updating with a **non-existent account number**. You should get:
+Try updating with a **non-existent account number**:
+
+```bash
+curl -i -X PUT http://localhost:8080/api/update \
+  -H "Content-Type: application/json" \
+  -d '{
+        "name": "Rocco Jerry",
+        "email": "rocco@knowprogram.com",
+        "mobileNumber": "8800000000",
+        "accountsDto": {
+          "accountNumber": 1111111111,
+          "accountType": "Current",
+          "branchAddress": "124 Main St"
+        }
+      }'
+```
+
+You should get:
 
 ```json
 {
@@ -1329,11 +1257,9 @@ Try updating with a **non-existent account number**. You should get:
 
 Currently, fields like `updatedAt` and `updatedBy` are not being updated because we haven’t set them manually. Don’t worry! We’ll soon implement **Spring Data JPA Auditing** to handle these automatically. ⏳
 
-🎯 With this, the **update account** feature in your Accounts Microservice is complete! Next up: implementing the **delete API**. Stay tuned! 👋
-
 ---
 
-## 15. 🚀 Building the DELETE API in the Accounts Microservice
+## 11. 🚀 Building the DELETE API in the Accounts Microservice
 
 In this section, we’ll implement the final piece of our CRUD puzzle: the **Delete API** for the Accounts microservice 🧩. This API will allow your client application to delete customer and account records by simply providing the **mobile number**. Let's walk through the steps needed to get this up and running 💡.
 
@@ -1349,10 +1275,12 @@ The client application will call a `DELETE` endpoint and pass a **mobile number*
 
 #### 1. Define the Service Layer Method
 
-Inside `IAccountService`, add a new method:
+Inside `AccountService`, add a new method:
 
 ```java
-boolean deleteAccount(String mobileNumber);
+public boolean deleteAccount(String mobileNumber) {
+    // logic below
+}
 ```
 
 #### 2. Implement the Method in `AccountService`
@@ -1360,7 +1288,6 @@ boolean deleteAccount(String mobileNumber);
 Use Spring Data JPA methods to perform deletion:
 
 ```java
-@Override
 public boolean deleteAccount(String mobileNumber) {
     Customer customer = customerRepository.findByMobileNumber(mobileNumber)
         .orElseThrow(() -> new ResourceNotFoundException("Customer", "Mobile Number", mobileNumber));
@@ -1392,7 +1319,8 @@ In the controller class, add:
 
 ```java
 @DeleteMapping("/delete")
-public ResponseEntity<ResponseDto> deleteAccountDetails(@RequestParam String mobileNumber) {
+public ResponseEntity<ResponseDto> deleteAccountDetails(@RequestParam
+        @Pattern(regexp = "(^$|[0-9]{10})", message = "Mobile number must be 10 digits") String mobileNumber) {
     boolean isDeleted = accountService.deleteAccount(mobileNumber);
     if (isDeleted) {
         return ResponseEntity
@@ -1416,6 +1344,10 @@ public ResponseEntity<ResponseDto> deleteAccountDetails(@RequestParam String mob
 DELETE /api/delete?mobileNumber=1234567890
 ```
 
+```bash
+curl -i -X DELETE "http://localhost:8080/api/delete?mobileNumber=1234567890"
+```
+
 Expected response:
 
 ```json
@@ -1428,15 +1360,23 @@ Expected response:
 4. **Try to fetch the deleted record** — you should get a `404 Not Found` error.
 5. **Try deleting again** — you'll see the proper error response for missing data.
 
+```bash
+# 4. fetch after delete → 404
+curl -i "http://localhost:8080/api/fetch?mobileNumber=1234567890"
+
+# 5. delete again → 404
+curl -i -X DELETE "http://localhost:8080/api/delete?mobileNumber=1234567890"
+```
+
 ### ⚠️ Known Issue: Metadata Not Updating
 
-Currently, fields like `updatedAt`, `updatedBy`, `createdAt`, and `createdBy` aren’t updating automatically during save or delete. This will be fixed when we implement **auditing using Spring Data JPA** in upcoming lessons. Stay tuned! 🛠️
+Currently, fields like `updatedAt`, `updatedBy`, `createdAt`, and `createdBy` aren’t updating automatically during save or delete. Section 14 fixes this with **auditing using Spring Data JPA**.
 
-🎉 Congratulations! You’ve now completed all **four CRUD operations** inside your Accounts Microservice: Create, Read, Update, and Delete. Take a well-deserved break ☕ and get ready — next up, we’ll tackle **exception handling**, **auditing**, and **API documentation** for a more production-grade system!
+🎉 Congratulations! You’ve now completed all **four CRUD operations** inside your Accounts Microservice: Create, Read, Update, and Delete.
 
 ---
 
-## 16. 🛡️ Handling Runtime Exceptions with Global Exception Handler in Spring Boot
+## 12. 🛡️ Handling Runtime Exceptions with Global Exception Handler in Spring Boot
 
 Now that we’ve successfully implemented all four CRUD operations in our **Accounts microservice** 🔄, it’s time to make our APIs more robust by handling **runtime exceptions** gracefully 💥. This ensures that your client application always gets a meaningful response, even when something unexpected goes wrong.
 
@@ -1484,25 +1424,33 @@ This gives your API consumers a clear picture of **what went wrong, where, and w
 
 ### 🧪 Simulate a Runtime Exception
 
-Let’s intentionally break our controller to test this handler. Remove the `@AllArgsConstructor` from `AccountsController`:
+Let’s intentionally break our controller to test this handler. Remove `@RequiredArgsConstructor` from `AccountsController` **and** the `final` keyword from the field (with `final` and no constructor, the code does not even compile):
 
 ```java
-//@AllArgsConstructor
+//@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api")
 public class AccountsController {
-    private IAccountService accountService;
+    private AccountService accountService;   // 'final' removed for this test
     
-    // No constructor → autowiring fails → accountService remains null
+    // No constructor → nothing is injected → accountService remains null
 }
 ```
 
-Now, trigger any API like `/api/create`. You’ll get a response like:
+Now, trigger any API like `/api/create`:
+
+```bash
+curl -i -X POST http://localhost:8080/api/create \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Rocco Jerry", "email": "rocco.jerry@example.com", "mobileNumber": "9876543210"}'
+```
+
+You’ll get a response like:
 
 ```json
 {
   "statusCode": 500,
-  "message": "Cannot invoke \"IAccountService.createAccount(...)\" because \"this.accountService\" is null",
+  "message": "Cannot invoke \"AccountService.createAccount(...)\" because \"this.accountService\" is null",
   "path": "/api/create",
   "timestamp": "2025-05-29T12:34:56"
 }
@@ -1519,11 +1467,9 @@ To implement global exception handling in Spring Boot, remember these two core a
 
 That's it! You now have **centralized exception handling** that improves your API's reliability, readability, and maintainability 🔒.
 
-Stay tuned — in upcoming sections, we’ll dive into **auditing metadata** and **documenting APIs**. Until then, take a well-earned break ☕. You're doing great!
-
 ---
 
-## 17. ## 🚦 Enforcing Input Validations in REST APIs with Spring Boot
+## 13. 🚦 Enforcing Input Validations in REST APIs with Spring Boot
 
 Handling exceptions is only half the job in building robust microservices. 🧱 A key standard in API development is **validating input data** before it hits your service layer. This ensures that your application isn't wasting resources on invalid data and gives meaningful feedback to the client. Let’s explore how we applied this in our `AccountsMicroservice` to validate input data efficiently using Spring Boot's validation framework. ✅
 
@@ -1569,12 +1515,20 @@ private String email;
 private String mobileNumber;
 ```
 
+Add `@Valid` on the nested DTO field too. Without it, the rules inside `AccountsDto` never run:
+
+```java
+@Valid
+private AccountsDto accountsDto;
+```
+
 #### For `AccountsDto`:
 
 ```java
-@NotEmpty(message = "Account number cannot be null or empty")
-@Pattern(regexp = "[0-9]{10}", message = "Account number must be 10 digits")
-private String accountNumber;
+@NotNull(message = "Account number cannot be null")
+@Min(value = 1_000_000_000L, message = "Account number must be 10 digits")
+@Max(value = 9_999_999_999L, message = "Account number must be 10 digits")
+private Long accountNumber;
 
 @NotEmpty(message = "Account type cannot be null or empty")
 private String accountType;
@@ -1585,6 +1539,16 @@ private String branchAddress;
 
 These annotations ensure that your fields are validated **before** any business logic is executed.
 
+> ⚠️ **Pick the annotation that fits the field type.**
+>
+> | Annotation | Works on | ❌️ Not on |
+> |---|---|---|
+> | `@NotEmpty`, `@NotBlank` | `String` (`@NotEmpty` also on collections) | `Long`, `Integer` |
+> | `@Pattern`, `@Email`, `@Size` | `String` (`@Size` also on collections) | `Long`, `Integer` |
+> | `@NotNull`, `@Min`, `@Max`, `@Digits` | Numbers (`@NotNull` on any type) | — |
+>
+> If you put `@NotEmpty` or `@Pattern` on a `Long`, the code still compiles. But the first validation of that field throws `UnexpectedTypeException` ("No validator could be found for constraint"), and the API returns **500**.
+
 ### 🧩 Enabling Validation in the Controller
 
 On your `AccountsController`, add:
@@ -1592,7 +1556,7 @@ On your `AccountsController`, add:
 ```java
 @Validated
 @RestController
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class AccountsController {
     // ...
 }
@@ -1641,6 +1605,27 @@ protected ResponseEntity<Object> handleMethodArgumentNotValid(
 
 This will send all field-specific validation errors in a clear, structured JSON format. 🧾
 
+#### Handling errors on `@RequestParam` too
+
+The method above only catches `MethodArgumentNotValidException`, which comes from `@Valid` on a `@RequestBody`. A broken `@Pattern` on a `@RequestParam` (checked because of `@Validated` on the class) throws a **different** exception: `ConstraintViolationException`. Without a handler for it, the catch-all `Exception` handler returns **500**. Add this handler to `GlobalExceptionHandler`:
+
+```java
+@ExceptionHandler(ConstraintViolationException.class)
+public ResponseEntity<Map<String, String>> handleConstraintViolationException(
+        ConstraintViolationException exception) {
+    Map<String, String> validationErrors = new HashMap<>();
+    for (ConstraintViolation<?> violation : exception.getConstraintViolations()) {
+        // property path looks like "fetchAccountDetails.mobileNumber" - keep only the parameter name
+        String path = violation.getPropertyPath().toString();
+        String paramName = path.substring(path.lastIndexOf('.') + 1);
+        validationErrors.put(paramName, violation.getMessage());
+    }
+    return new ResponseEntity<>(validationErrors, HttpStatus.BAD_REQUEST);
+}
+```
+
+Now both kinds of validation error return **400** with the same `{ "field": "message" }` shape.
+
 ### 🧪 Testing the Validations
 
 Now let's test the behavior:
@@ -1650,7 +1635,14 @@ Now let's test the behavior:
    * Mobile: 9 digits
    * Email: missing `.com`
    * Name: 1 character
-     You’ll receive:
+
+   ```bash
+   curl -i -X POST http://localhost:8080/api/create \
+     -H "Content-Type: application/json" \
+     -d '{"name": "R", "email": "rocco@", "mobileNumber": "987654321"}'
+   ```
+
+   You’ll receive `400 Bad Request` with:
 
    ```json
    {
@@ -1662,11 +1654,33 @@ Now let's test the behavior:
 
 2. **Update API with invalid email**:
 
+   ```bash
+   curl -i -X PUT http://localhost:8080/api/update \
+     -H "Content-Type: application/json" \
+     -d '{
+           "name": "Rocco Jerry",
+           "email": "not-an-email",
+           "mobileNumber": "9876543210",
+           "accountsDto": {
+             "accountNumber": 1234567890,
+             "accountType": "Savings",
+             "branchAddress": "123 Main Street, New York"
+           }
+         }'
+   ```
+
    * You’ll get: `"Email address should be a valid value"`
 
 3. **Fetch or delete with short mobile number**:
 
-   * Response: `"Mobile number must be 10 digits"`
+   ```bash
+   curl -i "http://localhost:8080/api/fetch?mobileNumber=12345"
+   curl -i -X DELETE "http://localhost:8080/api/delete?mobileNumber=12345"
+   ```
+
+   * Response: **400** with `{"mobileNumber": "Mobile number must be 10 digits"}`
+
+   > ⚠️ Check the **status code** with `-i`. If you get **500**, the `ConstraintViolationException` handler from the section above is missing. The catch-all `Exception` handler then answers instead (the message is still inside).
 
 All your endpoints now respond gracefully with meaningful validation messages and avoid unnecessary processing. 🧹
 
@@ -1674,11 +1688,9 @@ All your endpoints now respond gracefully with meaningful validation messages an
 
 Implementing input validation ensures your microservices are resilient, efficient, and user-friendly. Spring Boot makes this seamless with annotations like `@NotEmpty`, `@Email`, `@Pattern`, and more. 🎯 Combined with global exception handling, you're building REST APIs that are not just functional—but **professional-grade**.
 
-Happy coding! 🚀
-
 ---
 
-## 18. ## 🕵️‍♂️ Automating Metadata Auditing with Spring Data JPA in AccountsMicroservices
+## 14. 🕵️‍♂️ Automating Metadata Auditing with Spring Data JPA in AccountsMicroservices
 
 In our AccountsMicroservices, every table maintains four important metadata columns to track **when** a record was created or updated and **by whom**. Currently, we are manually setting `CREATED_AT` and `CREATED_BY`, but `UPDATED_AT` and `UPDATED_BY` updates are missing — causing bugs. 🐞 To fix this and automate auditing, Spring Data JPA provides a powerful feature to handle these fields automatically, saving us from writing manual SQL or update logic. 🚀
 
@@ -1765,15 +1777,41 @@ account.setCreatedBy("ACCOUNTS_MS");
 
 * Create a new account and check the DB: `createdAt` and `createdBy` should be set automatically.
 * Update an account and verify `updatedAt` and `updatedBy` are populated.
+
+```bash
+# 1. create → created_at / created_by filled, updated_* still NULL
+curl -i -X POST http://localhost:8080/api/create \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Rocco Jerry", "email": "rocco.jerry@example.com", "mobileNumber": "9876543210"}'
+
+# 2. read the generated accountNumber
+curl -s "http://localhost:8080/api/fetch?mobileNumber=9876543210"
+
+# 3. update (use the real accountNumber) → updated_at / updated_by filled
+curl -i -X PUT http://localhost:8080/api/update \
+  -H "Content-Type: application/json" \
+  -d '{
+        "name": "Rocco Jerry",
+        "email": "rocco.jerry@example.com",
+        "mobileNumber": "9876543210",
+        "accountsDto": {
+          "accountNumber": 1234567890,
+          "accountType": "Current",
+          "branchAddress": "124 Main St"
+        }
+      }'
+```
+
+Then open the H2 console (`/h2-console`) and run `SELECT * FROM customer;` and `SELECT * FROM accounts;` to see the audit columns.
 * No manual intervention needed! 🎉
 
 **Summary:** With just a few annotations and a simple auditor provider, Spring Data JPA automates metadata auditing — making your microservices cleaner, consistent, and less error-prone. This is a best practice you should definitely adopt for all your REST APIs and microservices! 💯
 
 ---
 
-## 19. ## 📚 Documenting REST APIs in AccountsMicroservice with Spring Doc OpenAPI 🚀
+## 15. 📚 Documenting REST APIs in AccountsMicroservice with Spring Doc OpenAPI 🚀
 
-Next up, let's implement a crucial best practice in our **AccountsMicroservice** — **documenting all our REST APIs**. You might wonder, *“Why document my own APIs? I built them; I know everything!”* 🤔 While that’s true for you, consider when external teams like UI developers, mobile app teams, or even QA need to consume or test your APIs. They’ll have tons of questions: *What’s the request format? What response do I get? What validations are enforced?* Without proper docs, you’d be stuck answering these repeatedly — a tedious and error-prone process.
+Let's implement a crucial best practice in our **AccountsMicroservice** — **documenting all our REST APIs**. You might wonder, *“Why document my own APIs? I built them; I know everything!”* 🤔 While that’s true for you, consider when external teams like UI developers, mobile app teams, or even QA need to consume or test your APIs. They’ll have tons of questions: *What’s the request format? What response do I get? What validations are enforced?* Without proper docs, you’d be stuck answering these repeatedly — a tedious and error-prone process.
 
 To solve this elegantly, we follow an industry standard called **OpenAPI Specification** 🌐. OpenAPI is an open-source standard that defines how to describe HTTP APIs (like REST) so others can easily understand, consume, and even auto-generate client/server code or test cases.
 
@@ -1843,15 +1881,11 @@ Example to add description and example to a DTO field:
 private String email;
 ```
 
-We’ll explore these advanced annotations in the next lecture to polish your API documentation to production-ready quality! 🎯
-
 **Summary:** Simply by adding Spring Doc OpenAPI to your project, you transform your REST APIs into well-documented, self-explanatory endpoints that anyone can understand and consume with ease. This is a must-have standard for any professional microservice or API you build.
-
-Thank you for following along — stay tuned for the next session where we enhance this documentation further! 👋
 
 ---
 
-## 20. ## 🚀 Enhancing REST API Documentation with OpenAPI Annotations in Spring Boot
+## 16. 🚀 Enhancing REST API Documentation with OpenAPI Annotations in Spring Boot
 
 To level up our REST API documentation, let's focus on enriching the **top-level metadata** section that describes what our APIs are all about. Currently, this section lacks crucial info like the purpose, summary, contact, and licensing details—which are super helpful for consumers of your API. Imagine if someone new wants to understand your API, or needs to reach out for help—having this info upfront in your docs makes life way easier! ✨
 
@@ -1930,15 +1964,13 @@ public class AccountsApplication {
 
 Keeping a clean package structure is best practice and helps avoid config headaches! 🧹
 
-With these enhancements, your API docs become a powerful communication tool for your team and external consumers alike. Next up, we'll explore how to add **example data** and **customize your API docs** even further for a truly polished, production-ready API experience. 🚀
-
-Thank you for following along — see you in the next lecture! 👋
+With these enhancements, your API docs become a powerful communication tool for your team and external consumers alike.
 
 ---
 
-## 21. ## ✨ Enhancing REST API Documentation with @Tag, @Operation & @ApiResponse Annotations
+## 17. ✨ Enhancing REST API Documentation with @Tag, @Operation & @ApiResponse Annotations
 
-In this lecture, let's boost our REST API docs to be more **clear and professional**! Currently, the Swagger UI just shows technical controller names like `AccountsController` with no description, which isn’t very user-friendly. When you click the controller, it toggles all APIs inside, but without meaningful context, clients might get confused. So, let's fix that by adding helpful descriptions and summaries! 🛠️
+Let's make our REST API docs more **clear and professional**! Currently, the Swagger UI just shows technical controller names like `AccountsController` with no description, which isn’t very user-friendly. When you click the controller, it toggles all APIs inside, but without meaningful context, clients might get confused. So, let's fix that by adding helpful descriptions and summaries! 🛠️
 
 ### Adding Controller-Level Info with `@Tag`
 
@@ -2033,15 +2065,11 @@ Right now, Swagger shows technical names and generic types like `string` for inp
 private String customerName;
 ```
 
-We'll cover enriching schema examples in the next lecture to make your docs even more intuitive! 👏
-
-Thanks for tuning in — see you next time! 👋
-
 ---
 
-## 22. ## 📝 Enhancing Schema Object Documentation with @Schema Annotation for Clearer APIs
+## 18. 📝 Enhancing Schema Object Documentation with @Schema Annotation for Clearer APIs
 
-In this lecture, let's level up our API documentation by enriching the **schema objects** (DTOs) using the powerful `@Schema` annotation from **OpenAPI**! Just like we improved the controller and method docs earlier, now we’ll add meaningful names, descriptions, and examples to our DTO classes and their fields — making the API docs **business-friendly and super clear** for consumers. 🚀
+Let's improve our API documentation by enriching the **schema objects** (DTOs) using the powerful `@Schema` annotation from **OpenAPI**! Just like we improved the controller and method docs earlier, now we’ll add meaningful names, descriptions, and examples to our DTO classes and their fields — making the API docs **business-friendly and super clear** for consumers. 🚀
 
 ### Step 1: Rename and Describe DTO Classes with `@Schema`
 
@@ -2160,60 +2188,52 @@ With these enhancements, your microservices follow best practices in **REST API 
 
 ---
 
-## 23. ## 🔧 Handling Distinct Error Codes for Clearer API Responses
+## 19. 🔧 Status Code for Failed Update and Delete Operations
 
-In the previous lecture, we saw that the same **HTTP status code 500** (Internal Server Error) was used for all `RuntimeException`s inside the `GlobalExceptionHandler` as well as for failures in both update and delete operations. While this works, it can cause confusion for API clients since different failure scenarios share the same error code. 🤔
+`updateAccount` and `deleteAccount` in the service return a `boolean`. When the result is `false`, the controller must send an error status. This project sends **500 Internal Server Error**.
 
-To fix this and make error handling clearer, we decided to introduce a new status code **417 (Expectation Failed)** specifically for update and delete operation failures, keeping **500** only for unexpected runtime exceptions.
+> ⚠️ **Some tutorials use `417 Expectation Failed` here. Don't.** In the HTTP standard (RFC 9110 §15.5.18), 417 has one narrow meaning: the client sent an `Expect` request header (usually `Expect: 100-continue`) and the server cannot meet it. It has nothing to do with business failures. Clients, API gateways and monitoring tools read 417 with that meaning, so using it for "update failed" misleads them.
 
-### Updating Status Codes in Controller Methods
-
-Instead of sending `500` when update or delete operations fail (indicated by a boolean flag), we now return `417` to better express the nature of these failures:
+### Controller Code
 
 ```java
-if (!updateSuccessful) {
-    return ResponseEntity.status(HttpStatus.EXPECTATION_FAILED)
-        .body(new ResponseDto(417, "Update operation failed. Please try again or contact dev team."));
+if (isUpdated) {
+    return ResponseEntity
+        .status(HttpStatus.OK)
+        .body(new ResponseDto(AccountsConstants.STATUS_200, AccountsConstants.MESSAGE_200));
 }
-
-if (!deleteSuccessful) {
-    return ResponseEntity.status(HttpStatus.EXPECTATION_FAILED)
-        .body(new ResponseDto(417, "Delete operation failed. Please try again or contact dev team."));
-}
+return ResponseEntity
+    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+    .body(new ResponseDto(AccountsConstants.STATUS_500, AccountsConstants.MESSAGE_500_UPDATE));
 ```
 
-I also created constants for the new status code and messages to keep things clean and reusable.
+The delete method is the same, with `MESSAGE_500_DELETE`. The constants:
 
-### Keeping 500 for Runtime Exceptions Only
+```java
+public static final String STATUS_500 = "500";
+public static final String MESSAGE_500_UPDATE = "Update operation failed. Please try again or contact Dev team";
+public static final String MESSAGE_500_DELETE = "Delete operation failed. Please try again or contact Dev team";
+```
 
-The `GlobalExceptionHandler` still returns **500** for unexpected exceptions like `RuntimeException`, so clients can distinguish between general server errors and business logic failures like update/delete issues.
+### Documenting the Responses with Swagger
 
-### Documenting Multiple API Responses with Swagger
-
-All APIs have an `@ApiResponse` annotated with the `ErrorResponseDto` schema for 500 errors, since any endpoint might throw a runtime exception:
+Every API has an `@ApiResponse` for 500 with the `ErrorResponseDto` schema, because any endpoint can throw a runtime exception:
 
 ```java
 @ApiResponse(responseCode = "500", description = "Internal Server Error",
              content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
 ```
 
-For **update** and **delete** operations, I added an extra `@ApiResponse` for status code 417 with a description like "Exception failed":
+So the update and delete endpoints document **two** responses:
 
-```java
-@ApiResponse(responseCode = "417", description = "Exception failed")
-```
-
-Thus, the update and delete endpoints have **three API responses** documented:
-
-* 204 (No Content) for success
-* 417 for expected business exceptions
-* 500 for unexpected server errors
+* 200 (OK) for success
+* 500 for any failure
 
 ### Fixing Confusing Example Values in Documentation
 
-Originally, the example values for `statusCode` and `statusMessage` in `ResponseDto` were hardcoded to `200` and "Request processed successfully." This caused confusion because even for 417 errors, Swagger UI showed the success example, misleading clients.
+Originally, the example values for `statusCode` and `statusMessage` in `ResponseDto` were hardcoded to `200` and "Request processed successfully." This caused confusion: Swagger UI showed the success example for error responses too.
 
-To fix this, I **removed example values** from `ResponseDto` fields:
+To fix this, **remove the example values** from the `ResponseDto` fields:
 
 ```java
 @Schema(description = "Status code in the response")
@@ -2223,20 +2243,32 @@ private int statusCode;
 private String statusMessage;
 ```
 
-After rebuilding and refreshing Swagger UI, the status codes now correctly reflect the actual response, avoiding confusion.
+After rebuilding and refreshing Swagger UI, the examples no longer show a success value for an error response.
+
+### What Real Projects Do
+
+A more exact design picks the status code from the **reason** for the failure, not from the operation:
+
+| Reason for the failure | Status code |
+|---|---|
+| Bad input (for example, `accountsDto` is missing) | **400 Bad Request** |
+| The customer or account does not exist | **404 Not Found** (`ResourceNotFoundException` already does this) |
+| A clash with the current state (duplicate, version mismatch) | **409 Conflict** |
+| Unexpected error (DB down, bug) | **500 Internal Server Error** |
+
+In this code, `updateAccount` returns `false` only when `accountsDto` is `null`, which is really a 400 case. Many teams drop the `boolean` return completely: the service either succeeds or throws an exception, and `GlobalExceptionHandler` maps each exception to its status code.
 
 ### Final Outcome 🎉
 
-* Clear separation between **500 Internal Server Error** (unexpected failures) and **417 Expectation Failed** (business logic failures)
-* Multiple API responses properly documented for each operation
-* Accurate and non-conflicting examples in Swagger UI
+* Failed update and delete operations return **500**, the same code as other server-side failures
+* No misuse of `417 Expectation Failed`
+* Every operation documents its responses in Swagger
+* No misleading example values in Swagger UI
 * `ErrorResponseDto` visible in schemas and linked to error responses
-
-This makes the API much easier to understand and consume by clients! Take your time to digest this approach, and feel free to apply it in your own projects for better error handling. I'll catch you in the next lecture. 👋
 
 ---
 
-## 24. ## 🚀 Essential Spring Boot Annotations & Classes for Building REST APIs
+## 20. 🚀 Essential Spring Boot Annotations & Classes for Building REST APIs
 
 Now that we've completed the **Accounts Microservice** with 4 different REST APIs, let’s quickly recap the key **Spring Boot annotations and classes** we used to build these endpoints. Having these handy will be super useful—whether you’re preparing for interviews or developing your own REST services! 📚✨
 
@@ -2337,7 +2369,5 @@ When asked how you build REST APIs with Spring Boot, walk through this flow:
 * Implement global exception handling with `@ControllerAdvice` + `@ExceptionHandler`
 
 Explaining it this way as a story will impress interviewers and also clarify your own understanding! Keep these annotations and classes at your fingertips—they’re essential tools in every Spring developer’s toolkit. 🛠️💡
-
-Hope this recap helps! Catch you in the next lecture. 👋
 
 ---
