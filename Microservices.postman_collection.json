@@ -65,9 +65,9 @@
 									}
 								},
 								"url": {
-									"raw": "{{url}}/create",
+									"raw": "{{accounts}}/create",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"create"
@@ -117,9 +117,9 @@
 									}
 								},
 								"url": {
-									"raw": "{{url}}/create",
+									"raw": "{{accounts}}/create",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"create"
@@ -165,9 +165,9 @@
 									}
 								},
 								"url": {
-									"raw": "{{url}}/create",
+									"raw": "{{accounts}}/create",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"create"
@@ -243,9 +243,9 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{url}}/fetch?mobileNumber=1234567890",
+									"raw": "{{accounts}}/fetch?mobileNumber=1234567890",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"fetch"
@@ -344,9 +344,9 @@
 									}
 								},
 								"url": {
-									"raw": "{{url}}/update",
+									"raw": "{{accounts}}/update",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"update"
@@ -445,9 +445,9 @@
 									}
 								},
 								"url": {
-									"raw": "{{url}}/delete?mobileNumber=7488014861",
+									"raw": "{{accounts}}/delete?mobileNumber=7488014861",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"delete"
@@ -1515,6 +1515,23 @@
 					]
 				}
 			]
+		}
+	],
+	"variable": [
+		{
+			"key": "accounts",
+			"value": "http://localhost:8080/api",
+			"type": "string"
+		},
+		{
+			"key": "loans",
+			"value": "http://localhost:8090/api",
+			"type": "string"
+		},
+		{
+			"key": "cards",
+			"value": "http://localhost:9000/api",
+			"type": "string"
 		}
 	]
 }
