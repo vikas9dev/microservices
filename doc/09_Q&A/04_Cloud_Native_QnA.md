@@ -646,7 +646,7 @@ The 15-factor rule:
 |---|---|---|---|
 | 1 | One codebase | 🟡 Partly | All three live in **one** Git repository, only for easy learning. Each is built once into one image (`vikas9dev/<service>:s4`). |
 | 2 | API first | ✅ Yes | Every operation is a **REST API**, documented with `springdoc-openapi`. |
-| 3 | Dependency management | ✅ Yes | Each service has its own `pom.xml` (Spring Boot 3.5.0, Java 25); Maven builds one fat JAR. |
+| 3 | Dependency management | ✅ Yes | Each service has its own `pom.xml` (Spring Boot 3.5.16, Java 25); Maven builds one fat JAR. |
 | 4 | Design, build, release, run | 🟡 Partly | Build creates an immutable, tagged image (`s4`) and Docker Compose runs it. The release stage (build + per-environment config) comes later. |
 | 5 | Configuration, credentials and code | 🟡 Partly | `application.yml` holds H2 settings as a **default**. Spring Cloud Config Server comes later. |
 | 6 | Logs | 🟡 Partly | Logs go to stdout (`docker logs <container>`). A log aggregator comes later. |
