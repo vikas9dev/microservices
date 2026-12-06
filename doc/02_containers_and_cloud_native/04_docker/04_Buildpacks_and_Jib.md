@@ -170,7 +170,7 @@ Test it: send the **CreateLoan** request from Postman with the same mobile numbe
 | **Reproducible images** | The same input gives the same image. |
 | **Daemonless builds** | `jib:build` builds and pushes an image **without a Docker daemon**. |
 
-Jib works with **Maven** and **Gradle**. The setup and the commands are in the Jib GitHub repository (`GoogleContainerTools/jib`).
+Jib works with **Maven** and **Gradle**. The setup and the commands are in the Jib GitHub repository: [GoogleContainerTools/jib](https://github.com/GoogleContainerTools/jib) ([Maven plugin](https://github.com/GoogleContainerTools/jib/tree/master/jib-maven-plugin), [Gradle plugin](https://github.com/GoogleContainerTools/jib/tree/master/jib-gradle-plugin)).
 
 > 💡 Jib is Java-only. Buildpacks support many languages. All our microservices are Java / Spring Boot, so Jib is a good fit here.
 
@@ -190,19 +190,8 @@ This is the real block from `cards/pom.xml`:
 <plugin>
     <groupId>com.google.cloud.tools</groupId>
     <artifactId>jib-maven-plugin</artifactId>
-    <version>3.4.5</version>
-    <dependencies>
-        <!-- Jib 3.4.5 bundles an ASM that cannot read Java 25 classes (major version 69) -->
-        <dependency>
-            <groupId>org.ow2.asm</groupId>
-            <artifactId>asm</artifactId>
-            <version>9.8</version>
-        </dependency>
-    </dependencies>
+    <version>3.5.2</version>
     <configuration>
-        <from>
-            <image>eclipse-temurin:25-jre</image>
-        </from>
         <to>
             <image>vikas9dev/${project.artifactId}:s4</image>
         </to>
@@ -212,8 +201,9 @@ This is the real block from `cards/pom.xml`:
 
 - `<to><image>` is the target image name.
 - `${project.artifactId}` becomes `cards` at build time.
-- `<from><image>` is the base image. Jib 3.4.5 picks a base image by itself only up to Java 21. For Java 25 we must set it, or the build fails with *"Your project is using Java 25 but the base image is for Java 21"*.
-- The extra `asm` dependency lets Jib read Java 25 class files. Without it the build fails with *"Unsupported class file major version 69"*. This is the fix from the Jib FAQ.
+- `<version>3.5.2</version>` — use **Jib 3.5.x**. It picks a Java 25 base image (`eclipse-temurin`) by itself, so you do not need a `<from>` block.
+
+> ⚠️ **Do not use Jib 3.4.x with Java 25.** It picks base images only up to Java 21, and its bytecode library (ASM) cannot read Java 25 class files. The build fails with *"Unsupported class file major version 69"*.
 
 ### Step 2 — Build the image into local Docker
 
@@ -284,7 +274,7 @@ There is **no single best approach**. Each one has strengths and limits. Pick by
 | **Write a Dockerfile?** | ✅ Yes | ❌️ No | ❌️ No |
 | **Docker needed to build?** | ✅ Yes | ✅ Yes | `dockerBuild`: yes · `build`: **no** |
 | **Languages** | Any | Many (Java, Go, Node.js, Python, Ruby, PHP …) | **Java only** |
-| **Image size in this example** | about 452 MB (accounts) | about 389 MB (loans) | about 424 MB (cards) |
+| **Image size in this example** | about 452 MB (accounts) | about 389 MB (loans) | about 424 MB (cards) — the size depends mostly on the base image, not on the tool |
 | **Build speed** | Fast, but you run `mvn clean package` first | Slow first run (downloads the builder; about 58 s here), faster later | Fast; incremental builds reuse layers |
 | **Control** | **Full** — OS packages, environment variables, extra files, startup | Less | Less |
 | **Best practices built in** | ❌️ You apply them yourself (base image, layers, caching, security, size) | ✅ Layering, caching, reproducibility, security | ✅ Layering, incremental builds, reproducibility |
@@ -295,14 +285,36 @@ There is **no single best approach**. Each one has strengths and limits. Pick by
 - Use it when you need custom steps: install an OS package, set a special environment variable, copy extra files, or change the startup.
 - But **you** must handle the base image, layers, caching, security and size.
 - With many microservices, you also maintain many Dockerfiles.
+- A **good** Dockerfile is a multi-stage build with a JRE base image, layered JARs and a non-root user. Our accounts Dockerfile is the simple kind: it copies the whole JAR as one layer. Many Dockerfiles copied from tutorials look like this.
 
 ### Buildpacks: the broadest feature list
 
 The Cloud Native Buildpacks **Features** page compares tools. Buildpacks list: advanced caching, auto-detection, bill-of-materials, modularity, multi-language, multi-process, rebasing, reproducibility and reusability.
 
-**Multi-language** is the big one. Example: 10 microservices — 6 in Java, 2 in Python, 2 in Node.js. Buildpacks build all of them the same way. With Jib, you need another tool for the 4 non-Java services. So **polyglot** organizations often prefer Buildpacks.
+**Rebasing** matters most at scale. When the OS layer gets a security patch, Buildpacks can swap that layer in 100 images without rebuilding the apps. This is why platform teams (Cloud Foundry, Heroku, Google Cloud) use Buildpacks.
+
+**Multi-language** is the other big one. Example: 10 microservices — 6 in Java, 2 in Python, 2 in Node.js. Buildpacks build all of them the same way. With Jib, you need another tool for the 4 non-Java services. So **polyglot** organizations often prefer Buildpacks.
 
 > ⚠️ That table shows Jib without modularity, multi-language, multi-process, rebasing and reusability. It only checks the features the Buildpacks project chose. It does **not** mean Jib is bad. Do not pick a tool by counting ticks in a table — look at your real needs.
+
+### Jib: the best fit for Java
+
+- `jib:build` needs **no Docker daemon**. The CI machine does not need Docker-in-Docker or a privileged runner. This makes the pipeline simpler and safer.
+- Rebuilds are fast. Jib puts dependencies, resources and classes in separate layers, so a code change rebuilds only the small classes layer.
+- A few lines of Maven config, and the same input always gives the same image.
+- But it is **Java only**, and running OS commands during the build is hard.
+
+### None of them is "set and forget"
+
+All three broke at some point in this course, each for a different reason:
+
+| Tool | What broke | Why |
+|---|---|---|
+| Dockerfile | `openjdk:17-jdk-slim` is deprecated and cannot run Java 25 | You own the base image, so you must update it |
+| Buildpacks | *"client version 1.24 is too old"* with Spring Boot 3.5.0 on Docker 29 | It depends on the Docker client inside Spring Boot and on a large builder image |
+| Jib 3.4.x | Cannot read Java 25 class files | The tool must support your Java version |
+
+So the real question is: **which kind of problem do you want to own?** With a Dockerfile you own the image. With Buildpacks and Jib you own the tool version.
 
 ---
 
@@ -339,6 +351,15 @@ flowchart TD
 
 > 💡 Try all three approaches yourself. If Buildpacks and Jib both work for you, pick the one you find easier. For real projects, avoid hand-written Dockerfiles unless you need their control.
 
+### In real projects
+
+| Your situation | First choice | Why |
+|---|---|---|
+| All services in Java, built in CI | **Jib** | No Docker daemon in CI, fast layered rebuilds, reproducible images |
+| You need OS packages, agents or a custom startup | **Multi-stage Dockerfile** | Full control. Use a JRE base image, layered JARs and a non-root user |
+| Many languages, or a platform team runs the builds | **Buildpacks** | One way to build every language, and rebasing for OS patches |
+| The company already has a standard | **Follow the standard** | Being the same as other teams matters more than the tool |
+
 ---
 
 ## 8. 🎯 Key Takeaways
@@ -349,6 +370,7 @@ flowchart TD
 - Both remove the Dockerfile and apply layering, caching and reproducibility for you.
 - **Dockerfile** = most control, most responsibility.
 - **Polyglot** services → Buildpacks. **Java-only** services → Jib is a strong choice.
-- Image size alone does not decide the winner.
+- Image size alone does not decide the winner. The base image decides most of the size.
+- No tool is "set and forget": a Dockerfile needs base image updates, and Buildpacks and Jib need plugin updates.
 
 > 🎯 **Remember:** Dockerfile = control. Buildpacks = many languages, standard best practices. Jib = Java, fast, works without Docker.

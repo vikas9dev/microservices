@@ -540,19 +540,8 @@ Add the plugin **next to** `spring-boot-maven-plugin` (do not replace it):
 <plugin>
     <groupId>com.google.cloud.tools</groupId>
     <artifactId>jib-maven-plugin</artifactId>
-    <version>3.4.5</version>
-    <dependencies>
-        <!-- Jib 3.4.5 bundles an ASM that cannot read Java 25 classes (major version 69) -->
-        <dependency>
-            <groupId>org.ow2.asm</groupId>
-            <artifactId>asm</artifactId>
-            <version>9.8</version>
-        </dependency>
-    </dependencies>
+    <version>3.5.2</version>
     <configuration>
-        <from>
-            <image>eclipse-temurin:25-jre</image>
-        </from>
         <to>
             <image>vikas9dev/${project.artifactId}:s4</image>
         </to>
@@ -560,7 +549,7 @@ Add the plugin **next to** `spring-boot-maven-plugin` (do not replace it):
 </plugin>
 ```
 
-⚠️ With Java 25, set `<from><image>` (Jib 3.4.5 only picks base images up to Java 21) and add a newer `asm` (9.8) so Jib can read Java 25 class files.
+⚠️ With Java 25, use **Jib 3.5.x**. Jib 3.4.x cannot read Java 25 class files and picks base images only up to Java 21.
 
 Then build into local Docker (note the capital **B**):
 
@@ -630,10 +619,19 @@ For a private registry, `jib:build` needs **credentials**.
 
 💡 The course picks **Jib**: faster builds, fewer local resources (no large builder download, works behind firewalls), and all services are Java.
 
+**In real projects:**
+
+- All services in Java, built in CI → **Jib**.
+- You need OS-level control → a **multi-stage Dockerfile** (JRE base image, layered JARs, non-root user).
+- Many languages, or a platform team → **Buildpacks** (one build for every language, plus **rebasing**: patch the OS layer of many images without rebuilding them).
+- The company already has a standard → follow it.
+
+🎯 **Interview Tip:** *"For Java services I would use Jib in CI. It needs no Docker daemon, rebuilds are fast because of layering, and the images are reproducible. If we need OS-level control, I would write a multi-stage Dockerfile with layered JARs and a non-root user. Buildpacks make sense when a platform team builds many languages the same way, mainly because of rebasing."*
+
 <details>
 <summary><strong>🤔 Doubt: In the course, the Buildpacks image was the smallest. So does Buildpacks always make smaller images?</strong></summary>
 
-**No.** In the example the sizes were about 452 MB (Dockerfile), 389 MB (Buildpacks) and 424 MB (Jib). But size depends on the base image, the dependencies, the layers, the runtime settings and how the Dockerfile is written. Image size alone is not a good way to compare the three approaches.
+**No.** In the example the sizes were about 452 MB (Dockerfile), 389 MB (Buildpacks) and 424 MB (Jib). But size depends on the base image, the dependencies, the layers, the runtime settings and how the Dockerfile is written. Image size alone is not a good way to compare the three approaches. The **base image** decides most of the size. A multi-stage Dockerfile on a small JRE or distroless base image can be smaller than all three.
 
 ---
 
