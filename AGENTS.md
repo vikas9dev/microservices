@@ -1,0 +1,94 @@
+# AGENTS.md
+
+Instructions for AI coding agents (and humans) working in this repo. Tool-specific files such as `CLAUDE.md` point here, so this is the single source of truth.
+
+## 1. What this repo is
+
+Code and study notes for a Spring Boot microservices course. It is a **public** GitHub repo.
+
+| Path | What it holds |
+|---|---|
+| `accounts/`, `loans/`, `cards/` | Three Spring Boot microservices (one Maven project each) |
+| `doc/` | Course notes, one folder per course part (`01_foundations/`, `02_containers_and_cloud_native/`, …) |
+| `doc/09_Q&A/` | Interview Q&A, one file per course section. Follow [`doc/09_Q&A/CLAUDE.md`](doc/09_Q%26A/CLAUDE.md) |
+| `.github/workflows/` | CI — currently the forward-merge workflow (see §3) |
+| `captions/` | Local lecture transcripts. **Gitignored — never commit them** |
+
+## 2. GitHub rules (enforced by rulesets)
+
+These rules are enforced on GitHub. Pushes or merges that break them are rejected.
+
+| Branch | Direct push | Force-push | Delete | Merge methods |
+|---|---|---|---|---|
+| `main` | ❌️ PR only | ❌️ | ❌️ | merge, squash, rebase |
+| Part branches `NN_*` (`01_introducation`, `02_containers_and_cloud_native`, …) | ❌️ PR only | ❌️ | ❌️ | **Create a merge commit only** |
+| Any other branch (feature, `forward/…`) | ✅ | ✅ | ✅ auto-deleted after its PR merges | — |
+
+What this means for you:
+
+1. **Never push directly to `main` or an `NN_*` branch.** Create a branch, push it, and open a pull request.
+2. **Base your branch on the part branch you change**, and open the PR into that same branch.
+3. **Merge PRs into `NN_*` branches with "Create a merge commit".** It is the only method GitHub allows there. Never try to squash or rebase them — that breaks the forward-merge history (§3).
+4. **Do not delete branches by hand after a merge.** GitHub deletes the head branch automatically. `main` and `NN_*` branches can never be deleted.
+5. **Commit or push only when the user asks you to.**
+
+### Branch names
+
+| Prefix | Use for | Example |
+|---|---|---|
+| `docs/` | Notes, Q&A, README | `docs/docker-and-cloud-native` |
+| `feat/` | New code features | `feat/accounts-update-api` |
+| `fix/` | Bug fixes | `fix/cards-audit-name` |
+| `build/` | Maven, Java, Docker image changes | `build/java-25` |
+| `ci/` | GitHub Actions | `ci/checkout-v5` |
+| `forward/` | **Reserved** for the forward-merge workflow — never create these by hand | — |
+
+### Commit messages
+
+Use [Conventional Commits](https://www.conventionalcommits.org/): `type: short summary` (types: `feat`, `fix`, `docs`, `build`, `ci`, `refactor`, `test`, `chore`), then a blank line and a body that says **why**.
+
+## 3. Part branches and the forward-merge workflow
+
+The course is incremental. Each part branch builds on the previous one:
+
+```
+01_introducation ──► 02_containers_and_cloud_native ──► 03_… ──► …
+```
+
+**Every change to part NN must also reach every later part.** The workflow `.github/workflows/forward-merge.yml` does this:
+
+1. A PR merges into `NN_*`.
+2. The workflow opens (or updates) a PR from `forward/NN_…-to-MM_…` into the next part branch `MM_*`.
+3. A person reviews and merges it (merge commit). That triggers the next hop.
+
+Rules for forward PRs:
+
+- **Fix conflicts on the `forward/…` branch**, never on the source part branch. The source branch must not get code from later parts.
+- A change that only the later part needs (for example a Dockerfile update after a Java upgrade in part 01) also goes on the `forward/…` branch, before the merge.
+- The workflow never merges by itself. New `NN_*` branches are picked up automatically by their number prefix.
+
+## 4. Building and running
+
+- **Java 25**, Spring Boot 3.5.0, Maven. There is no Maven wrapper (`mvnw`) yet — use a local `mvn`.
+- Make sure `JAVA_HOME` points to a JDK 25 before building.
+- Base package: `com.knowprogram`. Ports: accounts **8080**, loans **8090**, cards **9000**.
+
+```bash
+cd accounts
+mvn clean package        # build the JAR
+mvn spring-boot:run      # run locally
+mvn test                 # tests
+```
+
+- Docker images (from part 02 on): accounts uses a `Dockerfile`, loans uses Buildpacks (`mvn spring-boot:build-image`), cards uses Jib (`mvn compile jib:dockerBuild`). Image names: `vikas9dev/<service>:s4`.
+- Code style: `.editorconfig` (4 spaces, 120 columns, one call per line in long builder chains). Keep method bodies multi-line.
+- Check your change: the service builds, `mvn test` passes, and the endpoint you touched works (Postman collection: `Microservices.postman_collection.json`).
+
+## 5. Writing notes in `doc/`
+
+- **Public repo:** no images from the course, its PDFs or slides, and no other copyrighted images. Draw diagrams in Mermaid, or use openly licensed images (for example Wikimedia Commons) saved in the note's `img/` folder with a source and licence line.
+- **Plain English:** many readers are non-native speakers. Short sentences, common words, no idioms. Technical terms, commands and numbers stay exact.
+- Use the repo's real values in examples (package names, ports, image names), not the course's.
+- Name files `NN_Title.md` inside each part's chapter folder. Link notes to their Q&A file and back.
+- Mermaid: `classDef` with fill = stroke and `color:#fff`, saturated colours, `<br/>` for line breaks in labels.
+- Write ❌ as ❌️ (with U+FE0F) so it renders on every platform.
