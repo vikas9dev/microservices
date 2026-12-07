@@ -2,7 +2,7 @@ server:
   port: 8080
 spring:
   application:
-    name: accounts
+    name: accounts # same name should be used in config-server application, YML files names.
   datasource:
     driver-class-name: org.h2.Driver
     url: jdbc:h2:mem:testdb
@@ -15,3 +15,20 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+  profiles:
+    active: prod
+  # config server details
+  config:
+    # config server url
+    import: "optional:configserver:http://localhost:8071/"
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"

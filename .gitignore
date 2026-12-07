@@ -21,6 +21,9 @@ Thumbs.db
 **/.env
 **/*.properties
 
+# Ignore editor backup files (*~)
+**/*~
+
 # IntelliJ IDEA
 .idea/
 *.iml
