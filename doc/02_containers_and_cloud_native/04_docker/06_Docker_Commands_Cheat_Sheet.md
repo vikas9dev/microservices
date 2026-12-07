@@ -158,7 +158,7 @@ docker compose down
 
 ## 8. ⚙️ Docker Compose Commands
 
-Run these in the folder that has `docker-compose.yml` (for us, `accounts/`).
+Run these in the folder that has `compose.yml` (for us, `accounts/`).
 
 | Command | What it does |
 |---|---|
@@ -170,7 +170,7 @@ Run these in the folder that has `docker-compose.yml` (for us, `accounts/`).
 | `docker compose stop` | Stops the containers but **keeps** them |
 | `docker compose start` | Starts **existing** stopped containers. Fails if they were removed. |
 | `docker compose down` | Stops and **removes** the containers and the Compose network |
-| `docker compose -f path/to/docker-compose.yml up -d` | Uses a Compose file in another folder or with another name |
+| `docker compose -f path/to/compose.yml up -d` | Uses a Compose file in another folder or with another name |
 
 > 🎯 **Remember:** `up` creates if needed, then starts. `start` only starts what already exists. `stop` keeps the containers. `down` removes them.
 
