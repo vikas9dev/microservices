@@ -97,6 +97,14 @@ The repo's `configserver/pom.xml` uses Spring Cloud **2025.0.3** through the `sp
 
 > 💡 The Jib plugin (3.5.2) in the same `pom.xml` builds the image `vikas9dev/configserver:s6`, like the other services.
 
+### Why two version numbers?
+
+The `pom.xml` has a Spring Boot version (`3.5.16`) and a separate Spring Cloud version (`2025.0.3`). Spring Boot and Spring Cloud are two different projects. Each one has its own version numbers.
+
+- Spring Initializr picks the matching Spring Cloud version for you.
+- If you add Spring Cloud to an existing project, check the compatibility table on the [Spring Cloud project page](https://spring.io/projects/spring-cloud). It maps each release train to the Spring Boot versions it supports.
+- Old release trains have names in alphabetical order (Dalston, Edgware, Finchley, Greenwich, Hoxton). They are London Tube stations. New ones use the year, such as `2025.0.x`.
+
 ### Step 2 — Enable the Config Server
 
 Add `@EnableConfigServer` to the main class. Without it, the app is a plain Spring Boot app.
@@ -131,6 +139,8 @@ spring:
   application:
     name: configserver
 ```
+
+Why port **8071**? Without `server.port`, the server would start on the default port 8080. accounts already uses 8080, so the two apps would clash. Every later step in this repo expects the Config Server on 8071.
 
 ---
 
@@ -176,6 +186,8 @@ configserver/src/main/resources/
 | `accounts-prod.yml` | `prod` |
 
 > ⚠️ The file name prefix must match the client's `spring.application.name` (`accounts`, `loans`, `cards`). If they differ, the client gets no properties.
+
+> ⚠️ Use a **hyphen** between the name and the profile: `accounts-prod.yml`. ❌️ `accounts_prod.yml` does not work. The default profile file has no suffix: just `accounts.yml`.
 
 ### Step 3 — Keep only service-specific properties
 
@@ -258,7 +270,16 @@ The response of `http://localhost:8071/cards/qa`:
 
 Now the services must read their properties from the Config Server. The steps below are for **accounts**. Repeat them for loans and cards.
 
-### Step 1 — Add the config client dependency
+### Step 1 — Remove the moved properties from the service
+
+The Config Server now holds these values, so the service must not keep its own copy:
+
+1. Delete `application-qa.yml` and `application-prod.yml` from `accounts/src/main/resources`.
+2. In `application.yml`, remove `build.version` and the `accounts.message`, `accounts.contactDetails` and `accounts.onCallSupport` keys.
+
+What stays is local setup only: `server.port`, the H2 datasource, JPA and the active profile.
+
+### Step 2 — Add the config client dependency
 
 In `accounts/pom.xml`:
 
@@ -269,7 +290,7 @@ In `accounts/pom.xml`:
 </dependency>
 ```
 
-### Step 2 — Add the Spring Cloud version and BOM
+### Step 3 — Add the Spring Cloud version and BOM
 
 The BOM (bill of materials) picks matching versions for all Spring Cloud dependencies:
 
@@ -294,7 +315,7 @@ The BOM (bill of materials) picks matching versions for all Spring Cloud depende
 
 > ⚠️ The Spring Cloud release train must match the Spring Boot version. Spring Cloud 2025.0.x works with Spring Boot 3.5.x.
 
-### Step 3 — Point the service to the Config Server
+### Step 4 — Point the service to the Config Server
 
 In `accounts/src/main/resources/application.yml`:
 
@@ -315,16 +336,45 @@ spring:
 | `spring.config.import` | Load properties from the Config Server at this URL. |
 | `optional:` | If the Config Server is down, the service still starts (with its local values). Without `optional:`, startup fails. |
 
-### Step 4 — Run and test
+- `configserver:` is a **fixed keyword**. It tells Spring Boot that this import is a Config Server, not a file. It is always `configserver`, whatever name your Config Server app has.
+- Keep the `/` at the end of the URL.
+- Drop `optional:` when the service cannot work without these properties. Then it fails fast at startup instead of running with missing values.
 
-Start the Config Server first, then accounts. Call:
+### Step 5 — Run and test
+
+Start the Config Server first, then accounts. The accounts startup log shows `The following 1 profile is active: "prod"`. It also shows `ConfigServerConfigDataLoader` lines that fetch the `accounts` environment from `http://localhost:8071/`.
+
+Call:
 
 ```
 GET http://localhost:8080/api/contact-info
 GET http://localhost:8080/api/build-info
 ```
 
-Both return the `prod` values that came from the Config Server.
+Both return the `prod` values that came from the Config Server. `build-info` returns `1.0`.
+
+> 💡 `JAVA_HOME` is not in the config files. So `GET /api/java-version` still shows the `JAVA_HOME` of your local machine.
+
+### Step 6 — Switch the profile from outside
+
+`prod` is only the default. Override it at startup, as in [01_Config_Basics_Profiles_and_Externalizing.md](01_Config_Basics_Profiles_and_Externalizing.md) §5:
+
+```bash
+java -jar target/accounts-0.0.1-SNAPSHOT.jar --spring.profiles.active=qa
+```
+
+In IntelliJ, set **Active profiles** to `qa` in the run configuration. Now accounts asks the server for `/accounts/qa`. `build-info` returns `2.0` and `contact-info` returns the QA contact.
+
+### Step 7 — Do the same for loans and cards
+
+Repeat Steps 1–4 in `loans/` and `cards/`. Both also use `spring.profiles.active: prod` and the same `spring.config.import` line.
+
+| Service | Test URLs | `build-info` with `prod` |
+|---|---|---|
+| loans | `http://localhost:8090/api/contact-info`, `http://localhost:8090/api/build-info` | `1.0` |
+| cards | `http://localhost:9000/api/contact-info`, `http://localhost:9000/api/build-info` | `1.0` |
+
+The steps are the same for 3 services or for 100.
 
 ```mermaid
 sequenceDiagram
@@ -370,9 +420,13 @@ spring:
 | Windows | `file:///C:/config/` |
 | macOS / Linux | `file:///home/<user>/config/` |
 
+After `file:` come **three** slashes. Then use one `/` between each folder name. The repo keeps this line as a comment in `configserver/src/main/resources/application.yml`.
+
 ### Step 3 — Restart and test
 
-Restart the Config Server and the services. Call the same URLs as before. The `name` in each property source now shows a `file:` path.
+Restart the Config Server first, then the services, so they read the properties again. Call the same URLs as before. The `name` in each property source now shows a `file:` path.
+
+> 💡 A service keeps the profile it started with. If accounts still runs with `qa` from §4 Step 6, its `build-info` returns `2.0`, not `1.0`.
 
 > ⚠️ The file system backend also needs `spring.profiles.active: native` on the Config Server. Without it, the server expects Git.
 
@@ -390,7 +444,7 @@ A Git repository is the **recommended** backend.
 
 ### Step 1 — Push the config files to a repo
 
-Create a repository (this course uses `peoplebank-config`). Push the files for accounts, loans and cards to its `main` branch. Keep the same file names.
+Create a repository (this repo uses `https://github.com/vikas9dev/peoplebank-config`). Push the files for accounts, loans and cards to its `main` branch. Keep the same file names.
 
 ### Step 2 — Switch the Config Server to Git
 
@@ -419,13 +473,13 @@ spring:
 | `active: git` | Use the Git backend. |
 | `uri` | The repository URL. |
 | `default-label` | The branch to read (`main`). A client can ask for another label. |
-| `timeout` | Wait at most **5 seconds** for Git. Then fail fast. |
-| `clone-on-start` | Clone the repo when the server starts, not on the first request. A wrong URL shows up at startup. |
+| `timeout` | Wait at most **5 seconds** for Git. Then fail fast with an exception. The team sees at once that GitHub is down or a property is wrong. |
+| `clone-on-start` | Clone the repo when the server starts, not on the first request. A wrong URL shows up at startup. Without it, a failed clone shows up only when accounts, loans or cards ask for properties. The server looks healthy, but it cannot serve them. |
 | `force-pull` | Throw away local changes in the cloned copy and always pull the latest version. |
 
 ### Step 3 — Start and test
 
-1. Start the Config Server. The logs show the clone of the repository.
+1. Stop all services. Start the Config Server first, because every service depends on it. The logs show the `git` profile and the clone of the repository.
 2. Open `http://localhost:8071/accounts/prod`. The property source `name` is now the Git URL.
 3. Start accounts, loans and cards. Check that they get their properties, for example `GET http://localhost:9000/api/contact-info` for cards.
 
@@ -436,7 +490,9 @@ A private repo needs authentication. Spring Cloud Config supports:
 - **Username and password** (for GitHub, a personal access token instead of a password)
 - **SSH keys**
 
-The details are in the [Spring Cloud Config documentation](https://docs.spring.io/spring-cloud-config/reference/).
+The details are in the [Spring Cloud Config documentation](https://docs.spring.io/spring-cloud-config/reference/), under *Environment Repository* → *Git Backend* → *Authentication*.
+
+> ⚠️ A config repo in a real project is **private**. Only a practice repo should be public.
 
 ### Other backends
 
@@ -445,6 +501,10 @@ The details are in the [Spring Cloud Config documentation](https://docs.spring.i
 | File system / classpath (`native`) | Local folders |
 | **Vault**, **AWS Secrets Manager** | Store secrets safely |
 | **JDBC** | Store properties in a database table |
+| **AWS Parameter Store**, **AWS S3**, **Google Secret Manager** | Cloud storage for properties |
+| **Redis**, **MongoDB** | Other data stores |
+
+All of them are listed in the official docs under *Environment Repository*. When you need a backend this note does not cover, read the docs first.
 
 > 🎯 **Interview Tip:** "In production I use the Git backend. Every config change is a reviewed commit, so I get history, audit and rollback for free."
 
@@ -471,7 +531,7 @@ Use a long, random key — a short key is easy to brute-force. Restart the Confi
 
 ### Step 2 — Encrypt a value with `/encrypt`
 
-Send the plain value in the request body:
+Send the plain value in the request body. In Postman, choose **Body → raw → Text**:
 
 ```
 POST http://localhost:8071/encrypt
@@ -496,7 +556,7 @@ accounts:
 
 > ⚠️ The `{cipher}` prefix is required. Without it, the server sends the cipher text as a normal string. Keep the double quotes in YAML, because `{` starts a YAML map.
 
-Commit the change and restart the Config Server (or wait for `force-pull` on the next request).
+Commit the change. The course video restarts the Config Server here. With the Git backend that is not required: the server reads Git on each request (see [03_Refreshing_Configuration_at_Runtime.md](03_Refreshing_Configuration_at_Runtime.md) §3).
 
 ### Step 4 — Check with `/decrypt`
 
@@ -505,7 +565,7 @@ POST http://localhost:8071/decrypt
 Body (raw text): c13c6758fd5a7c1230d9a7b26f1f8a74b9c5e...
 ```
 
-The response is the original plain value.
+The response is the original plain value. Send the cipher text **without** the `{cipher}` prefix. The `/decrypt` endpoint already knows that the input is encrypted.
 
 ### Step 5 — Check the full flow
 
@@ -554,9 +614,9 @@ flowchart LR
 - **Spring Cloud Config** = a central **repository** + a **Config Server** that serves it. Each microservice is a **config client**.
 - Server dependency: `spring-cloud-config-server` + `@EnableConfigServer`. Client dependency: `spring-cloud-starter-config`. Both use the Spring Cloud **2025.0.3** BOM.
 - In this repo the Config Server runs on port **8071**.
-- File names follow `<application>.yml` and `<application>-<profile>.yml`. The prefix must match the client's `spring.application.name`.
+- File names follow `<application>.yml` and `<application>-<profile>.yml`, with a hyphen. The prefix must match the client's `spring.application.name`.
 - The server URL is `/{application}/{profile}`, for example `http://localhost:8071/accounts/prod`. The profile file comes first and wins.
-- Client setup: `spring.config.import: "optional:configserver:http://localhost:8071/"`. `optional:` lets the service start when the server is down.
+- Client setup: `spring.config.import: "optional:configserver:http://localhost:8071/"`. `configserver:` is a fixed keyword. `optional:` lets the service start when the server is down.
 - Backends: **classpath** and **file system** use the `native` profile and `search-locations`. **Git** uses the `git` profile, `uri`, `default-label`, `timeout`, `clone-on-start` and `force-pull`.
 - Git is the recommended backend: access control, history, audit and rollback.
 - Encrypt secrets with `POST /encrypt`, store them as `"{cipher}..."`, check with `POST /decrypt`. The server decrypts before it serves.

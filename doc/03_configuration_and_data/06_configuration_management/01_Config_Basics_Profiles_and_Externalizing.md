@@ -128,6 +128,10 @@ public ResponseEntity<String> getBuildVersion() {
 - Test it: `GET http://localhost:8080/api/build-info`.
 - **Limitation:** you hardcode each property name. It does not scale to many properties.
 
+> ⚠️ Import `@Value` from `org.springframework.beans.factory.annotation`, not from Lombok.
+
+> 💡 Why `@RequiredArgsConstructor` and not `@AllArgsConstructor`? `@AllArgsConstructor` puts **every** field in the constructor, including the `String buildVersion` field. Spring then looks for a `String` bean, finds none, and the app fails to start. `@RequiredArgsConstructor` uses only the `final` fields. The `@Value` field is not `final`, so Spring fills it after the object is created.
+
 ### 3.2 `Environment` — look up any property by name
 
 `Environment` is the Spring interface `org.springframework.core.env.Environment`.
@@ -172,7 +176,7 @@ accounts:
   message: "Accounts Microservice"
   contactDetails:
     name: "Accounts Microservice - Developer"
-    email: "developer@example.com"
+    email: "0V7ZD@example.com"
   onCallSupport:
     - (555) 555-5555
     - (555) 555-5556
@@ -194,6 +198,7 @@ public class AccountsContactDto {
 - `prefix = "accounts"` maps every key under `accounts:` to a field with the same name.
 - A YAML map becomes a `Map`. A YAML list becomes a `List`.
 - loans and cards have the same class, named `ContactDto`, with `prefix = "loans"` and `prefix = "cards"`.
+- Field names and types must match the YAML keys. A wrong name is not an error. The field just stays `null`.
 
 **Step 3 — register the class and inject it.** Our controller has `@EnableConfigurationProperties(AccountsContactDto.class)` and a `final AccountsContactDto contactDto` field (see 3.2):
 
@@ -238,6 +243,8 @@ public record AccountsContactDto(
 
 > ⚠️ A record needs `@EnableConfigurationProperties`. Do not put `@Component` on it — Spring binds a record through its constructor, not as a normal bean.
 
+> 💡 The course video uses a record named `AccountsContactInfoDto` and puts `@EnableConfigurationProperties` on the main class. Our code uses a mutable class, because the runtime refresh in [03_Refreshing_Configuration_at_Runtime.md](03_Refreshing_Configuration_at_Runtime.md) needs setters.
+
 ### Which one to use?
 
 | Need | Use |
@@ -258,6 +265,10 @@ A **profile** is a named set of config for one environment. Profiles let you:
 - switch environments **without changing code**,
 - **activate** the profile you need at runtime,
 - create **beans** only when a profile is active.
+
+So a profile controls two things: **which properties load** and **which beans Spring creates**.
+
+The **default profile** is always on. Everything in `application.yml` belongs to it. It loads even when you activate another profile.
 
 ### 4.1 Profile-specific files
 
@@ -289,7 +300,7 @@ accounts:
   message: "Accounts Microservice - QA"
   contactDetails:
     name: "Accounts Microservice - Developer"
-    email: "developer@example.com"
+    email: "0V7ZD@example.com"
   onCallSupport:
     - (555) 555-5555
     - (555) 555-5556
@@ -316,6 +327,22 @@ spring:
 ```
 
 Now `GET http://localhost:8080/api/build-info` returns `2.0`.
+
+- The value is the text **after the hyphen** in the file name. `application-qa.yml` → `qa`.
+- No active profile means only the default profile is used. `build-info` then returns `3.0`.
+- You can activate **several profiles**. In YAML, write a list. In a `.properties` file, use commas (`qa,prod`).
+
+```yaml
+spring:
+  profiles:
+    active:
+      - "qa"
+      - "prod"
+```
+
+> ⚠️ **YAML indentation matters.** One extra space can move `profiles` under the wrong parent. Spring then ignores it **without any error**, and the profile is not active. Check the spaces first when a profile "does not work".
+
+> 💡 Our real `application.yml` in accounts, loans and cards sets `active: prod`. The compose files override it with the `SPRING_PROFILES_ACTIVE` environment variable (see 5.4).
 
 ### 4.3 Create beans only for one profile
 
@@ -381,6 +408,18 @@ export BUILD_VERSION=8.7
 java -jar target/accounts-0.0.1-SNAPSHOT.jar
 ```
 
+Or set them for one command only:
+
+```bash
+SPRING_PROFILES_ACTIVE=qa BUILD_VERSION=8.7 java -jar target/accounts-0.0.1-SNAPSHOT.jar
+```
+
+Windows PowerShell:
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE="prod"; java -jar target/accounts-0.0.1-SNAPSHOT.jar
+```
+
 Windows Command Prompt:
 
 ```cmd
@@ -406,10 +445,32 @@ java -jar target/accounts-0.0.1-SNAPSHOT.jar
 
 | Situation | Good choice |
 |---|---|
-| Docker, Kubernetes, cloud platforms | **Environment variables** — the platform sets them for each container (Compose `environment:`, Kubernetes ConfigMaps) |
+| Docker, Kubernetes, cloud platforms | **Environment variables** — the platform sets them for each container (Compose `environment:`, Kubernetes ConfigMaps). Our `docker-compose/qa/common-config.yml` sets `SPRING_PROFILES_ACTIVE: qa`. |
 | A one-off override, or a container `command` / `args` | **Command-line arguments** |
 | Traditional on-premise servers with fixed JVM options | **JVM system properties** |
 | Secrets (passwords, keys) | **Never in the code.** Use a config or secret management system |
+
+### 5.5 Set the values in IntelliJ
+
+You do not need to build a JAR to test this. In IntelliJ, right-click `AccountsApplication` → **Modify Run Configuration** → **Modify options**. Turn on the field you need:
+
+| Field | What to type | Same as |
+|---|---|---|
+| **Program arguments** | `--spring.profiles.active=prod --build.version=1.1` | Command-line arguments |
+| **VM options** | `-Dspring.profiles.active=prod -Dbuild.version=1.3` | JVM system properties |
+| **Environment variables** | `SPRING_PROFILES_ACTIVE=prod;BUILD_VERSION=1.8` | OS environment variables. Separate them with `;` |
+| **Active profiles** | `prod` | An IntelliJ shortcut. Type only the profile name, not the key |
+
+### 5.6 See the priority order in action
+
+Activate `prod` (its file has `build.version: "1.0"`). Then set `build.version` in all three places and remove them one by one:
+
+| Command line | `-D` | Env variable | `GET /api/build-info` returns |
+|---|---|---|---|
+| `1.3` | `1.1` | `1.8` | `1.3` — command line wins |
+| — | `1.1` | `1.8` | `1.1` — `-D` beats env |
+| — | — | `1.8` | `1.8` |
+| — | — | — | `1.0` — from the `prod` profile file |
 
 > 🎯 **Interview Tip:** Asked "how do you run the same JAR in QA and prod?" Answer: "One build. I set `SPRING_PROFILES_ACTIVE` (or `--spring.profiles.active`) at startup. Spring Boot then loads `application-{profile}.yml` on top of `application.yml`."
 

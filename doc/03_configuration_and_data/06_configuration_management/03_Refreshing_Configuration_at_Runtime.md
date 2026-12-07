@@ -131,7 +131,10 @@ The response shows the new value. The config server reads Git on each request. B
 curl -X POST http://localhost:8080/actuator/refresh
 ```
 
-The response is a JSON list of the property keys that changed. Then test again:
+- The endpoint accepts **only `POST`**. A browser sends `GET`, so opening the URL in a browser gives **405 Method Not Allowed**.
+- The request body can be empty.
+
+The response is a JSON list of the property keys that changed, for example `accounts.message`. It also lists `config.client.version`. The config server changes this version on every new Git commit, so you can ignore it. Then test again:
 
 ```bash
 curl http://localhost:8080/api/contact-info
@@ -340,7 +343,32 @@ spring:
 
 Our `configserver/src/main/resources/application.yml` has both blocks.
 
-### Step 3 — Give the config server a public URL
+### Step 3 — Check that /monitor is reachable
+
+Restart the config server and open `http://localhost:8071/monitor` in a browser:
+
+| Response | Meaning |
+|---|---|
+| **405 Method Not Allowed** | Good. `/monitor` accepts only `POST`, and the browser sent `GET` |
+| **403 Forbidden** | The webhook validation filter blocked the request (newer versions only, see below) |
+
+Newer Spring Cloud Config versions check a **webhook secret** on `/monitor`. They reject a request with no valid secret with **403**. In those versions:
+
+- In production, set the same secret in GitHub and in `spring.cloud.config.server.monitor.github.webhook-secret`.
+- For a local test only, you can turn the check off:
+
+```yaml
+spring:
+  cloud:
+    config:
+      server:
+        monitor:
+          validation-filter-enabled: false
+```
+
+> 💡 Our repo uses Spring Cloud **2025.0.3**, which brings `spring-cloud-config-monitor` **4.3.4**. This version has no validation filter, so our `application.yml` does not need this property. The course video uses a newer version and adds it.
+
+### Step 4 — Give the config server a public URL
 
 The webhook URL is the config server's `/monitor`: `http://localhost:8071/monitor`.
 
@@ -350,15 +378,17 @@ Tools like **Hookdeck** or **ngrok** do this. With Hookdeck, as an example:
 
 1. In the Hookdeck console, add a **destination** of type **Localhost**. Set the path to `/monitor`.
 2. Install the Hookdeck CLI and log in on your machine.
-3. Start listening on the config server port. The general form is `hookdeck listen [port] [source]`:
+3. Start listening on the config server port. The general form is `hookdeck listen [port] [source]`. Add `--path /monitor` so Hookdeck forwards each event to `http://localhost:8071/monitor`:
 
    ```bash
-   hookdeck listen 8071 Source
+   hookdeck listen 8071 Source --path /monitor
    ```
+
+   Run it in a new terminal. Keep the RabbitMQ terminal running.
 
 4. Hookdeck prints a public URL, for example `https://hkdk.events/<your-id>`. Use it as the webhook's payload URL.
 
-### Step 4 — Create the webhook in GitHub
+### Step 5 — Create the webhook in GitHub
 
 Open the **config repo** (`peoplebank-config`), not the code repo. Go to **Settings → Webhooks → Add webhook**.
 
@@ -366,11 +396,18 @@ Open the **config repo** (`peoplebank-config`), not the code repo. Go to **Setti
 |---|---|
 | **Payload URL** | The public URL from the tunnel tool |
 | **Content type** | `application/json` |
-| **Which events would you like to trigger this webhook?** | **Just the push event** |
+| **Secret** | Empty for a local test (see step 3 for newer versions) |
+| **SSL verification** | Enabled |
+| **Which events would you like to trigger this webhook?** | **Just the push event** — not "Send me everything", which also fires on other repo events |
+| **Active** | Checked |
 
-Save the webhook.
+Start the config server **before** you save. GitHub sends a test **ping** event as soon as the webhook is created. The webhook page shows "Last delivery was successful", and the Hookdeck terminal shows status `200`.
 
-### Step 5 — Test it
+> 💡 Open the webhook and go to **Recent Deliveries**. Each delivery shows the request payload and the response. A push payload lists the files that changed.
+
+> ⚠️ You can add a webhook only to a repo you own or administer. To practise, push the config files to your own repo and point the config server's `spring.cloud.config.server.git.uri` at it.
+
+### Step 6 — Test it
 
 1. Start RabbitMQ, the tunnel, the config server and all microservices.
 2. Change a property in the config repo, for example in `cards-prod.yml`, and commit.
