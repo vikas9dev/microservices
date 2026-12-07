@@ -12,7 +12,7 @@
 3. [Public vs Private Repositories](#3--public-vs-private-repositories)
 4. [Pull an Image from Docker Hub](#4--pull-an-image-from-docker-hub)
 5. [Why Docker Compose](#5--why-docker-compose)
-6. [Write the docker-compose.yml File](#6--write-the-docker-composeyml-file)
+6. [Write the compose.yml File](#6--write-the-composeyml-file)
 7. [Networking in Docker Compose](#7--networking-in-docker-compose)
 8. [Run and Stop All Services](#8--run-and-stop-all-services)
 9. [Key Takeaways](#9--key-takeaways)
@@ -178,25 +178,33 @@ docker compose version
 
 ---
 
-## 6. 📝 Write the docker-compose.yml File
+## 6. 📝 Write the compose.yml File
 
 We keep the file inside the **accounts** project, so it lives in GitHub with the rest of the code.
 
 ### File name
 
-| Name | Notes |
-|---|---|
-| `docker-compose.yml` | Used in this course |
-| `compose.yaml` | The name the current Compose specification prefers |
+Compose v2 looks for these four names in the current folder, in this order:
 
-Compose finds both names by itself. With any other name, you must pass it with `-f <file>` on every command.
+| Order | Name | Notes |
+|---|---|---|
+| 1 | `compose.yaml` | The name the current Compose specification prefers |
+| 2 | `compose.yml` | Same file, other spelling. **Used in this repo** |
+| 3 | `docker-compose.yaml` | Older name |
+| 4 | `docker-compose.yml` | Older name, used in the course videos |
 
-### The real file — `accounts/docker-compose.yml`
+- **`.yml` and `.yaml` work the same.** They are two spellings of the same file type.
+- **Keep only one of these files in a folder.** If there are two, Compose uses the first one in the list and prints a warning.
+- **Any other name needs `-f`.** You must pass it on every command, for example `docker compose -f accounts-compose.yml up -d`.
+
+### The real file — `accounts/compose.yml`
 
 ```yaml
 services:
     accounts:
         image: vikas9dev/accounts:s4
+        container_name: accounts-ms
+        restart: unless-stopped
         ports:
             - "8080:8080"
         deploy:
@@ -204,10 +212,12 @@ services:
                 limits:
                     memory: 700M
         networks:
-            - PeopleBank
+            - peoplebank
 
     loans:
         image: vikas9dev/loans:s4
+        container_name: loans-ms
+        restart: unless-stopped
         ports:
             - "8090:8090"
         deploy:
@@ -215,10 +225,12 @@ services:
                 limits:
                     memory: 700M
         networks:
-            - PeopleBank
+            - peoplebank
 
     cards:
         image: vikas9dev/cards:s4
+        container_name: cards-ms
+        restart: unless-stopped
         ports:
             - "9000:9000"
         deploy:
@@ -226,10 +238,10 @@ services:
                 limits:
                     memory: 700M
         networks:
-            - PeopleBank
+            - peoplebank
 
 networks:
-    PeopleBank:
+    peoplebank:
         driver: bridge
 ```
 
@@ -240,41 +252,41 @@ networks:
 | `services` | top | The list of services (containers) to run. Each child key is a **service name**. |
 | `accounts` / `loans` / `cards` | under `services` | The service name. It is also the **host name** other services use on the network. |
 | `image` | service | The image to create the container from, e.g. `vikas9dev/accounts:s4`. |
+| `container_name` | service | A fixed, easy name: `accounts-ms`, `loans-ms`, `cards-ms`. Without it, Compose names the container `<project>-<service>-1`, e.g. `accounts-accounts-1`. |
+| `restart: unless-stopped` | service | Restarts the container if it stops by itself (for example, after a crash or a Docker restart). It does not restart a container you stopped on purpose. |
 | `ports` | service | A list of `"HOST:CONTAINER"` mappings. `"8080:8080"` sends traffic from host port 8080 to container port 8080. |
 | `deploy.resources.limits.memory` | service | The most memory the container may use: `700M` = 700 MB. This protects a laptop that runs many Java containers. |
 | `networks` (in a service) | service | The networks this container joins. A container can join many networks. |
-| `networks` (top level) | top | Defines the networks. Here: one network named `PeopleBank`. |
+| `networks` (top level) | top | Defines the networks. Here: one network named `peoplebank`. |
 | `driver: bridge` | network | Uses the **bridge** driver — a private virtual network on one Docker host. |
 
 > 💡 **YAML rules:** indentation matters. A wrong space changes the structure. For example, an extra space before `networks` gives the error *"key 'networks' is not expected here"*. A hyphen (`-`) marks one item in a list. To add a second port mapping, add a second `- "x:y"` line.
 
-### Optional keys shown in the course (not in our file)
+> ⚠️ A fixed `container_name` stops you from running two copies of a service (for example with `--scale`). Container names must be unique.
 
-The course file adds three more keys. Our repo does not use them, but you should know them.
+### Optional key shown in the course (not in our file)
+
+The course file adds one more key. Our repo does not use it, but you should know it.
 
 | Key | Example | What it does |
 |---|---|---|
-| `container_name` | `container_name: accounts-ms` | A fixed, easy name. Without it, Compose names the container `<project>-<service>-1`, e.g. `accounts-accounts-1`. |
-| `restart` | `restart: unless-stopped` | Restarts the container if it stops by itself. It does not restart a container you stopped on purpose. |
 | `name` (top level) | `name: peoplebank-microservices` | The **project (stack) name** shown in Docker Desktop. Without it, Compose uses the folder name (`accounts`). |
-
-> ⚠️ A fixed `container_name` stops you from running two copies of a service (for example with `--scale`). Container names must be unique.
 
 ---
 
 ## 7. 🌐 Networking in Docker Compose
 
-Even with no `networks` key, Compose creates a **default network** for the project and connects every service to it. So why define `PeopleBank` ourselves?
+Even with no `networks` key, Compose creates a **default network** for the project and connects every service to it. So why define `peoplebank` ourselves?
 
 - **Clear:** anyone reading the file sees which services can talk to each other.
-- **Control:** you choose who joins. If `cards` did not list `PeopleBank`, it could not reach `accounts` or `loans` on that network.
+- **Control:** you choose who joins. If `cards` did not list `peoplebank`, it could not reach `accounts` or `loans` on that network.
 
-All three services join `PeopleBank`, so they can talk to each other. Docker gives each service a **DNS name equal to its service name**. `accounts` can call `http://loans:8090` — no need to find a container IP address.
+All three services join `peoplebank`, so they can talk to each other. Docker gives each service a **DNS name equal to its service name**. `accounts` can call `http://loans:8090` — no need to find a container IP address.
 
 ```mermaid
 flowchart TB
-    F["docker-compose.yml"] -->|docker compose up -d| N
-    subgraph N["PeopleBank network (bridge)"]
+    F["compose.yml"] -->|docker compose up -d| N
+    subgraph N["peoplebank network (bridge)"]
         A["accounts<br/>vikas9dev/accounts:s4<br/>8080 · 700M"]
         L["loans<br/>vikas9dev/loans:s4<br/>8090 · 700M"]
         C["cards<br/>vikas9dev/cards:s4<br/>9000 · 700M"]
@@ -288,7 +300,7 @@ flowchart TB
     class A,L,C svc
 ```
 
-> 💡 Compose puts the project name in front of the network name. With the folder `accounts`, Docker creates the network `accounts_PeopleBank`. You can see it with `docker network ls`.
+> 💡 Compose puts the project name in front of the network name. With the folder `accounts`, Docker creates the network `accounts_peoplebank`. You can see it with `docker network ls`.
 
 > ⚠️ In this section the services do **not** call each other yet. We show service-to-service calls over this network in a later section.
 
@@ -299,7 +311,7 @@ flowchart TB
 Open a terminal in the folder that has the Compose file (`accounts/`). From another folder, pass the file with `-f`:
 
 ```bash
-docker compose -f accounts/docker-compose.yml up -d
+docker compose -f accounts/compose.yml up -d
 ```
 
 ### Start everything
