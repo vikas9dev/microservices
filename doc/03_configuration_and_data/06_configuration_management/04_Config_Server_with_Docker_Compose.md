@@ -3,6 +3,8 @@
 > [!NOTE]
 > 🛠️ **PROCESS** — step-by-step, hands-on.
 
+> 📝 Revision questions for this chapter: [05_Config_Management_QnA.md](../../09_Q%26A/05_Config_Management_QnA.md)
+
 ## Contents
 
 1. [Why Run Everything in Docker](#1--why-run-everything-in-docker)

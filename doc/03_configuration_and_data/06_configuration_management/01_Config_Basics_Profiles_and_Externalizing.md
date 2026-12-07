@@ -4,6 +4,8 @@
 > 📖 **CONCEPT + PROCESS** — why config must live outside the code, and the plain Spring Boot ways to do it.
 > Next: [02_Spring_Cloud_Config_Server.md](02_Spring_Cloud_Config_Server.md)
 
+> 📝 Revision questions for this chapter: [05_Config_Management_QnA.md](../../09_Q%26A/05_Config_Management_QnA.md)
+
 ## Contents
 
 1. [The Configuration Challenge in Microservices](#1--the-configuration-challenge-in-microservices)
@@ -71,6 +73,65 @@ flowchart LR
 3. **Spring Cloud Config Server** — one central server that holds the config of every service (next file).
 
 We apply all three to the **accounts**, **loans** and **cards** microservices.
+
+### Before we start: build every service with Jib
+
+In part 02, each service used a different way to build its Docker image:
+
+| Service | Part 02 | From part 03 on |
+|---|---|---|
+| accounts | `Dockerfile` | **Jib** |
+| loans | Buildpacks (`mvn spring-boot:build-image`) | **Jib** |
+| cards | **Jib** | **Jib** |
+
+From now on, we use **Google Jib** in the remaining two services too. Why Jib:
+
+- **One tool** for every service. The build command is the same everywhere.
+- **No `Dockerfile`** to write and maintain.
+- **Fast builds.** Jib puts dependencies and our classes in separate layers. A code change rebuilds only the small layer.
+
+Steps:
+
+1. **accounts** — delete `accounts/Dockerfile` and `accounts/compose.yml` from part 02. Jib replaces the Dockerfile, and the new Compose files live in `docker-compose/<profile>/` (see [04_Config_Server_with_Docker_Compose.md](04_Config_Server_with_Docker_Compose.md)).
+2. **loans** — keep `spring-boot-maven-plugin`, because it builds the JAR. Only its `<image>` block is now unused, because only `mvn spring-boot:build-image` (Buildpacks) reads it. Remove it from `loans/pom.xml`, so that nobody builds an old `s4` image by mistake:
+
+    ```xml
+    <!-- remove this block -->
+    <image>
+        <name>vikas9dev/${project.artifactId}:s4</name>
+    </image>
+    ```
+
+3. **accounts and loans** — add the Jib plugin to `<build><plugins>` in `pom.xml`, after `spring-boot-maven-plugin`. It is the same plugin cards already has:
+
+    ```xml
+    <plugin>
+        <groupId>com.google.cloud.tools</groupId>
+        <artifactId>jib-maven-plugin</artifactId>
+        <version>3.5.2</version>
+        <configuration>
+            <to>
+                <image>vikas9dev/${project.artifactId}:s6</image>
+            </to>
+        </configuration>
+    </plugin>
+    ```
+
+4. **cards** — change the image tag from `s4` to `s6`. All images of this part use the tag `s6`.
+5. **Build** — start Docker, then run in each service folder:
+
+    ```bash
+    mvn compile jib:dockerBuild
+    docker images | grep vikas9dev
+    ```
+
+    You see `vikas9dev/accounts:s6`, `vikas9dev/loans:s6` and `vikas9dev/cards:s6`.
+
+> 💡 `mvn compile jib:dockerBuild` writes the image into the local Docker daemon. `mvn compile jib:build` pushes it straight to Docker Hub, with no local Docker needed.
+
+> ⚠️ Use your own Docker Hub username in the image name, as in part 02.
+
+The config server gets the same plugin later. [04_Config_Server_with_Docker_Compose.md](04_Config_Server_with_Docker_Compose.md) §3 builds all four images in one go.
 
 ---
 
