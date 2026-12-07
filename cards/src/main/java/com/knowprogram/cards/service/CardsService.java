@@ -6,27 +6,27 @@ import com.knowprogram.cards.exception.CardAlreadyExistsException;
 import com.knowprogram.cards.exception.ResourceNotFoundException;
 import com.knowprogram.cards.mapper.CardsMapper;
 import com.knowprogram.cards.repository.CardsRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.knowprogram.cards.constants.CardsConstants;
 
 import java.util.Optional;
 import java.util.Random;
 
-@Service
-public class CardsService implements ICardsService {
+import lombok.RequiredArgsConstructor;
 
-    @Autowired
-    private CardsRepository cardsRepository;
+@Service
+@RequiredArgsConstructor
+public class CardsService {
+
+    private final CardsRepository cardsRepository;
 
     /**
      * @param mobileNumber - Mobile Number of the Customer
      */
-    @Override
     public void createCard(String mobileNumber) {
-        Optional<Cards> optionalCards= cardsRepository.findByMobileNumber(mobileNumber);
-        if(optionalCards.isPresent()){
-            throw new CardAlreadyExistsException("Card already registered with given mobileNumber "+mobileNumber);
+        Optional<Cards> optionalCards = cardsRepository.findByMobileNumber(mobileNumber);
+        if (optionalCards.isPresent()) {
+            throw new CardAlreadyExistsException("Card already registered with given mobileNumber " + mobileNumber);
         }
         cardsRepository.save(createNewCard(mobileNumber));
     }
@@ -52,10 +52,9 @@ public class CardsService implements ICardsService {
      * @param mobileNumber - Input mobile Number
      * @return Card Details based on a given mobileNumber
      */
-    @Override
     public CardsDto fetchCard(String mobileNumber) {
         Cards cards = cardsRepository.findByMobileNumber(mobileNumber).orElseThrow(
-                () -> new ResourceNotFoundException("Card", "mobileNumber", mobileNumber)
+            () -> new ResourceNotFoundException("Card", "mobileNumber", mobileNumber)
         );
         return CardsMapper.mapToCardsDto(cards, new CardsDto());
     }
@@ -65,23 +64,21 @@ public class CardsService implements ICardsService {
      * @param cardsDto - CardsDto Object
      * @return boolean indicating if the update of card details is successful or not
      */
-    @Override
     public boolean updateCard(CardsDto cardsDto) {
         Cards cards = cardsRepository.findByCardNumber(cardsDto.getCardNumber()).orElseThrow(
-                () -> new ResourceNotFoundException("Card", "CardNumber", cardsDto.getCardNumber()));
+            () -> new ResourceNotFoundException("Card", "CardNumber", cardsDto.getCardNumber()));
         CardsMapper.mapToCards(cardsDto, cards);
         cardsRepository.save(cards);
-        return  true;
+        return true;
     }
 
     /**
      * @param mobileNumber - Input MobileNumber
      * @return boolean indicating if the delete of card details is successful or not
      */
-    @Override
     public boolean deleteCard(String mobileNumber) {
         Cards cards = cardsRepository.findByMobileNumber(mobileNumber).orElseThrow(
-                () -> new ResourceNotFoundException("Card", "mobileNumber", mobileNumber)
+            () -> new ResourceNotFoundException("Card", "mobileNumber", mobileNumber)
         );
         cardsRepository.deleteById(cards.getCardId());
         return true;
