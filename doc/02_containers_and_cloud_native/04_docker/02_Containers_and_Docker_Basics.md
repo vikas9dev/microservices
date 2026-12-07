@@ -1,6 +1,6 @@
 # Containers & Docker Basics
 
-> 📝 Revision questions for this chapter: [03_Docker_QnA.md](../../09_Q%26A/03_Docker_QnA.md)
+> 📝 Revision questions for this chapter: [03_Docker_QnA.md](../../10_Q%26A/03_Docker_QnA.md)
 
 ## Contents
 

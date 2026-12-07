@@ -1,6 +1,6 @@
 # 12-Factor and 15-Factor Methodology
 
-> 📝 Revision questions for this chapter: [04_Cloud_Native_QnA.md](../../09_Q%26A/04_Cloud_Native_QnA.md)
+> 📝 Revision questions for this chapter: [04_Cloud_Native_QnA.md](../../10_Q%26A/04_Cloud_Native_QnA.md)
 
 ## Contents
 
