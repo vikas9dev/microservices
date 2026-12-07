@@ -309,7 +309,7 @@ To make this work, design for two things:
 
 **Example:** `docker run -p 8080:8080 vikas9dev/accounts:s4` maps the container port to a host port. Clients then reach accounts on port 8080.
 
-✅ **In our microservices:** `spring-boot-starter-web` brings an **embedded Tomcat**. Each service binds its own port: accounts **8080**, loans **8090**, cards **9000**. `docker-compose.yml` maps them as `"8080:8080"`, `"8090:8090"` and `"9000:9000"`.
+✅ **In our microservices:** `spring-boot-starter-web` brings an **embedded Tomcat**. Each service binds its own port: accounts **8080**, loans **8090**, cards **9000**. `compose.yml` maps them as `"8080:8080"`, `"8090:8090"` and `"9000:9000"`.
 
 ### Factor 12 — Stateless Processes
 

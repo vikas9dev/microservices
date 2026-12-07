@@ -1,6 +1,8 @@
 services:
     accounts:
         image: vikas9dev/accounts:s4
+        container_name: accounts-ms
+        restart: unless-stopped
         ports:
             - "8080:8080"
         deploy:
@@ -8,10 +10,12 @@ services:
                 limits:
                     memory: 700M
         networks:
-            - PeopleBank
+            - peoplebank
 
     loans:
         image: vikas9dev/loans:s4
+        container_name: loans-ms
+        restart: unless-stopped
         ports:
             - "8090:8090"
         deploy:
@@ -19,10 +23,12 @@ services:
                 limits:
                     memory: 700M
         networks:
-            - PeopleBank
+            - peoplebank
 
     cards:
         image: vikas9dev/cards:s4
+        container_name: cards-ms
+        restart: unless-stopped
         ports:
             - "9000:9000"
         deploy:
@@ -30,8 +36,8 @@ services:
                 limits:
                     memory: 700M
         networks:
-            - PeopleBank
+            - peoplebank
 
 networks:
-    PeopleBank:
+    peoplebank:
         driver: bridge
