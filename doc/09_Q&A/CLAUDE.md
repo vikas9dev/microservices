@@ -8,7 +8,8 @@ This folder holds the **interview Q&A for every section of the microservices cou
 | `02_Right_Sizing_QnA.md` | 03 Right-sizing microservices |
 | `03_Docker_QnA.md` | 04 Docker |
 | `04_Cloud_Native_QnA.md` | 05 Cloud-native & 15-factor |
-| `05_…_QnA.md` onwards | The next sections, in course order |
+| `05_Config_Management_QnA.md` | 06 Configuration management |
+| `06_…_QnA.md` onwards | The next sections, in course order |
 
 ## 1. Follow the Java repo's Q&A standard
 
