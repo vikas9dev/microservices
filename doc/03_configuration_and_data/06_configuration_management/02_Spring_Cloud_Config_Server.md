@@ -3,6 +3,8 @@
 > [!NOTE]  
 > 🛠️ **PROCESS** — step-by-step, hands-on. Theory is in [01_Config_Basics_Profiles_and_Externalizing.md](01_Config_Basics_Profiles_and_Externalizing.md).
 
+> 📝 Revision questions for this chapter: [05_Config_Management_QnA.md](../../09_Q%26A/05_Config_Management_QnA.md)
+
 ## Contents
 
 1. [What Is Spring Cloud Config?](#1--what-is-spring-cloud-config)
