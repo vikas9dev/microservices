@@ -882,7 +882,7 @@ Three services need three long `docker run` commands — each with ports, memory
 | Settings live in your shell history | Settings live in Git, next to the code |
 | Start and stop each container by hand | `docker compose up -d` / `docker compose down` for all |
 
-💡 Use Compose **v2**: `docker compose` (with a space). The old stand-alone tool was `docker-compose` (with a hyphen). Compose finds `docker-compose.yml` or `compose.yaml` by itself. Any other name needs `-f <file>`.
+💡 Use Compose **v2**: `docker compose` (with a space). The old stand-alone tool was `docker-compose` (with a hyphen). Compose finds `compose.yaml`, `compose.yml`, `docker-compose.yaml` or `docker-compose.yml` by itself (this repo uses `compose.yml`). Any other name needs `-f <file>`.
 
 🎯 **Interview Tip:** Call Compose *"infrastructure as code for a local stack"*. All services, ports, limits and networks are in one versioned file. One command brings the whole app up the same way on every machine.
 
@@ -934,8 +934,8 @@ Services on the **same network** reach each other by **service name**. Docker gi
 
 ```mermaid
 flowchart TB
-    F["docker-compose.yml"] -->|"docker compose up -d"| N
-    subgraph N["PeopleBank network (bridge)"]
+    F["compose.yml"] -->|"docker compose up -d"| N
+    subgraph N["peoplebank network (bridge)"]
         A["accounts<br/>8080 · 700M"]
         L["loans<br/>8090 · 700M"]
         C["cards<br/>9000 · 700M"]
@@ -949,23 +949,23 @@ flowchart TB
     class A,L,C svc
 ```
 
-In our file, each service lists `networks: - PeopleBank`, and the top level defines it:
+In our file, each service lists `networks: - peoplebank`, and the top level defines it:
 
 ```yaml
 networks:
-    PeopleBank:
+    peoplebank:
         driver: bridge
 ```
 
 `bridge` = a private virtual network on one Docker host.
 
 <details>
-<summary><strong>🤔 Doubt: Compose creates a default network anyway. Why define PeopleBank ourselves?</strong></summary>
+<summary><strong>🤔 Doubt: Compose creates a default network anyway. Why define peoplebank ourselves?</strong></summary>
 
 - **Clear:** anyone reading the file sees which services can talk to each other.
-- **Control:** you choose who joins. A service that does not list `PeopleBank` cannot reach the others on that network.
+- **Control:** you choose who joins. A service that does not list `peoplebank` cannot reach the others on that network.
 
-💡 Compose adds the project name in front: with the folder `accounts`, the network is `accounts_PeopleBank` (see `docker network ls`).
+💡 Compose adds the project name in front: with the folder `accounts`, the network is `accounts_peoplebank` (see `docker network ls`).
 
 ---
 

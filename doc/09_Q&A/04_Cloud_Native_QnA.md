@@ -654,7 +654,7 @@ The 15-factor rule:
 | 8 | Backing services | ✅ Yes | The database is found only through `spring.datasource.url`, `username` and `password`. |
 | 9 | Environment parity | ❌️ Not yet | In-memory **H2** — exactly the tools-gap shortcut. MySQL comes later. |
 | 10 | Administrative processes | ✅ Yes | A version-controlled `schema.sql` is packaged with each service and runs at startup in every environment. |
-| 11 | Port binding | ✅ Yes | Embedded Tomcat; accounts **8080**, loans **8090**, cards **9000**, mapped in `docker-compose.yml`. |
+| 11 | Port binding | ✅ Yes | Embedded Tomcat; accounts **8080**, loans **8090**, cards **9000**, mapped in `compose.yml`. |
 | 12 | Stateless processes | 🟡 Partly | No session in memory, but the in-memory H2 lives **inside** each instance — data is lost on restart. |
 | 13 | Concurrency | 🟡 Partly | Embedded Tomcat uses a thread pool. Horizontal scaling with Kubernetes comes later. |
 | 14 | Telemetry | 🟡 Partly | `spring-boot-starter-actuator` gives a health endpoint. Central logs, metrics and traces come later. |
