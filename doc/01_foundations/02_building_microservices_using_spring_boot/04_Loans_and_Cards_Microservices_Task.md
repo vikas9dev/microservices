@@ -188,7 +188,7 @@ Each entity extends `BaseEntity`.
 
 ### Task 5.1: Create the Service
 
-* Create one `@Service` class per microservice: `LoansService` and `CardsService`. **No `ILoanService` / `ICardsService` interface** (single implementation; see [the Q&A file](../../09_Q%26A/01_Building_MS_QnA.md)).
+* Create one `@Service` class per microservice: `LoansService` and `CardsService`. **No `ILoanService` / `ICardsService` interface** (single implementation; see [the Q&A file](../../10_Q%26A/01_Building_MS_QnA.md)).
 * Public methods for create, fetch, update and delete.
 * Logic:
 
