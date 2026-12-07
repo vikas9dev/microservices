@@ -1,6 +1,6 @@
 # Docker Commands Cheat Sheet
 
-> 📝 Revision questions for this chapter: [03_Docker_QnA.md](../../09_Q%26A/03_Docker_QnA.md)
+> 📝 Revision questions for this chapter: [03_Docker_QnA.md](../../10_Q%26A/03_Docker_QnA.md)
 
 > [!TIP]
 > 📋 **REFERENCE** — commands to revise and look up. The hands-on flow is in files 03–05.

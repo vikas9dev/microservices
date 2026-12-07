@@ -12,7 +12,7 @@ Code and study notes for a Spring Boot microservices course. It is a **public** 
 | `configserver/` | Spring Cloud Config Server (from part 03 on) |
 | `docker-compose/` | Compose setups per profile: `default/`, `qa/`, `prod/` (from part 03 on) |
 | `doc/` | Course notes, one folder per course part (`01_foundations/`, `02_containers_and_cloud_native/`, …) |
-| `doc/09_Q&A/` | Interview Q&A, one file per course section. Follow [`doc/09_Q&A/CLAUDE.md`](doc/09_Q%26A/CLAUDE.md) |
+| `doc/10_Q&A/` | Interview Q&A, one file per course section. Follow [`doc/10_Q&A/CLAUDE.md`](doc/10_Q%26A/CLAUDE.md) |
 | `.github/workflows/` | CI — currently the forward-merge workflow (see §3) |
 | `captions/` | Local lecture transcripts. **Gitignored — never commit them** |
 
