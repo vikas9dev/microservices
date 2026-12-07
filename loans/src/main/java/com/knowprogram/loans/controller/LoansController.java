@@ -1,6 +1,7 @@
 package com.knowprogram.loans.controller;
 
 import com.knowprogram.loans.constants.LoansConstants;
+import com.knowprogram.loans.dto.ContactDto;
 import com.knowprogram.loans.dto.ErrorResponseDto;
 import com.knowprogram.loans.dto.LoansDto;
 import com.knowprogram.loans.dto.ResponseDto;
@@ -13,6 +14,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -31,9 +35,16 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api")
 @Validated
 @RequiredArgsConstructor
+@EnableConfigurationProperties(ContactDto.class)
 public class LoansController {
 
     private final LoansService loansService;
+    private final Environment environment;
+    private final ContactDto contactDto;
+
+    // Comes from the config server. The default keeps the service starting without it.
+    @Value("${build.version:unknown}")
+    private String buildVersion;
 
     @Operation(
         summary = "Create Loan REST API",
@@ -131,5 +142,47 @@ public class LoansController {
         return ResponseEntity
             .status(HttpStatus.INTERNAL_SERVER_ERROR)
             .body(new ResponseDto(LoansConstants.STATUS_500, LoansConstants.MESSAGE_500_DELETE));
+    }
+
+    @Operation(
+        summary = "Get Build Version REST API",
+        description = "REST API to get the build version from the config server"
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "HTTP Status 200 - OK")
+    })
+    @GetMapping("/build-info")
+    public ResponseEntity<String> getBuildVersion() {
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body(buildVersion);
+    }
+
+    @Operation(
+        summary = "Get Java Version REST API",
+        description = "REST API to get the JAVA_HOME environment variable"
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "HTTP Status 200 - OK")
+    })
+    @GetMapping("/java-version")
+    public ResponseEntity<String> getJavaVersion() {
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body(environment.getProperty("JAVA_HOME"));
+    }
+
+    @Operation(
+        summary = "Get Contact Info REST API",
+        description = "REST API to get the contact details from the config server"
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "HTTP Status 200 - OK")
+    })
+    @GetMapping("/contact-info")
+    public ResponseEntity<ContactDto> getContactInfo() {
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body(contactDto);
     }
 }
