@@ -1,6 +1,8 @@
 package com.knowprogram.cards.exception;
 
 import com.knowprogram.cards.dto.ErrorResponseDto;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -21,8 +23,8 @@ public class GloabalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
-                                                                  HttpHeaders headers, HttpStatusCode status,
-                                                                  WebRequest request) {
+        HttpHeaders headers, HttpStatusCode status,
+        WebRequest request) {
         Map<String, String> validationErrors = new HashMap<>();
         ex.getBindingResult().getAllErrors().forEach(error -> {
             String fieldName = ((FieldError) error).getField();
@@ -32,26 +34,51 @@ public class GloabalExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(validationErrors, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<Map<String, String>> handleConstraintViolationException(
+        ConstraintViolationException exception) {
+        Map<String, String> validationErrors = new HashMap<>();
+        for (ConstraintViolation<?> violation : exception.getConstraintViolations()) {
+            // property path looks like "fetchCardDetails.mobileNumber" - keep only the parameter name
+            String path = violation.getPropertyPath().toString();
+            String paramName = path.substring(path.lastIndexOf('.') + 1);
+            validationErrors.put(paramName, violation.getMessage());
+        }
+        return new ResponseEntity<>(validationErrors, HttpStatus.BAD_REQUEST);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponseDto> handleGlobalException(Exception exception, WebRequest webRequest) {
-        ErrorResponseDto errorResponseDto =
-                ErrorResponseDto.builder().apiPath(webRequest.getDescription(false)).errorCode(HttpStatus.INTERNAL_SERVER_ERROR).errorMessage(exception.getMessage()).errorTime(LocalDateTime.now()).build();
+        ErrorResponseDto errorResponseDto = ErrorResponseDto.builder()
+            .apiPath(webRequest.getDescription(false))
+            .errorCode(HttpStatus.INTERNAL_SERVER_ERROR)
+            .errorMessage(exception.getMessage())
+            .errorTime(LocalDateTime.now())
+            .build();
         return new ResponseEntity<>(errorResponseDto, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponseDto> handleResourceNotFoundException(ResourceNotFoundException exception,
-                                                                            WebRequest webRequest) {
-        ErrorResponseDto errorResponseDto =
-                ErrorResponseDto.builder().apiPath(webRequest.getDescription(false)).errorCode(HttpStatus.NOT_FOUND).errorMessage(exception.getMessage()).errorTime(LocalDateTime.now()).build();
+        WebRequest webRequest) {
+        ErrorResponseDto errorResponseDto = ErrorResponseDto.builder()
+            .apiPath(webRequest.getDescription(false))
+            .errorCode(HttpStatus.NOT_FOUND)
+            .errorMessage(exception.getMessage())
+            .errorTime(LocalDateTime.now())
+            .build();
         return new ResponseEntity<>(errorResponseDto, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(CardAlreadyExistsException.class)
     public ResponseEntity<ErrorResponseDto> handleCardsAlreadyExistException(CardAlreadyExistsException exception,
-                                                                             WebRequest webRequest) {
-        ErrorResponseDto errorResponseDto =
-                ErrorResponseDto.builder().apiPath(webRequest.getDescription(false)).errorCode(HttpStatus.BAD_REQUEST).errorMessage(exception.getMessage()).errorTime(LocalDateTime.now()).build();
+        WebRequest webRequest) {
+        ErrorResponseDto errorResponseDto = ErrorResponseDto.builder()
+            .apiPath(webRequest.getDescription(false))
+            .errorCode(HttpStatus.BAD_REQUEST)
+            .errorMessage(exception.getMessage())
+            .errorTime(LocalDateTime.now())
+            .build();
         return new ResponseEntity<>(errorResponseDto, HttpStatus.BAD_REQUEST);
     }
 }

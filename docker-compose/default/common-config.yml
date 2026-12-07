@@ -1,7 +1,7 @@
 services:
   network-deploy-service:
     networks:
-      - PeopleBank
+      - peoplebank
 
   microservice-base-config:
     extends:
