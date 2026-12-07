@@ -1,6 +1,6 @@
-1. Introduction to Microservices [`microservices`](https://github.com/vikas9-dev/microservices/tree/microservices)
-2. Handle Deployment, Portability & Scalability of Microservices using Docker [`docker`](https://github.com/vikas9-dev/microservices/tree/docker)
-3. Spring Profiles [`spring-profiles`](https://github.com/vikas9-dev/microservices/tree/spring-profiles)
+1. **Introduction to Microservices** [`01_introducation`](https://github.com/vikas9dev/microservices/tree/01_introducation) — Monolith vs SOA vs microservices, building the accounts, loans and cards services with Spring Boot, and right-sizing microservices.
+2. **Containers and Cloud Native** [`02_containers_and_cloud_native`](https://github.com/vikas9dev/microservices/tree/02_containers_and_cloud_native) — Docker images with a Dockerfile, Buildpacks and Jib, Docker Hub, Docker Compose, cloud native apps and the 15-factor methodology.
+3. **Configuration and Data** [`03_configuration_and_data`](https://github.com/vikas9dev/microservices/tree/03_configuration_and_data) — Spring profiles, configuration management with Spring Cloud Config, and using MySQL in microservices.
 4. Configurations Management in Microservices [`spring-cloud-cfg`](https://github.com/vikas9-dev/microservices/tree/spring-cloud-cfg)
 5. Using MySQL in Microservices [`mysql`](https://github.com/vikas9-dev/microservices/tree/mysql)
 6. Service Discovery & Registration in Microservices [`service_discovery`](https://github.com/vikas9-dev/microservices/tree/service_discovery)
