@@ -34,7 +34,7 @@ When you follow them, your applications get these benefits:
 
 > ⚠️ If an app ignores these standards, it will run into problems. You should not call it a cloud native application.
 
-> 🎯 **Interview Tip:** Microservices interviews often ask about the 12-factor or 15-factor methodology. Know all 15 by name, in order, with one example each.
+> 🎯 **Interview Tip:** Interviews rarely ask you to list all 15 factors in order. They ask about the practices: How do you manage config across environments? Why should a service be stateless? How do logs work in Kubernetes? What happens when a pod is killed? Know **why** each factor exists, with one example from our services. Use the list as a checklist.
 
 ---
 
@@ -43,15 +43,15 @@ When you follow them, your applications get these benefits:
 | | 12-factor app | 15-factor app |
 |---|---|---|
 | **Who** | The engineering team at **Heroku** | **Kevin Hoffman** |
-| **When / where** | **2012**, published at `12factor.net` | His book ***Beyond the Twelve-Factor App*** |
+| **When / where** | **2012**, published at [12factor.net](https://12factor.net) | His book ***Beyond the Twelve-Factor App*** |
 | **What** | 12 development principles for cloud native apps | Revised the original 12 and **added 3 new principles** |
-| **Status today** | A good starting point, but now **outdated** | The **latest** version that people follow today |
+| **Status today** | Still the best-known name. Most engineers have heard of it. Some parts are dated (for example, scaling by processes instead of pods) | An extended version. Fewer people know the name "15-factor", but its 3 new factors are standard practice today |
 
 The book's own description explains why it was needed. Heroku's 12 factors were an excellent start. But technology changes every day, so some areas needed a fresh look to match current best practice. The goal is apps that do not only *function* in the cloud, but also *thrive* there.
 
 ### How the factor names map
 
-The section lists the 15 factors in the order below. The 12-factor names on the right come from `12factor.net`. Three factors have no 12-factor match. These are the three new ones.
+The section lists the 15 factors in the order below. The 12-factor names on the right come from [12factor.net](https://12factor.net). Each factor has its own page there, for example [12factor.net/config](https://12factor.net/config). Three factors have no 12-factor match. These are the three new ones.
 
 | # | 15-factor name | Original 12-factor name |
 |---|---|---|
@@ -407,7 +407,7 @@ Processes are also grouped by **type**. **Web processes** handle HTTP requests. 
 
 ## 7. 🎯 Key Takeaways
 
-- **12-factor:** Heroku, 2012, `12factor.net`. **15-factor:** Kevin Hoffman, *Beyond the Twelve-Factor App*. It revises the 12 and adds 3.
+- **12-factor:** Heroku, 2012, [12factor.net](https://12factor.net). **15-factor:** Kevin Hoffman, *Beyond the Twelve-Factor App*. It revises the 12 and adds 3.
 - The 3 factors with no 12-factor match are **API first, Telemetry, and Authentication and authorization**.
 - **One code base → build once → inject config per environment** (factors 1, 4 and 5).
 - **Logs go to stdout**. An aggregator collects them, not the app.

@@ -176,7 +176,7 @@ They answer the question: **"How do I build a good cloud native application?"** 
 | **Who** | The engineering team at **Heroku** | **Kevin Hoffman** |
 | **When / where** | **2012**, published at `12factor.net` | His book ***Beyond the Twelve-Factor App*** |
 | **What** | 12 principles for cloud native apps | Revised the original 12 and **added 3 new ones** |
-| **Status today** | A good start, but now **outdated** | The **latest** version that people follow |
+| **Status today** | Still the best-known name. Some parts are dated | An extended version. The name is less known, but its 3 new factors are standard practice |
 
 The **three new factors** are:
 
