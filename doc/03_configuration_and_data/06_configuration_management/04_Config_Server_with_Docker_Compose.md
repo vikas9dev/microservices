@@ -77,7 +77,11 @@ From part 03 on, all four services build with **Jib**. The config server did not
 </plugin>
 ```
 
-The tag is now `s6` (part 02 used `s4`). Build each image into the local Docker daemon:
+The tag is now `s6` (part 02 used `s4`). The tag tells you which part of the course an image belongs to.
+
+> ⚠️ The Docker daemon must be running. `jib:dockerBuild` writes the image into it, so the build fails without it.
+
+Build each image into the local Docker daemon:
 
 ```bash
 cd accounts && mvn compile jib:dockerBuild && cd ..
@@ -98,6 +102,25 @@ docker image push docker.io/vikas9dev/configserver:s6
 
 > ⚠️ Use your own Docker Hub username in the image name, as in part 02.
 
+### One command for all services
+
+Typing the build command once per folder has two problems:
+
+- **It is manual.** Someone must go into each folder and run the right command. A mistake gives a wrong image.
+- **It is slow.** The images build one after another. With 20 or 30 services, this takes a long time.
+
+A small script fixes both. It loops over the service folders and builds each one. This bash loop, run from the repo root, builds all four:
+
+```bash
+for svc in configserver accounts loans cards; do
+    (cd "$svc" && mvn compile jib:dockerBuild) || echo "FAILED: $svc"
+done
+```
+
+> 💡 The course video gives ready-made `build-scripts` (a `.sh` file and a `.cmd` file). They can also build in parallel (`-p`) and push (`--push`). This repo has no such scripts, so use the loop above or the commands one by one.
+
+> ⚠️ **Rebuild the image after every code or config change.** An image is a snapshot. If you change `configserver/src/main/resources/application.yml` and forget to rebuild, the container still runs the old settings. For example, the probe settings in [section 5](#5--liveness-and-readiness-probes) do not exist in an old image. Then the config server never becomes healthy, and no microservice starts.
+
 ---
 
 ## 4. 🔗 Reach the Config Server by Service Name
@@ -112,14 +135,22 @@ spring:
 
 Inside a container, `localhost` means **that same container**. The config server runs in a different container, so this URL fails. On the Compose network, each service is reachable by its **service name**. So the right URL is `http://configserver:8071/`.
 
-We do not change `application.yml`. We override the values with **environment variables** in Compose. Spring Boot maps `SPRING_CONFIG_IMPORT` to `spring.config.import`, and so on.
+We do not change `application.yml`. We override the values with **environment variables** in Compose. Environment variables have a higher priority than `application.yml`, so they win.
+
+To turn a property name into an environment variable name: write it in upper case and replace each `.` with `_`. So `spring.config.import` becomes `SPRING_CONFIG_IMPORT`, and `spring.rabbitmq.host` becomes `SPRING_RABBITMQ_HOST`.
 
 | Environment variable | Value in our files | Why |
 |---|---|---|
 | `SPRING_CONFIG_IMPORT` | `configserver:http://configserver:8071/` | Use the service name, not `localhost` |
-| `SPRING_PROFILES_ACTIVE` | `default` / `qa` / `prod` | Picks which profile files the config server returns |
+| `SPRING_PROFILES_ACTIVE` | `default` / `qa` / `prod` | Picks which profile files the config server returns. The `application.yml` of accounts, loans and cards sets `active: prod`, so without this variable every container would start with `prod` |
 | `SPRING_APPLICATION_NAME` | `accounts` / `loans` / `cards` | Must match the file names in the config repo (`accounts.yml`, …) |
-| `SPRING_RABBITMQ_HOST` | `rabbit` | Spring Cloud Bus must reach RabbitMQ by its service name |
+| `SPRING_RABBITMQ_HOST` | `rabbit` | Spring Cloud Bus must reach RabbitMQ by its service name. The config server needs it too: its `application.yml` also says `host: localhost` |
+
+Some values need **no** override:
+
+- **RabbitMQ port, username and password.** Our RabbitMQ container uses the defaults (`5672`, `guest` / `guest`). They match `application.yml`. If you change them on the RabbitMQ side, override them too (`SPRING_RABBITMQ_PORT`, `SPRING_RABBITMQ_USERNAME`, `SPRING_RABBITMQ_PASSWORD`).
+- **The config server's Git URI.** GitHub has the same address inside and outside Docker.
+- **The H2 database.** It is in memory, inside the same container. An external database would need its host, username and password as environment variables.
 
 > 💡 The value in Compose has **no** `optional:` prefix. So in Docker, a microservice **fails to start** if it cannot load its config. This is what we want. A service with missing config should not run.
 
@@ -148,6 +179,8 @@ We need a way to ask the config server: "Are you ready?" Liveness and readiness 
 
 > 🎯 **Analogy:** a boxer who sits in the corner, drinks water and warms up is **alive** but not **ready**. When he stands in the middle of the ring with gloves on, he is **alive and ready**. Only then does the fight start.
 
+Kubernetes sends client requests to a container only when **both** probes are positive. The platform calls the probes again and again, also when it scales up and adds a new instance.
+
 ### Turn on the probes in the config server
 
 Spring Boot Actuator gives these endpoints. Our `configserver/src/main/resources/application.yml` turns them on:
@@ -169,18 +202,32 @@ management:
         enabled: true
 ```
 
+The two `health.*-state` keys turn on the health indicators behind the probes (`LivenessStateHealthIndicator` and `ReadinessStateHealthIndicator`). The `endpoint.health.probes` key exposes them as the two HTTP paths.
+
+> ⚠️ `management.endpoints` (plural) and `management.endpoint` (singular) are two different keys. Mixing them up, or getting the indentation wrong, means the probe paths do not appear.
+
 > 💡 Spring Boot turns the probes on by itself when it runs on Kubernetes. On a laptop or in Docker Compose, you need `management.endpoint.health.probes.enabled: true`.
 
 ### Test them locally
 
-1. Start the config server.
-2. Open `http://localhost:8071/actuator/health`. If RabbitMQ is not running, the overall status can be `DOWN`.
-3. Start RabbitMQ and check again. The status becomes `UP`.
-4. Open the two probe endpoints:
-   - `http://localhost:8071/actuator/health/liveness`
-   - `http://localhost:8071/actuator/health/readiness`
+1. Start the config server, with RabbitMQ **stopped**.
+2. Open the three endpoints and compare:
 
-Each returns a small JSON body such as `{"status":"UP"}`.
+| Endpoint | RabbitMQ stopped | RabbitMQ running |
+|---|---|---|
+| `http://localhost:8071/actuator/health` | `DOWN` | `UP` |
+| `http://localhost:8071/actuator/health/liveness` | `UP` | `UP` |
+| `http://localhost:8071/actuator/health/readiness` | `UP` | `UP` |
+
+3. Start RabbitMQ and check again. The overall status becomes `UP`.
+
+Each endpoint returns a small JSON body such as `{"status":"UP"}`.
+
+Why are the probes `UP` while the overall health is `DOWN`? The overall status includes **every** health indicator, also the RabbitMQ one. The probes do not. Without RabbitMQ, the config server still serves config. Only the Spring Cloud Bus refresh does not work. So it is fair to call it alive and ready.
+
+> 💡 That is why our Compose health check asks `/actuator/health/readiness`, not `/actuator/health`. Choose the endpoint that matches what the clients need.
+
+> ⚠️ Stop the local config server and the local RabbitMQ container before you run Compose. They hold ports 8071, 5672 and 15672, so the containers cannot start.
 
 ---
 
@@ -196,7 +243,11 @@ The course uses this check:
 test: "curl --fail --silent localhost:8071/actuator/health/readiness | grep UP || exit 1"
 ```
 
+It works like this. `--fail` makes curl exit with a non-zero code on an HTTP 4xx or 5xx reply. A `DOWN` readiness reply is HTTP 503, so the check fails. `--silent` hides curl's progress output. `grep UP` looks for `UP` in the body. `|| exit 1` returns `1` if any step fails.
+
 > ⚠️ **This check never passes in our setup.** Jib builds our images on the Java 25 base image `eclipse-temurin:25-jre` (Ubuntu). That image has **no `curl` and no `wget`**. The command fails every time, the config server never becomes healthy, and nothing else starts.
+>
+> Leaving tools like `curl` out of an image is normal. Fewer tools in a container give an attacker less to use.
 
 Our `compose.yml` uses bash alone instead:
 
@@ -253,14 +304,19 @@ healthcheck:
 
 ## 7. 🚦 Start Order with depends_on
 
-### Short form vs `service_healthy`
+### The three conditions
 
-| Syntax | Compose waits until the dependency is … |
-|---|---|
-| `depends_on: [configserver]` | **started** (the container runs, the app may still be booting) |
-| `depends_on: configserver: condition: service_healthy` | **healthy** (its health check passed) |
+Compose does **not** start services in the order they appear in the file. Without `depends_on`, `accounts` may start before RabbitMQ and the config server, and then it fails.
 
-The short form is not enough. A started config server may not serve config yet. So every microservice uses `service_healthy`:
+`depends_on` takes a `condition`. There are three values:
+
+| Condition | Compose waits until the dependency is … | Fits |
+|---|---|---|
+| `service_started` (also what the short form `depends_on: [configserver]` means) | **started** (the container runs, the app may still be booting) | Rarely enough |
+| `service_completed_successfully` | **finished**, with exit code `0` | One-time jobs that run and stop, such as a database migration. Not RabbitMQ or the config server: they never stop by themselves |
+| `service_healthy` | **healthy** (its health check passed) | Long-running services with a health check. **Our choice** |
+
+`service_started` is not enough. A started config server may not serve config yet. So every microservice uses `service_healthy`:
 
 ```yaml
 accounts:
@@ -277,6 +333,8 @@ configserver:
         rabbit:
             condition: service_healthy
 ```
+
+`accounts` does not list `rabbit`. It does not need to. The config server becomes healthy only after RabbitMQ is healthy, so waiting for the config server is enough.
 
 ### The startup chain
 
@@ -345,6 +403,8 @@ These are not real services. Compose never runs them. They are **templates** in 
 | `microservice-configserver-config` | + `SPRING_PROFILES_ACTIVE`, `SPRING_CONFIG_IMPORT` | `accounts`, `loans`, `cards` |
 
 The config server uses the middle layer. It **is** the config server, so it does not import config from one.
+
+> 💡 Why is `depends_on: configserver` repeated in each microservice, and not in a template? The course video says `extends` copies only settings that stand alone (`environment`, `ports`, `deploy`, `networks`), not settings that name another service. That was a rule of the old Compose file format. The current Compose spec copies `depends_on` too, but the service it names must exist in the main file. Our files keep `depends_on` in each service. It is easy to read and works with any Compose version.
 
 > 💡 Inside `common-config.yml`, `extends` has no `file:` key. The template is in the same file. In `compose.yml`, `extends` needs `file: common-config.yml`.
 
@@ -450,6 +510,37 @@ Copy both files into `qa/` and `prod/`. Then change one line in each `common-con
 
 Use `prod` in the `prod/` folder. `compose.yml` stays the same in all three folders.
 
+### Check the merged file with `docker compose config`
+
+Before you start anything, run this in the environment folder:
+
+```bash
+docker compose config
+```
+
+It applies every `extends` and prints the final Compose file that `up` would use. If something is wrong, it fails with an error. For example, if `extends` in `compose.yml` has no `file: common-config.yml`, it reports that the service is not found. This is faster than finding the mistake during `docker compose up`.
+
+### Another way: one folder and `.env` files (course video)
+
+The course video uses a different layout. It has **one** `docker-compose/` folder and puts the changing values in `.env` files. This repo does not use it, but the idea is common:
+
+| Item | How it works |
+|---|---|
+| `.env` | Compose reads this file by itself when it sits in the folder where you run the command. It holds values such as the image tag, the profile and the RabbitMQ user and password |
+| `${SPRING_PROFILE:-default}` | Use the variable. If it is not set, use `default` |
+| `${RABBITMQ_DEFAULT_USER:?message}` | Use the variable. If it is not set, stop with `message` |
+| `docker compose --env-file prod.env up -d` | Load another file (here `prod.env`) instead of `.env` |
+
+| | Folder per environment (this repo) | One folder + `.env` files (course) |
+|---|---|---|
+| Change the profile | Run from another folder | Pass another `--env-file` |
+| Copies of `compose.yml` | Three | One |
+| Room for per-environment changes | Large: each folder can change anything | Small: only what the variables cover |
+
+> 💡 Many companies do not keep `.env` files at all. A CI/CD pipeline or a secrets store sets the same variables. The Compose file stays the same, because it only reads the variable names.
+
+> 💡 The course video also puts `restart: unless-stopped` in the base template. Our files leave it out.
+
 ---
 
 ## 9. 🚀 Run and Test the Stack
@@ -469,9 +560,18 @@ Wait until all five containers show as running (healthy where a health check exi
 | `GET http://localhost:8071/actuator/health/readiness` | `{"status":"UP"}` |
 | `GET http://localhost:8080/api/build-info` | `3.0` (from the GitHub config repo, `default` profile) |
 | `GET http://localhost:8080/api/contact-info` | The contact message from the GitHub config repo |
+| `GET http://localhost:8080/api/java-version` | The Java home path **inside the container**, not the one on your machine |
 | `http://localhost:15672` | RabbitMQ management UI |
 
-The values come from the config server, not from the JAR. This proves that the containers reach the config server by service name.
+The values come from the config server, not from the JAR. This proves that the containers reach the config server by service name. Repeat the checks on loans (8090) and cards (9000).
+
+### Test the refresh inside Docker
+
+The GitHub webhook from [Refreshing Configuration at Runtime](03_Refreshing_Configuration_at_Runtime.md#5--full-automation-with-config-monitor-and-a-github-webhook) still works. The config server container publishes port 8071 on the host, so the tunnel tool (for example Hookdeck) still reaches `/monitor`. Keep the tunnel running.
+
+1. In the config repo, edit the **default** profile file, for example `cards.yml`. The containers run with the `default` profile, so a change in `cards-prod.yml` shows nothing.
+2. Commit the change.
+3. Call `GET http://localhost:9000/api/contact-info`. The new value appears, with no restart.
 
 Stop and remove everything:
 
@@ -495,7 +595,10 @@ To run QA or prod, run the same commands from `docker-compose/qa` or `docker-com
 | Readiness | "Can it take traffic?" — on failure Kubernetes stops sending traffic |
 | Probes | `management.endpoint.health.probes.enabled: true` → `/actuator/health/liveness` and `/readiness` |
 | Health check | `eclipse-temurin:25-jre` has no curl/wget → bash `/dev/tcp` sends the HTTP GET |
-| Start order | `depends_on` + `condition: service_healthy`: rabbit → configserver → accounts/loans/cards |
+| Start order | Compose ignores the order in the file. `depends_on` + `condition: service_healthy`: rabbit → configserver → accounts/loans/cards |
+| Probes vs overall health | Without RabbitMQ, `/actuator/health` is `DOWN` but the probes stay `UP`. The health check asks readiness |
+| New image | Rebuild the image after any change to `application.yml`. An old image has old settings |
 | `extends` | Shared network, memory and env vars live once in `common-config.yml` |
+| Check first | `docker compose config` prints the merged file and catches mistakes before `up` |
 
 > 🎯 **Interview Tip:** "Liveness decides **restart**. Readiness decides **traffic**. In Compose, a health check plus `service_healthy` makes clients wait until the config server is ready, so they never start without their config."
