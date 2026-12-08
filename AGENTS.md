@@ -21,7 +21,7 @@ These rules are enforced on GitHub. Pushes or merges that break them are rejecte
 | Branch | Direct push | Force-push | Delete | Merge methods |
 |---|---|---|---|---|
 | `main` | ❌️ PR only | ❌️ | ❌️ | merge, squash, rebase |
-| Part branches `NN_*` (`01_introducation`, `02_containers_and_cloud_native`, …) | ❌️ PR only | ❌️ | ❌️ | **Create a merge commit only** |
+| Part branches `NN_*` (`01_introduction`, `02_containers_and_cloud_native`, …) | ❌️ PR only | ❌️ | ❌️ | **Create a merge commit only** |
 | Any other branch (feature, `forward/…`) | ✅ | ✅ | ✅ auto-deleted after its PR merges | — |
 
 What this means for you:
@@ -52,7 +52,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/): `type: short s
 The course is incremental. Each part branch builds on the previous one:
 
 ```
-01_introducation ──► 02_containers_and_cloud_native ──► 03_… ──► …
+01_introduction ──► 02_containers_and_cloud_native ──► 03_… ──► …
 ```
 
 **Every change to part NN must also reach every later part.** The workflow `.github/workflows/forward-merge.yml` does this:
