@@ -243,25 +243,27 @@ accounts:
     - (555) 555-5556
 ```
 
-**Step 2 — create a class that matches the structure.** This is our code (`accounts/.../dto/AccountsContactDto.java`):
+**Step 2 — create a record that matches the structure** (`accounts/.../dto/AccountsContactDto.java`):
 
 ```java
 @ConfigurationProperties(prefix = "accounts")
-@Setter
-@Getter
-public class AccountsContactDto {
-    private String message;
-    private Map<String, String> contactDetails;
-    private List<String> onCallSupport;
+public record AccountsContactDto(
+        String message,
+        Map<String, String> contactDetails,
+        List<String> onCallSupport) {
 }
 ```
 
-- `prefix = "accounts"` maps every key under `accounts:` to a field with the same name.
+- `prefix = "accounts"` maps every key under `accounts:` to a record component with the same name.
 - A YAML map becomes a `Map`. A YAML list becomes a `List`.
-- loans and cards have the same class, named `ContactDto`, with `prefix = "loans"` and `prefix = "cards"`.
-- Field names and types must match the YAML keys. A wrong name is not an error. The field just stays `null`.
+- loans and cards have the same record, named `ContactDto`, with `prefix = "loans"` and `prefix = "cards"`.
+- Names and types must match the YAML keys. A wrong name is not an error. The value just stays `null`.
 
-**Step 3 — register the class and inject it.** Our controller has `@EnableConfigurationProperties(AccountsContactDto.class)` and a `final AccountsContactDto contactDto` field (see 3.2):
+> ⚠️ Do not add the prefix again inside the record. With `prefix = "accounts"`, a component named `accounts` binds the key `accounts.accounts`, which does not exist. Name each component after the key **under** the prefix: `message`, `contactDetails`, `onCallSupport`.
+
+> 💡 A record is bound once, through its constructor. So `/actuator/refresh` cannot update it later. [03_Refreshing_Configuration_at_Runtime.md](03_Refreshing_Configuration_at_Runtime.md) changes it to a class with setters. That class is the final code in this repo.
+
+**Step 3 — register the record and inject it.** Our controller has `@EnableConfigurationProperties(AccountsContactDto.class)` and a `final AccountsContactDto contactDto` field (see 3.2):
 
 ```java
 @GetMapping("/contact-info")
@@ -279,32 +281,58 @@ Test it: `GET http://localhost:8080/api/contact-info` (loans: port `8090`, cards
 | Option | How | Note |
 |---|---|---|
 | **`@EnableConfigurationProperties(X.class)`** | On a `@Configuration` class, the main class or (like our code) the controller | Our code uses this. The DTO has no `@Component`. |
-| **`@Component` on the DTO** | Add `@Component` next to `@ConfigurationProperties` | Works for a mutable class with setters. Component scanning finds it. |
+| **`@Component` on the DTO** | Add `@Component` next to `@ConfigurationProperties` | Only for a mutable class with setters, not for a record. Component scanning finds it. |
 
-### Class or record?
+<details>
+<summary><strong>🤔 Doubt: Is `@EnableConfigurationProperties` a must for `@ConfigurationProperties` to work?</strong></summary>
 
-You can also write the DTO as a Java **record** (Java 16+):
+**No.** The class must be **registered as a bean**. `@EnableConfigurationProperties` is only one of four ways to do that:
+
+| Way | How | Works for a record? |
+|---|---|---|
+| **`@EnableConfigurationProperties(X.class)`** | On the main class, a `@Configuration` class, or (like our code) the controller | ✅ Yes |
+| **`@ConfigurationPropertiesScan`** | On the main class. It finds every `@ConfigurationProperties` class in that package and its sub-packages | ✅ Yes |
+| **`@Component` on the class** | Next to `@ConfigurationProperties` | ❌️ No, only a mutable class with setters |
+| **`@Bean` method** | A `@Bean` method that also has `@ConfigurationProperties(prefix = "accounts")` and returns a new object | ❌️ No, only a mutable class. Useful for a third-party class you cannot annotate |
+
+- ⚠️ `@ConfigurationProperties` alone does **nothing**. With none of the four ways, Spring never creates the bean. Injecting it fails at startup with `No qualifying bean of type 'AccountsContactDto'`.
+- 💡 `@SpringBootApplication` does **not** include `@ConfigurationPropertiesScan`. Spring Boot 2.2.0 had it, but 2.2.1 removed it. Add the scan yourself if you want it.
+- 💡 Spring Boot's auto-configuration already turns on property binding. So `@EnableConfigurationProperties` with no class names adds nothing. Only the form with class names registers beans.
+
+🎯 **Interview Tip:** "`@ConfigurationProperties` only describes the binding. The class still has to become a bean — through `@EnableConfigurationProperties`, `@ConfigurationPropertiesScan`, `@Component` or a `@Bean` method. For a record, use one of the first two."
+
+---
+
+</details>
+<br/>
+
+### Record or class?
+
+The same DTO can also be a mutable class with setters. This is the final code in this repo, after the refresh change in note 03:
 
 ```java
 @ConfigurationProperties(prefix = "accounts")
-public record AccountsContactDto(
-        String message,
-        Map<String, String> contactDetails,
-        List<String> onCallSupport) {
+@Setter
+@Getter
+public class AccountsContactDto {
+    private String message;
+    private Map<String, String> contactDetails;
+    private List<String> onCallSupport;
 }
 ```
 
-| | Mutable class (our code) | Record |
+| | Record | Mutable class |
 |---|---|---|
-| Binding | Setters | Constructor |
-| Can change after start | Yes | No — fields are `final` |
-| Can be extended | Yes | No — a record is implicitly `final` |
-| Thread-safe | Only if no one calls setters | Yes, it is immutable |
-| Registration | `@Component` **or** `@EnableConfigurationProperties` | `@EnableConfigurationProperties` (or `@ConfigurationPropertiesScan`) |
+| Binding | Constructor | Setters |
+| Can change after start | No — fields are `final` | Yes |
+| Re-bound by `/actuator/refresh` | ❌️ No | ✅ Yes |
+| Can be extended | No — a record is implicitly `final` | Yes |
+| Thread-safe | Yes, it is immutable | Only if no one calls setters |
+| Registration | `@EnableConfigurationProperties` (or `@ConfigurationPropertiesScan`) | `@Component` **or** `@EnableConfigurationProperties` |
 
 > ⚠️ A record needs `@EnableConfigurationProperties`. Do not put `@Component` on it — Spring binds a record through its constructor, not as a normal bean.
 
-> 💡 The course video uses a record named `AccountsContactInfoDto` and puts `@EnableConfigurationProperties` on the main class. Our code uses a mutable class, because the runtime refresh in [03_Refreshing_Configuration_at_Runtime.md](03_Refreshing_Configuration_at_Runtime.md) needs setters.
+> 💡 The course video names the record `AccountsContactInfoDto` and puts `@EnableConfigurationProperties` on the main class. Our code puts it on the controller.
 
 ### Which one to use?
 
@@ -432,6 +460,8 @@ So we need a way to set the profile and other values **from outside, at startup*
 ## 5. 🚀 Externalizing Config at Startup
 
 Spring Boot can take values from outside the JAR, **without a rebuild**. This follows the **15-Factor** rule of immutable artifacts.
+
+> mvn clean package: Compile, test and build the JAR in target/ folder.
 
 ### 5.1 Command-line arguments (highest priority)
 
