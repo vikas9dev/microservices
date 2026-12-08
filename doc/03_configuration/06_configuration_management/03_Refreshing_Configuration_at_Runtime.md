@@ -228,7 +228,7 @@ docker run -it --rm --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:4.4-man
 | `5672` | AMQP — the services connect here |
 | `15672` | Management UI — open `http://localhost:15672` (login `guest` / `guest`) |
 
-> 💡 Our `docker-compose/<profile>/compose.yml` files use the same image, `rabbitmq:4.4-management`, with the same two ports.
+> 💡 Our `docker-compose/compose.yml` uses the same image, `rabbitmq:4.4-management`, with the same two ports.
 
 ### Step 2 — Add the bus dependency
 

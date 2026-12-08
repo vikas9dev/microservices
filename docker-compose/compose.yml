@@ -36,7 +36,7 @@ services:
             service: microservice-db-config
 
     configserver:
-        image: "vikas9dev/configserver:s7"
+        image: "vikas9dev/configserver:${IMAGE_TAG:-s7}"
         container_name: configserver-ms
         ports:
             - "8071:8071"
@@ -52,7 +52,7 @@ services:
             service: microservice-base-config
 
     accounts:
-        image: "vikas9dev/accounts:s7"
+        image: "vikas9dev/accounts:${IMAGE_TAG:-s7}"
         container_name: accounts-ms
         ports:
             - "8080:8080"
@@ -70,7 +70,7 @@ services:
             service: microservice-configserver-config
 
     loans:
-        image: "vikas9dev/loans:s7"
+        image: "vikas9dev/loans:${IMAGE_TAG:-s7}"
         container_name: loans-ms
         ports:
             - "8090:8090"
@@ -88,7 +88,7 @@ services:
             service: microservice-configserver-config
 
     cards:
-        image: "vikas9dev/cards:s7"
+        image: "vikas9dev/cards:${IMAGE_TAG:-s7}"
         container_name: cards-ms
         ports:
             - "9000:9000"
