@@ -351,7 +351,7 @@ SPRING_PROFILES_ACTIVE=qa BUILD_VERSION=8.7 java -jar target/accounts-0.0.1-SNAP
 
 | Situation | Good choice |
 |---|---|
-| 🐳 Docker, Kubernetes, cloud platforms | **Environment variables** — our `docker-compose/qa/common-config.yml` sets `SPRING_PROFILES_ACTIVE: qa` |
+| 🐳 Docker, Kubernetes, cloud platforms | **Environment variables** — our `docker-compose/qa.env` sets `SPRING_PROFILE=qa`, and Compose passes it as `SPRING_PROFILES_ACTIVE` |
 | 🔧 A one-off override, or a container `command` / `args` | **Command-line arguments** |
 | 🏢 Traditional servers with fixed JVM options | **JVM system properties** |
 | 🔐 Secrets | **Never in the code.** Use a config or secret management system |
@@ -1192,19 +1192,19 @@ configserver:
 
 **Answer:**
 
-**One folder per environment:** `docker-compose/default/`, `qa/` and `prod/`. Each has a `compose.yml` and a `common-config.yml`. They differ in **one line**: `SPRING_PROFILES_ACTIVE`.
+**One folder, one env file per environment:** `docker-compose/` has one `compose.yml`, one `common-config.yml`, and three env files: `.env` (default), `qa.env` and `prod.env`. They differ in **one line**: `SPRING_PROFILE`. Start QA with `docker compose --env-file qa.env up -d`.
 
 **`extends` for shared settings.** `common-config.yml` holds three **template** services. Compose never runs them:
 
 | Template | Adds | Used by |
 |---|---|---|
 | `network-deploy-service` | network `peoplebank` | `rabbit` |
-| `microservice-base-config` | + 700m memory limit, `SPRING_RABBITMQ_HOST` | `configserver` |
+| `microservice-base-config` | + 700m memory limit, `SPRING_RABBITMQ_HOST`, `_USERNAME`, `_PASSWORD` | `configserver` |
 | `microservice-configserver-config` | + `SPRING_PROFILES_ACTIVE`, `SPRING_CONFIG_IMPORT` | `accounts`, `loans`, `cards` |
 
 ```yaml
 accounts:
-    image: "vikas9dev/accounts:s6"
+    image: "vikas9dev/accounts:${IMAGE_TAG:-s6}"
     environment:
         SPRING_APPLICATION_NAME: "accounts"
     extends:
@@ -1212,12 +1212,23 @@ accounts:
         service: microservice-configserver-config
 ```
 
-- 🔀 Compose **merges** the `environment` maps. `accounts` gets four variables: three from the templates and its own.
+- 🔀 Compose **merges** the `environment` maps. `accounts` gets six variables: five from the templates and its own.
 - 💡 The config server uses the middle layer. It **is** the config server, so it does not import config from one.
 - ✅ `docker compose config` prints the merged file and catches mistakes before `up`.
 - 🔁 **Rebuild the image** (`mvn compile jib:dockerBuild`, or `./build-scripts/build-images.sh` for all four) after any change to `application.yml`. An old image has old settings.
 
-📝 **Note:** another common layout is **one** folder plus `.env` files, switched with `docker compose --env-file prod.env up -d`. It has one `compose.yml`, but less room for per-environment changes.
+**Env files for the values that change.** Compose reads `.env` by itself from the folder you run in. `--env-file qa.env` **replaces** it:
+
+| Variable | Used for |
+|---|---|
+| `IMAGE_TAG` | `vikas9dev/accounts:${IMAGE_TAG:-s6}` |
+| `SPRING_PROFILE` | `SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-default}` |
+| `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS` | The broker's user **and** the services' `SPRING_RABBITMQ_USERNAME` / `_PASSWORD`, so both sides always match |
+
+- `${VAR:-default}` uses a default if the variable is missing. `${VAR:?message}` **stops** with the message. Use `:?` for credentials.
+- ⚠️ A committed `.env` holds demo values only (`guest` / `guest`). Real secrets come from CI/CD or a secrets store.
+
+📝 **Note:** another common layout is **one folder per environment**, each with its own `compose.yml`. It has more room for per-environment changes, but three copies to keep in sync.
 
 ---
 
