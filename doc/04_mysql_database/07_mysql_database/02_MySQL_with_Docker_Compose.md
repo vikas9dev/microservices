@@ -123,7 +123,7 @@ The three databases share most settings. We put them once in a new template in `
 | `mysqladmin ping -h localhost` | The health check. It runs inside the container, so `localhost` is MySQL itself. It passes when the server answers |
 | `MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}` | Read the `DB_PASSWORD` environment variable. If it is not set, use `root` |
 
-> 💡 The MySQL image has `mysqladmin` built in. So this health check needs no bash trick, unlike the config server's check in [Config Server with Docker Compose](../../03_configuration_and_data/06_configuration_management/04_Config_Server_with_Docker_Compose.md#6--health-checks-in-compose).
+> 💡 The MySQL image has `mysqladmin` built in. So this health check needs no bash trick, unlike the config server's check in [Config Server with Docker Compose](../../03_configuration/06_configuration_management/04_Config_Server_with_Docker_Compose.md#6--health-checks-in-compose).
 
 ### Where `DB_PASSWORD` comes from
 

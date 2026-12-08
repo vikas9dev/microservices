@@ -2,7 +2,7 @@
 
 > [!NOTE]
 > 🛠️ **PROCESS** — step-by-step, hands-on.  
-> ⬅️ Previous: [Config Server with Docker Compose](../../03_configuration_and_data/06_configuration_management/04_Config_Server_with_Docker_Compose.md)  
+> ⬅️ Previous: [Config Server with Docker Compose](../../03_configuration/06_configuration_management/04_Config_Server_with_Docker_Compose.md)  
 > ➡️ Next: [MySQL with Docker Compose](02_MySQL_with_Docker_Compose.md)
 
 ## Contents
@@ -36,7 +36,7 @@ This part adds no new microservice pattern. It only moves the three services fro
 
 ## 2. 🧹 Remove Spring Cloud Bus, Config Monitor and RabbitMQ
 
-Before the MySQL work, we remove the automatic config refresh from [Refreshing Configuration at Runtime](../../03_configuration_and_data/06_configuration_management/03_Refreshing_Configuration_at_Runtime.md).
+Before the MySQL work, we remove the automatic config refresh from [Refreshing Configuration at Runtime](../../03_configuration/06_configuration_management/03_Refreshing_Configuration_at_Runtime.md).
 
 **Why:** RabbitMQ was only there for Spring Cloud Bus. Every container uses RAM. In the coming parts we run more and more containers, and an 8 GB laptop gets slow. We already know how the bus works, so we do not need to carry RabbitMQ into every part.
 
