@@ -60,16 +60,24 @@ In each `pom.xml` (configserver, accounts, loans, cards), change the Jib image t
 </to>
 ```
 
-Then build the images. Run this loop from the repo root:
+Then build the images with the build script, from the repo root. It reads the `s7` tag from each `pom.xml`:
+
+```bash
+./build-scripts/build-images.sh -p      # all 4 in parallel; drop -p to build one at a time
+docker images | grep s7
+```
+
+On Windows, use `build-scripts\build-images.cmd -p`. The flags are explained in [04_Config_Server_with_Docker_Compose.md](../../03_configuration/06_configuration_management/04_Config_Server_with_Docker_Compose.md) §3.
+
+Without the script, this loop does the same simple build:
 
 ```bash
 for svc in configserver accounts loans cards; do
     (cd "$svc" && mvn compile jib:dockerBuild) || echo "FAILED: $svc"
 done
-docker images | grep s7
 ```
 
-> 💡 The course video uses the same `s7` tag. It builds with its `build-scripts` (`-p` for a parallel build). This repo has no such scripts, so we use the loop.
+> 💡 The course video uses the same `s7` tag and builds with the same `build-scripts` (`-p` for a parallel build).
 
 > 💡 The build needs no MySQL. The tests use H2 (see [Tests Still Run Without MySQL](01_MySQL_Containers_and_Code_Changes.md#7--tests-still-run-without-mysql)).
 
