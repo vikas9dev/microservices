@@ -525,6 +525,7 @@ Add a symmetric key to the Config Server's `application.yml`:
 ```yaml
 encrypt:
   key: <a-long-random-secret>
+  # Eg key: BXwrwO4bzJIrAcmD0VzGEe0lPdT2mi4h
 ```
 
 > ⚠️ The repo's `configserver/application.yml` has a real-looking `encrypt.key` value. It is a **demo value** in a **public** repo, so treat it as known to everyone. In real projects never commit the key. Pass it as the environment variable `ENCRYPT_KEY`, or load it from a secret store (Vault, AWS Secrets Manager, Kubernetes Secret).
@@ -539,6 +540,16 @@ Send the plain value in the request body. In Postman, choose **Body → raw → 
 POST http://localhost:8071/encrypt
 Body (raw text): test-email@example.com
 ```
+
+The same call with `curl`:
+
+```bash
+curl --location 'http://localhost:8071/encrypt' \
+  --header 'Content-Type: text/plain' \
+  --data 'test-email@example.com'
+```
+
+> ⚠️ Use `--data`, not `--data-urlencode`. URL encoding can change characters, and then the server encrypts a different value.
 
 The response is the cipher text, for example:
 
@@ -565,6 +576,14 @@ Commit the change. The course video restarts the Config Server here. With the Gi
 ```
 POST http://localhost:8071/decrypt
 Body (raw text): c13c6758fd5a7c1230d9a7b26f1f8a74b9c5e...
+```
+
+The same call with `curl`:
+
+```bash
+curl --location 'http://localhost:8071/decrypt' \
+  --header 'Content-Type: text/plain' \
+  --data 'c13c6758fd5a7c1230d9a7b26f1f8a74b9c5e...'
 ```
 
 The response is the original plain value. Send the cipher text **without** the `{cipher}` prefix. The `/decrypt` endpoint already knows that the input is encrypted.
