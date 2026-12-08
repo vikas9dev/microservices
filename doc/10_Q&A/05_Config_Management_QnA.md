@@ -207,6 +207,29 @@ public class AccountsContactDto {
 
 📝 **Note:** loans and cards have the same class, named `ContactDto`, with `prefix = "loans"` and `prefix = "cards"`.
 
+<details>
+<summary><strong>🤔 Doubt: Is `@EnableConfigurationProperties` a must for `@ConfigurationProperties` to work?</strong></summary>
+
+**No.** The class must be **registered as a bean**. `@EnableConfigurationProperties` is only one of four ways to do that:
+
+| Way | How | Works for a record? |
+|---|---|---|
+| **`@EnableConfigurationProperties(X.class)`** | On the main class, a `@Configuration` class, or (like our code) the controller | ✅ Yes |
+| **`@ConfigurationPropertiesScan`** | On the main class. It finds every `@ConfigurationProperties` class in that package and its sub-packages | ✅ Yes |
+| **`@Component` on the class** | Next to `@ConfigurationProperties` | ❌️ No, only a mutable class with setters |
+| **`@Bean` method** | A `@Bean` method that also has `@ConfigurationProperties(prefix = "accounts")` and returns a new object | ❌️ No, only a mutable class. Useful for a third-party class you cannot annotate |
+
+- ⚠️ `@ConfigurationProperties` alone does **nothing**. With none of the four ways, Spring never creates the bean. Injecting it fails at startup with `No qualifying bean of type 'AccountsContactDto'`.
+- 💡 `@SpringBootApplication` does **not** include `@ConfigurationPropertiesScan`. Spring Boot 2.2.0 had it, but 2.2.1 removed it. Add the scan yourself if you want it.
+- 💡 Spring Boot's auto-configuration already turns on property binding. So `@EnableConfigurationProperties` with no class names adds nothing. Only the form with class names registers beans.
+
+🎯 **Interview Tip:** "`@ConfigurationProperties` only describes the binding. The class still has to become a bean — through `@EnableConfigurationProperties`, `@ConfigurationPropertiesScan`, `@Component` or a `@Bean` method. For a record, use one of the first two."
+
+---
+
+</details>
+<br/>
+
 ---
 
 </details>

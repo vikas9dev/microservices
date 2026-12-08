@@ -17,7 +17,7 @@
 
 | # | Section | Questions |
 |---|---|---|
-| 1 | [Spring Boot](#spring-boot) | 4 |
+| 1 | [Spring Boot](#spring-boot) | 5 |
 | 2 | [Configuration](#configuration) | 3 |
 | 3 | [REST API Basics](#rest-api-basics) | 3 |
 | 4 | [Data Layer](#data-layer) | 3 |
@@ -27,7 +27,7 @@
 | 8 | [Exception Handling](#exception-handling) | 3 |
 | 9 | [Validation](#validation) | 2 |
 | 10 | [API Documentation](#api-documentation) | 2 |
-| | **Total** | **31** |
+| | **Total** | **32** |
 
 > 🔥🔥 Very High — asked in almost every Tier-1 loop &nbsp;·&nbsp; 🔥 High — very frequent in Tier-1 interviews &nbsp;·&nbsp; ⚡ Medium — commonly asked &nbsp;·&nbsp; 💤 Low — good to know, rarely asked
 
@@ -110,6 +110,52 @@ If some classes live **outside** the main package, add `@ComponentScan`, `@Enabl
 **Answer:**
 
 Yes. DevTools gives fast restarts during **local development** only. Spring Boot disables it automatically when the app runs as a packaged JAR in production.
+
+---
+
+</details>
+
+---
+
+5. **🔨 Why does `mvn clean build` fail? Which Maven command builds the JAR? ⚡**
+
+<!-- -->
+<details>
+<summary>Answer</summary>
+
+**Answer:**
+
+Maven has **no phase called `build`**. `build` is a Gradle task name. So Maven stops with an error:
+
+```
+[ERROR] Unknown lifecycle phase "build". You must specify a valid lifecycle phase or a goal ...
+```
+
+Use one of the real lifecycle phases:
+
+| Command | What it does |
+|---|---|
+| `mvn clean compile` | Compile only |
+| `mvn clean test` | Compile and run the tests |
+| `mvn clean package` | Compile, test and build the JAR in `target/`. **The usual one** |
+| `mvn clean verify` | Like `package`, plus extra checks such as integration tests |
+| `mvn clean install` | Like `package`, plus a copy of the JAR in the local `~/.m2` repository |
+| `mvn clean package -DskipTests` | Build the JAR without running the tests |
+
+- 🔗 A phase runs **every phase before it**. So `package` already runs `compile` and `test`.
+- 🧹 `clean` is a separate lifecycle. It deletes the `target/` folder first.
+
+🎯 **Interview Tip:** "Maven has three lifecycles: `clean`, `default` and `site`. The default lifecycle runs phases in order — `validate`, `compile`, `test`, `package`, `verify`, `install`, `deploy`. Running one phase runs all the phases before it."
+
+<details>
+<summary><strong>🤔 Doubt: Then why is the Jib command `mvn compile jib:dockerBuild`? 🛠️</strong></summary>
+
+`jib:dockerBuild` is a plugin **goal**, not a phase. A goal runs only itself. So the command first runs the `compile` phase, then the Jib goal builds the image from the compiled classes. Jib comes later, in the Docker section.
+
+---
+
+</details>
+<br/>
 
 ---
 
