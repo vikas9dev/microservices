@@ -1,6 +1,6 @@
 # Forward-merge: carry every change on a course part branch into all later parts.
 #
-# Part branches are named NN_<topic> (01_introducation, 02_containers_and_cloud_native, ...).
+# Part branches are named NN_<topic> (01_introduction, 02_containers_and_cloud_native, ...).
 # When branch NN changes, this workflow forwards it to the branch with the next number,
 # then from there to the next one, and so on:
 #
