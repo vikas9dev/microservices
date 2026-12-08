@@ -8,9 +8,9 @@
 ## Contents
 
 1. [Why Run Everything in Docker](#1--why-run-everything-in-docker)
-2. [One Folder per Environment](#2--one-folder-per-environment)
+2. [One Folder, One Env File per Environment](#2--one-folder-one-env-file-per-environment)
 3. [Build the Four Images with Jib](#3--build-the-four-images-with-jib)
-4. [Reach the Config Server by Service Name](#4--reach-the-config-server-by-service-name)
+4. [Add RabbitMQ and the Config Server to Compose](#4--add-rabbitmq-and-the-config-server-to-compose)
 5. [Liveness and Readiness Probes](#5--liveness-and-readiness-probes)
 6. [Health Checks in Compose](#6--health-checks-in-compose)
 7. [Start Order with depends_on](#7--start-order-with-depends_on)
@@ -33,32 +33,28 @@ This note builds on [Docker Hub and Docker Compose](../../02_containers_and_clou
 
 ---
 
-## 2. 📁 One Folder per Environment
+## 2. 📁 One Folder, One Env File per Environment
 
-In part 02 the Compose file lived inside `accounts/`. Now it moves to a new top-level folder, with one sub-folder per environment (profile):
+In part 02 the Compose file lived inside `accounts/`. Now it moves to a new top-level folder. There is **one** `compose.yml` for all environments. Only a small env file changes:
 
 ```text
 docker-compose/
-├── default/
-│   ├── common-config.yml
-│   └── compose.yml
-├── qa/
-│   ├── common-config.yml
-│   └── compose.yml
-└── prod/
-    ├── common-config.yml
-    └── compose.yml
+├── .env                 # default profile, loaded by itself
+├── qa.env               # QA profile
+├── prod.env             # prod profile
+├── common-config.yml
+└── compose.yml
 ```
 
-| Folder | `SPRING_PROFILES_ACTIVE` | Config files the services load |
-|---|---|---|
-| `default/` | `default` | `accounts.yml`, `loans.yml`, `cards.yml` |
-| `qa/` | `qa` | `accounts-qa.yml`, … |
-| `prod/` | `prod` | `accounts-prod.yml`, … |
+| Env file | `SPRING_PROFILE` | Start command | Config files the services load |
+|---|---|---|---|
+| `.env` | `default` | `docker compose up -d` | `accounts.yml`, `loans.yml`, `cards.yml` |
+| `qa.env` | `qa` | `docker compose --env-file qa.env up -d` | `accounts-qa.yml`, … |
+| `prod.env` | `prod` | `docker compose --env-file prod.env up -d` | `accounts-prod.yml`, … |
 
-The three folders are copies. They differ in **one line only**: `SPRING_PROFILES_ACTIVE` in `common-config.yml`.
+The three env files differ in **one line only**: `SPRING_PROFILE`. [Section 8](#env-files-for-the-values-that-change) explains them.
 
-> 💡 Separate files per environment give more freedom. Later, one environment can get its own ports, memory limits or extra services without touching the others.
+> 💡 `--env-file` **replaces** `.env`. It does not add to it. So with `--env-file qa.env`, Compose reads only `qa.env`. Each env file must list every variable.
 
 ---
 
@@ -150,7 +146,74 @@ done
 
 ---
 
-## 4. 🔗 Reach the Config Server by Service Name
+## 4. 🧩 Add RabbitMQ and the Config Server to Compose
+
+The part 02 Compose file has three services: `accounts`, `loans` and `cards`. Now it needs two more: `configserver` and `rabbit`. This section builds the first version step by step. [Section 8](#8--share-settings-with-extends) later moves the repeated parts into `common-config.yml`.
+
+### Step 1 — Change the image tags to `s6`
+
+Search the file for `s4` and replace it with `s6` everywhere. The images from [section 3](#3--build-the-four-images-with-jib) have the `s6` tag.
+
+### Step 2 — Add the config server service
+
+Copy one microservice block and change it:
+
+```yaml
+configserver:
+    image: "vikas9dev/configserver:s6"
+    container_name: configserver-ms
+    ports:
+        - "8071:8071"
+    deploy:
+        resources:
+            limits:
+                memory: 700m
+    networks:
+        - peoplebank
+```
+
+Port 8071 is the same on both sides. The service joins the same `peoplebank` network as the others.
+
+### Step 3 — Add the RabbitMQ service
+
+The config server and the microservices need RabbitMQ for Spring Cloud Bus. Add it as its own service:
+
+```yaml
+rabbit:
+    image: rabbitmq:4.4-management
+    hostname: rabbitmq
+    ports:
+        - "5672:5672"
+        - "15672:15672"
+    deploy:
+        resources:
+            limits:
+                memory: 512m
+    healthcheck:
+        test: rabbitmq-diagnostics check_port_connectivity
+        interval: 10s
+        timeout: 5s
+        retries: 10
+        start_period: 5s
+    networks:
+        - peoplebank
+```
+
+> ⚠️ The service name `rabbit` matters. On the Compose network, the service name **is** the host name. Other containers reach RabbitMQ as `rabbit`.
+
+The `healthcheck` tells Docker how to test whether RabbitMQ is really up. The command comes from the RabbitMQ documentation. Docker runs it like this:
+
+1. Wait `start_period` (5 seconds) so RabbitMQ can boot.
+2. Run the `test` command. Wait at most `timeout` (5 seconds) for the result.
+3. If it passes, the container is **healthy**. Services that wait for it can start.
+4. If it fails, wait `interval` (10 seconds) and try again, up to `retries` (10) times.
+5. After 10 failures in a row, the container is **unhealthy**. Services that wait for it never start.
+
+[Section 6](#6--health-checks-in-compose) explains each setting.
+
+> 💡 RabbitMQ gets a `512m` memory limit, as in the course. The config server and the microservices get `700m` from the shared template in [section 8](#8--share-settings-with-extends). The course also sets `restart: unless-stopped`; our files leave it out.
+
+### Step 4 — Replace `localhost` with service names
 
 Each microservice's `application.yml` points to the config server on `localhost`:
 
@@ -175,13 +238,69 @@ To turn a property name into an environment variable name: write it in upper cas
 
 Some values need **no** override:
 
-- **RabbitMQ port, username and password.** Our RabbitMQ container uses the defaults (`5672`, `guest` / `guest`). They match `application.yml`. If you change them on the RabbitMQ side, override them too (`SPRING_RABBITMQ_PORT`, `SPRING_RABBITMQ_USERNAME`, `SPRING_RABBITMQ_PASSWORD`).
+- **RabbitMQ port.** Our RabbitMQ container uses the default `5672`, which matches `application.yml`. If you change it, override `SPRING_RABBITMQ_PORT` too.
+- **RabbitMQ username and password.** In this first version they stay at the default `guest` / `guest`. The final files in [section 8](#env-files-for-the-values-that-change) take them from the env file.
 - **The config server's Git URI.** GitHub has the same address inside and outside Docker.
 - **The H2 database.** It is in memory, inside the same container. An external database would need its host, username and password as environment variables.
 
 > 💡 The value in Compose has **no** `optional:` prefix. So in Docker, a microservice **fails to start** if it cannot load its config. This is what we want. A service with missing config should not run.
 
 > 💡 `SPRING_APPLICATION_NAME` repeats what `application.yml` already says. The course sets it explicitly to be safe, and our files keep it.
+
+So in the first version, each service gets an `environment` block:
+
+```yaml
+configserver:
+    # ... image, ports, deploy, networks as in Step 2
+    environment:
+        SPRING_RABBITMQ_HOST: "rabbit"
+
+accounts:
+    image: "vikas9dev/accounts:s6"
+    container_name: accounts-ms
+    ports:
+        - "8080:8080"
+    deploy:
+        resources:
+            limits:
+                memory: 700m
+    environment:
+        SPRING_APPLICATION_NAME: "accounts"
+        SPRING_CONFIG_IMPORT: "configserver:http://configserver:8071/"
+        SPRING_PROFILES_ACTIVE: default
+        SPRING_RABBITMQ_HOST: "rabbit"
+    networks:
+        - peoplebank
+```
+
+`loans` and `cards` get the same four variables, with their own `SPRING_APPLICATION_NAME`.
+
+### Step 5 — Tell Compose the start order
+
+The services depend on each other:
+
+- The **config server** connects to RabbitMQ at startup.
+- **accounts**, **loans** and **cards** connect to the config server and to RabbitMQ at startup. Without `optional:`, they fail if the config server is not up yet.
+
+But Compose does **not** start services in the order they appear in the file. It may start `accounts` first, and then `accounts` fails. `depends_on` with `condition: service_healthy` fixes this:
+
+```yaml
+configserver:
+    depends_on:
+        rabbit:
+            condition: service_healthy
+
+accounts:
+    depends_on:
+        configserver:
+            condition: service_healthy
+```
+
+[Section 7](#7--start-order-with-depends_on) compares the three conditions and shows the full startup chain.
+
+### The open problem: a health check for the config server
+
+`service_healthy` on `configserver` only works if the config server **has** a health check. RabbitMQ's check comes from its documentation. The config server is our own Spring Boot app, so we must write its check ourselves. To do that, we first need liveness and readiness probes.
 
 ---
 
@@ -264,7 +383,7 @@ A Compose `healthcheck` runs a command **inside the container** at regular times
 
 ### Config server — bash `/dev/tcp`, not curl
 
-The course uses this check:
+The course **video** uses this check:
 
 ```yaml
 test: "curl --fail --silent localhost:8071/actuator/health/readiness | grep UP || exit 1"
@@ -302,6 +421,21 @@ What the command does, step by step:
 > 💡 `/dev/tcp/<host>/<port>` is a **bash** feature, not a real file. It does not work in `sh`. That is why the check calls `bash -c`.
 
 This was tested: with this check, the whole stack starts and every service becomes healthy.
+
+> 💡 The course **repo** (tag `4.1.0`) later moved to bash `/dev/tcp` too, for the same reason. Its version differs in small ways:
+>
+> ```yaml
+> test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8071 && printf 'GET /actuator/health/readiness HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '\"status\":\"UP\"' <&3"]
+> ```
+>
+> | | Ours | Course repo |
+> |---|---|---|
+> | Host | `localhost` | `127.0.0.1` (skips name lookup) |
+> | Close the connection | `HTTP/1.0` closes it by default | `HTTP/1.1` + `Connection: close` |
+> | Match | `grep -q UP` | `grep -q '"status":"UP"'`, which matches only the JSON field |
+> | `start_period` | `10s` | `5s` |
+>
+> Both work. The stricter `"status":"UP"` match is the safer choice if the reply could contain `UP` somewhere else.
 
 ### The timing settings
 
@@ -412,12 +546,14 @@ services:
           memory: 700m
     environment:
       SPRING_RABBITMQ_HOST: "rabbit"
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:?set RABBITMQ_DEFAULT_USER in the .env file}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?set RABBITMQ_DEFAULT_PASS in the .env file}
 
   microservice-configserver-config:
     extends:
       service: microservice-base-config
     environment:
-      SPRING_PROFILES_ACTIVE: default
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-default}
       SPRING_CONFIG_IMPORT: configserver:http://configserver:8071/
 ```
 
@@ -426,7 +562,7 @@ These are not real services. Compose never runs them. They are **templates** in 
 | Template | Adds | Used by |
 |---|---|---|
 | `network-deploy-service` | network `peoplebank` | `rabbit` |
-| `microservice-base-config` | + 700m memory limit, `SPRING_RABBITMQ_HOST` | `configserver` |
+| `microservice-base-config` | + 700m memory limit, `SPRING_RABBITMQ_HOST`, `_USERNAME`, `_PASSWORD` | `configserver` |
 | `microservice-configserver-config` | + `SPRING_PROFILES_ACTIVE`, `SPRING_CONFIG_IMPORT` | `accounts`, `loans`, `cards` |
 
 The config server uses the middle layer. It **is** the config server, so it does not import config from one.
@@ -435,7 +571,7 @@ The config server uses the middle layer. It **is** the config server, so it does
 
 > 💡 Inside `common-config.yml`, `extends` has no `file:` key. The template is in the same file. In `compose.yml`, `extends` needs `file: common-config.yml`.
 
-### `default/compose.yml`
+### `compose.yml`
 
 ```yaml
 services:
@@ -445,6 +581,13 @@ services:
         ports:
             - "5672:5672"
             - "15672:15672"
+        deploy:
+            resources:
+                limits:
+                    memory: 512m
+        environment:
+            RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?set RABBITMQ_DEFAULT_USER in the .env file}
+            RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?set RABBITMQ_DEFAULT_PASS in the .env file}
         healthcheck:
             test: rabbitmq-diagnostics check_port_connectivity
             interval: 10s
@@ -456,7 +599,7 @@ services:
             service: network-deploy-service
 
     configserver:
-        image: "vikas9dev/configserver:s6"
+        image: "vikas9dev/configserver:${IMAGE_TAG:-s6}"
         container_name: configserver-ms
         ports:
             - "8071:8071"
@@ -475,7 +618,7 @@ services:
             service: microservice-base-config
 
     accounts:
-        image: "vikas9dev/accounts:s6"
+        image: "vikas9dev/accounts:${IMAGE_TAG:-s6}"
         container_name: accounts-ms
         ports:
             - "8080:8080"
@@ -489,7 +632,7 @@ services:
             service: microservice-configserver-config
 
     loans:
-        image: "vikas9dev/loans:s6"
+        image: "vikas9dev/loans:${IMAGE_TAG:-s6}"
         container_name: loans-ms
         ports:
             - "8090:8090"
@@ -503,7 +646,7 @@ services:
             service: microservice-configserver-config
 
     cards:
-        image: "vikas9dev/cards:s6"
+        image: "vikas9dev/cards:${IMAGE_TAG:-s6}"
         container_name: cards-ms
         ports:
             - "9000:9000"
@@ -521,50 +664,66 @@ networks:
         driver: bridge
 ```
 
-For `accounts`, Compose **merges** the `environment` maps. The container gets four variables: `SPRING_RABBITMQ_HOST`, `SPRING_PROFILES_ACTIVE`, `SPRING_CONFIG_IMPORT` (from the templates) and `SPRING_APPLICATION_NAME` (its own).
+For `accounts`, Compose **merges** the `environment` maps. The container gets six variables: `SPRING_RABBITMQ_HOST`, `SPRING_RABBITMQ_USERNAME`, `SPRING_RABBITMQ_PASSWORD`, `SPRING_PROFILES_ACTIVE`, `SPRING_CONFIG_IMPORT` (from the templates) and `SPRING_APPLICATION_NAME` (its own).
 
 > ⚠️ The service name `rabbit` and `SPRING_RABBITMQ_HOST: "rabbit"` must match. The other services find RabbitMQ by this name on the network.
 
-### QA and prod
+### Env files for the values that change
 
-Copy both files into `qa/` and `prod/`. Then change one line in each `common-config.yml`:
+The values that change go into env files next to `compose.yml`. Compose reads `.env` **by itself** when you run `docker compose` from the `docker-compose/` folder. `.env`:
 
-```yaml
-  microservice-configserver-config:
-    environment:
-      SPRING_PROFILES_ACTIVE: qa
+```properties
+# Loaded automatically by `docker compose` when you run it from this folder (default profile).
+# Safe to commit: local/dev-only values, never real secrets.
+IMAGE_TAG=s6
+SPRING_PROFILE=default
+RABBITMQ_DEFAULT_USER=guest
+RABBITMQ_DEFAULT_PASS=guest
 ```
 
-Use `prod` in the `prod/` folder. `compose.yml` stays the same in all three folders.
+`qa.env` and `prod.env` are the same, except `SPRING_PROFILE=qa` and `SPRING_PROFILE=prod`.
+
+| Variable | Used in | Effect |
+|---|---|---|
+| `IMAGE_TAG` | `compose.yml`: `vikas9dev/accounts:${IMAGE_TAG:-s6}` | Which image tag to run |
+| `SPRING_PROFILE` | `common-config.yml`: `SPRING_PROFILES_ACTIVE` | Which profile files the config server returns |
+| `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS` | `rabbit` service, and `SPRING_RABBITMQ_USERNAME` / `_PASSWORD` in the template | The RabbitMQ user. The broker creates it, and the Java services log in with it |
+
+The two syntax forms:
+
+| Form | Meaning |
+|---|---|
+| `${SPRING_PROFILE:-default}` | Use the variable. If it is not set, use `default` |
+| `${RABBITMQ_DEFAULT_USER:?message}` | Use the variable. If it is not set, **stop** with `message`. A missing password should fail early, not start a broken stack |
+
+> ⚠️ Both the broker and the services read the same two RabbitMQ variables. So a new user or password in an env file changes both sides at once. If only RabbitMQ got it, every service would fail to log in.
+
+> ⚠️ These env files are **committed** on purpose. They hold only local demo values (`guest` / `guest`). Never put a real password in a committed env file. In real projects, a CI/CD pipeline or a secrets store sets these variables, and the Compose files stay the same.
+
+> 💡 Run `docker compose` from the `docker-compose/` folder. From another folder, Compose does not find `.env`. Then `${RABBITMQ_DEFAULT_USER:?…}` stops with its message.
 
 ### Check the merged file with `docker compose config`
 
-Before you start anything, run this in the environment folder:
+Before you start anything, run this in the `docker-compose/` folder:
 
 ```bash
-docker compose config
+docker compose config                       # default (.env)
+docker compose --env-file qa.env config     # QA
 ```
 
 It applies every `extends` and prints the final Compose file that `up` would use. If something is wrong, it fails with an error. For example, if `extends` in `compose.yml` has no `file: common-config.yml`, it reports that the service is not found. This is faster than finding the mistake during `docker compose up`.
 
-### Another way: one folder and `.env` files (course video)
+### Another way: one folder per environment
 
-The course video uses a different layout. It has **one** `docker-compose/` folder and puts the changing values in `.env` files. This repo does not use it, but the idea is common:
+Some teams keep a **separate folder** per environment instead, each with its own `compose.yml` and `common-config.yml`:
 
-| Item | How it works |
-|---|---|
-| `.env` | Compose reads this file by itself when it sits in the folder where you run the command. It holds values such as the image tag, the profile and the RabbitMQ user and password |
-| `${SPRING_PROFILE:-default}` | Use the variable. If it is not set, use `default` |
-| `${RABBITMQ_DEFAULT_USER:?message}` | Use the variable. If it is not set, stop with `message` |
-| `docker compose --env-file prod.env up -d` | Load another file (here `prod.env`) instead of `.env` |
-
-| | Folder per environment (this repo) | One folder + `.env` files (course) |
+| | One folder + env files (this repo, as in the course) | One folder per environment |
 |---|---|---|
-| Change the profile | Run from another folder | Pass another `--env-file` |
-| Copies of `compose.yml` | Three | One |
-| Room for per-environment changes | Large: each folder can change anything | Small: only what the variables cover |
+| Change the profile | Pass another `--env-file` | Run from another folder |
+| Copies of `compose.yml` | One | Three |
+| Room for per-environment changes | Small: only what the variables cover | Large: each folder can change anything |
 
-> 💡 Many companies do not keep `.env` files at all. A CI/CD pipeline or a secrets store sets the same variables. The Compose file stays the same, because it only reads the variable names.
+Env files fit when the environments differ only in a few values, as here. Separate folders fit when one environment needs its own ports, memory limits or extra services.
 
 > 💡 The course video also puts `restart: unless-stopped` in the base template. Our files leave it out.
 
@@ -575,7 +734,7 @@ The course video uses a different layout. It has **one** `docker-compose/` folde
 Start the `default` environment:
 
 ```bash
-cd docker-compose/default
+cd docker-compose
 docker compose up -d
 docker compose ps
 ```
@@ -606,7 +765,7 @@ Stop and remove everything:
 docker compose down
 ```
 
-To run QA or prod, run the same commands from `docker-compose/qa` or `docker-compose/prod`. Run only one environment at a time. All three use the same host ports and container names.
+To run QA or prod, add the env file to every command, for example `docker compose --env-file qa.env up -d` and `docker compose --env-file qa.env down`. Run only one environment at a time. All three use the same host ports and container names.
 
 ---
 
@@ -614,7 +773,8 @@ To run QA or prod, run the same commands from `docker-compose/qa` or `docker-com
 
 | Topic | Key point |
 |---|---|
-| Folders | `docker-compose/default`, `qa`, `prod` — they differ only in `SPRING_PROFILES_ACTIVE` |
+| Folder | One `docker-compose/` folder, one `compose.yml`. Pick the environment with `--env-file qa.env` / `prod.env` |
+| Env files | `.env` is read by itself; `--env-file` replaces it. `IMAGE_TAG`, `SPRING_PROFILE`, RabbitMQ user and password. Demo values only, never real secrets |
 | Images | All four built with Jib 3.5.2: `mvn compile jib:dockerBuild` → `vikas9dev/<service>:s6`. `./build-scripts/build-images.sh` builds all four (`-p` parallel, `--push` push) |
 | Config URL | In a container use `configserver:http://configserver:8071/`, never `localhost` |
 | Overrides | Env vars (`SPRING_CONFIG_IMPORT`, `SPRING_PROFILES_ACTIVE`, …) override `application.yml` |
