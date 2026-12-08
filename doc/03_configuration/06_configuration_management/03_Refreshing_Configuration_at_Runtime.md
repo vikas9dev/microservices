@@ -62,6 +62,8 @@ Every microservice needs Spring Boot Actuator in `pom.xml`:
 
 ### Step 2 — Use a mutable class, not a record
 
+In [01_Config_Basics_Profiles_and_Externalizing.md](01_Config_Basics_Profiles_and_Externalizing.md) §3.3 the DTO is a record. Now change it to a class.
+
 A Java **record** is immutable. It has no setters, and Spring binds it **once**, through its constructor. A refresh re-binds the properties on the **existing** bean. It needs setters to do that. So a record keeps its old values after a refresh.
 
 Our repo uses a normal class with Lombok setters — `accounts/src/main/java/com/knowprogram/accounts/dto/AccountsContactDto.java`:
