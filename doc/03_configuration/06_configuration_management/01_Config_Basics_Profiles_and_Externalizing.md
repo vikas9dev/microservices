@@ -188,6 +188,7 @@ public ResponseEntity<String> getBuildVersion() {
 - The text after `:` is the **default value**. If `build.version` is missing, the field gets `unknown`. Without a default, a missing property stops the app from starting.
 - Test it: `GET http://localhost:8080/api/build-info`.
 - **Limitation:** you hardcode each property name. It does not scale to many properties.
+- **Limitation:** the field is set once, at startup. It does not change on a runtime refresh. [03_Refreshing_Configuration_at_Runtime.md](03_Refreshing_Configuration_at_Runtime.md) Step 2b changes it to read the `Environment`.
 
 > ⚠️ Import `@Value` from `org.springframework.beans.factory.annotation`, not from Lombok.
 

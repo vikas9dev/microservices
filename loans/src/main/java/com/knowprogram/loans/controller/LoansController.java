@@ -14,7 +14,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
@@ -41,10 +40,6 @@ public class LoansController {
     private final LoansService loansService;
     private final Environment environment;
     private final ContactDto contactDto;
-
-    // Comes from the config server. The default keeps the service starting without it.
-    @Value("${build.version:unknown}")
-    private String buildVersion;
 
     @Operation(
         summary = "Create Loan REST API",
@@ -155,7 +150,7 @@ public class LoansController {
     public ResponseEntity<String> getBuildVersion() {
         return ResponseEntity
             .status(HttpStatus.OK)
-            .body(buildVersion);
+            .body(environment.getProperty("build.version", "unknown"));
     }
 
     @Operation(
