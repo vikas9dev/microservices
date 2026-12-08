@@ -14,7 +14,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
@@ -37,10 +36,6 @@ public class AccountsController {
     private final AccountService accountService;
     private final Environment environment;
     private final AccountsContactDto contactDto;
-
-    // Comes from the config server. The default keeps the service starting without it.
-    @Value("${build.version:unknown}")
-    private String buildVersion;
 
     @Operation(
         summary = "Create Account REST API",
@@ -148,7 +143,7 @@ public class AccountsController {
     public ResponseEntity<String> getBuildVersion() {
         return ResponseEntity
             .status(HttpStatus.OK)
-            .body(buildVersion);
+            .body(environment.getProperty("build.version", "unknown"));
     }
 
     @Operation(

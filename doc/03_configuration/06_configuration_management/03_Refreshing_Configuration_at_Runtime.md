@@ -83,6 +83,37 @@ public class AccountsContactDto {
 
 > 💡 A `@ConfigurationProperties` bean is re-bound on refresh with no extra annotation. A field injected with `@Value` is **not**. For `@Value`, the bean needs `@RefreshScope`.
 
+### Step 2b — Read `build.version` from `Environment`, not `@Value`
+
+In [01_Config_Basics_Profiles_and_Externalizing.md](01_Config_Basics_Profiles_and_Externalizing.md) §3.1 the controllers read `build.version` into a `@Value` field. That field does **not** change on refresh. So change `/api/build-info` in all three controllers to read the `Environment` on each call:
+
+```java
+private final Environment environment;
+
+@GetMapping("/build-info")
+public ResponseEntity<String> getBuildVersion() {
+    return ResponseEntity
+        .status(HttpStatus.OK)
+        .body(environment.getProperty("build.version", "unknown"));
+}
+```
+
+Remove the `@Value` field and its import. `Environment` is already injected for `/api/java-version`.
+
+<details>
+<summary><strong>🤔 Doubt: <code>/actuator/refresh</code> returned <code>["build.version", ...]</code>, but <code>/api/build-info</code> still shows the old version. Why?</strong></summary>
+
+The refresh worked. The list shows the keys that changed in the `Environment`. But a `@Value` field is set **once**, when Spring creates the bean. A refresh does not touch it.
+
+| Fix | How it works |
+|---|---|
+| Read from `Environment` on each call (our choice) | Always returns the current value |
+| Add `@RefreshScope` to the controller | On a refresh, Spring drops the bean. The next call builds a new one with the new value |
+
+After the code change, restart the service once. From then on, a refresh updates `/api/build-info` too.
+
+</details>
+
 ### Step 3 — Expose the refresh endpoint
 
 Spring Boot does not expose `/actuator/refresh` over HTTP by default. Expose it in each microservice's `application.yml`:
@@ -142,9 +173,10 @@ The response is a JSON list of the property keys that changed, for example `acco
 
 ```bash
 curl http://localhost:8080/api/contact-info
+curl http://localhost:8080/api/build-info
 ```
 
-The new value appears, and the service did not restart. Repeat the `POST` for loans (8090) and cards (9000).
+The new values appear, and the service did not restart. Repeat the `POST` for loans (8090) and cards (9000).
 
 ```mermaid
 flowchart LR
