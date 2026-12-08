@@ -7,14 +7,14 @@ spring:
     # Name should not have hypens. Example: `config-server` is invalid.
 
   profiles:
-    # active: native # classpath or filesystem
+#     active: native # classpath or filesystem
     active: git
 
   cloud:
     config:
       server:
-        # native:
-          # search-locations: classpath:/config
+#         native:
+#           search-locations: classpath:/config
           # search-locations: file:///C:/workspace/microservices/configserver/src/main/resources/config
         git:
           uri: https://github.com/vikas9dev/peoplebank-config.git

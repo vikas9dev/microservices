@@ -131,7 +131,7 @@ Steps:
 
 > ⚠️ Use your own Docker Hub username in the image name, as in part 02.
 
-The config server gets the same plugin later. [04_Config_Server_with_Docker_Compose.md](04_Config_Server_with_Docker_Compose.md) §3 builds all four images in one go.
+The config server gets the same plugin later. [04_Config_Server_with_Docker_Compose.md](04_Config_Server_with_Docker_Compose.md) §3 builds all four images in one go with `./build-scripts/build-images.sh`.
 
 ---
 
