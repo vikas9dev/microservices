@@ -537,7 +537,7 @@ java -jar target/accounts-0.0.1-SNAPSHOT.jar
 
 | Situation | Good choice |
 |---|---|
-| Docker, Kubernetes, cloud platforms | **Environment variables** — the platform sets them for each container (Compose `environment:`, Kubernetes ConfigMaps). Our `docker-compose/qa/common-config.yml` sets `SPRING_PROFILES_ACTIVE: qa`. |
+| Docker, Kubernetes, cloud platforms | **Environment variables** — the platform sets them for each container (Compose `environment:`, Kubernetes ConfigMaps). Our `docker-compose/qa.env` sets `SPRING_PROFILE=qa`, and Compose passes it as `SPRING_PROFILES_ACTIVE`. |
 | A one-off override, or a container `command` / `args` | **Command-line arguments** |
 | Traditional on-premise servers with fixed JVM options | **JVM system properties** |
 | Secrets (passwords, keys) | **Never in the code.** Use a config or secret management system |

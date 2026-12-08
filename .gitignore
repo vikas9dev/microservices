@@ -17,8 +17,6 @@
 .DS_Store
 Thumbs.db
 
-# Ignore environment files
-**/.env
 **/*.properties
 
 # Ignore editor backup files (*~)
