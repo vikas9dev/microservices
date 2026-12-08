@@ -63,7 +63,7 @@ The course is incremental. Each part branch builds on the previous one:
 1. A PR merges into `NN_*`.
 2. The workflow opens a PR from `forward/NN_…-to-MM_…` into the next part branch `MM_*`.
 3. **No conflict:** the workflow merges that PR itself, with a merge commit, and goes on to the next part (`MM` → the one after). One run carries a change through every later part.
-4. **Conflict:** the workflow leaves the PR open, comments on it, and stops. A person resolves it and merges it by hand. That merge runs the workflow again for the remaining parts.
+4. **Conflict:** the workflow leaves the PR open, comments on it, and stops. The run **fails** (red ❌️ in the Actions tab, with a "Forward merge conflict" error), so GitHub emails you. A person resolves it and merges it by hand. That merge runs the workflow again for the remaining parts.
 
 Rules for forward PRs:
 
