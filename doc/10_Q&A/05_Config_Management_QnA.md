@@ -21,7 +21,7 @@
 
 > 🔥🔥 Very High — asked in almost every Tier-1 loop &nbsp;·&nbsp; 🔥 High — very frequent in Tier-1 interviews &nbsp;·&nbsp; ⚡ Medium — commonly asked &nbsp;·&nbsp; 💤 Low — good to know, rarely asked
 
-> 📘 Full notes: [Config basics, profiles and externalizing](../03_configuration_and_data/06_configuration_management/01_Config_Basics_Profiles_and_Externalizing.md) · [Spring Cloud Config Server](../03_configuration_and_data/06_configuration_management/02_Spring_Cloud_Config_Server.md) · [Refreshing configuration at runtime](../03_configuration_and_data/06_configuration_management/03_Refreshing_Configuration_at_Runtime.md) · [Config server with Docker Compose](../03_configuration_and_data/06_configuration_management/04_Config_Server_with_Docker_Compose.md)
+> 📘 Full notes: [Config basics, profiles and externalizing](../03_configuration/06_configuration_management/01_Config_Basics_Profiles_and_Externalizing.md) · [Spring Cloud Config Server](../03_configuration/06_configuration_management/02_Spring_Cloud_Config_Server.md) · [Refreshing configuration at runtime](../03_configuration/06_configuration_management/03_Refreshing_Configuration_at_Runtime.md) · [Config server with Docker Compose](../03_configuration/06_configuration_management/04_Config_Server_with_Docker_Compose.md)
 
 ---
 
