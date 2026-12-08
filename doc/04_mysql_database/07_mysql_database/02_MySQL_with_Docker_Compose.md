@@ -85,14 +85,25 @@ done
 
 ## 3. 🧹 Remove RabbitMQ from Compose
 
-The services no longer use Spring Cloud Bus. So in each environment folder (`default/`, `qa/`, `prod/`):
+The services no longer use Spring Cloud Bus. So in `docker-compose/`:
 
-| File | Remove |
+| File | Change |
 |---|---|
-| `common-config.yml` | `SPRING_RABBITMQ_HOST: "rabbit"` (and its `environment:` key) from `microservice-base-config` |
-| `compose.yml` | The whole `rabbit` service |
-| `compose.yml` | `depends_on: rabbit` under `configserver` |
-| `compose.yml` | Change every image tag from `s6` to `s7` |
+| `common-config.yml` | Remove `SPRING_RABBITMQ_HOST`, `SPRING_RABBITMQ_USERNAME` and `SPRING_RABBITMQ_PASSWORD` (and their `environment:` key) from `microservice-base-config` |
+| `compose.yml` | Remove the whole `rabbit` service |
+| `compose.yml` | Remove `depends_on: rabbit` under `configserver` |
+| `.env`, `qa.env`, `prod.env` | Set `IMAGE_TAG=s7`. Remove `RABBITMQ_DEFAULT_USER` and `RABBITMQ_DEFAULT_PASS`. Add `DB_PASSWORD` and `COMPOSE_PROJECT_NAME` (see below) |
+
+The env files now look like this (`qa.env` and `prod.env` use `qa` and `prod`):
+
+```properties
+# Loaded automatically by `docker compose` when you run it from this folder (default profile).
+# Safe to commit: local/dev-only values, never real secrets.
+COMPOSE_PROJECT_NAME=default
+IMAGE_TAG=s7
+SPRING_PROFILE=default
+DB_PASSWORD=root
+```
 
 The config server now has no `depends_on`. It is the first service to start, together with the databases.
 
@@ -135,13 +146,11 @@ The three databases share most settings. We put them once in a new template in `
 
 ### Where `DB_PASSWORD` comes from
 
-This repo uses one folder per environment and has **no** `.env` files. So `DB_PASSWORD` is unset by default, and the password is `root`. To use another password, set the variable when you start the stack:
+Each env file sets `DB_PASSWORD=root`. If a file does not set it, `${DB_PASSWORD:-root}` still gives `root`. To try another password without changing a file, set it in the shell. A shell variable wins over the env file:
 
 ```bash
 DB_PASSWORD=MyS3cret docker compose up -d
 ```
-
-> 💡 The course video puts `DB_PASSWORD=root` in its `.env`, `qa.env` and `prod.env` files, next to the image tag.
 
 > ⚠️ MySQL reads `MYSQL_ROOT_PASSWORD` only on the **first** start, when the volume is empty. If you change `DB_PASSWORD` later, the old password stays in the volume. Then the services cannot log in. Remove the volume (`docker compose down -v`) to start fresh.
 
@@ -202,7 +211,7 @@ Each service gives only what is different: container name, host port, schema nam
 
 > 💡 The course video uses bind mounts here, for example a `Desktop/accounts-data` folder, the same folders as its `docker run` commands. We use **named volumes**. Docker manages them, and the path does not depend on your OS.
 
-> 💡 Compose adds the **project name** to the volume name. The project name is the folder name. So `default/` creates `default_accountsdb-data`, and `qa/` creates `qa_accountsdb-data`. Each environment has its own data. These are also not the `accountsdb-data` volumes from the `docker run` demo, so data you created there does not appear here. Check with `docker volume ls`.
+> 💡 Compose adds the **project name** to the volume name. By default, the project name is the folder name, `docker-compose`. Then all three environments would share the same volumes, and QA data would mix with prod data. So each env file sets `COMPOSE_PROJECT_NAME` (`default`, `qa`, `prod`). Now `.env` creates `default_accountsdb-data`, and `qa.env` creates `qa_accountsdb-data`. Each environment has its own data. These are also not the `accountsdb-data` volumes from the `docker run` demo, so data you created there does not appear here. Check with `docker volume ls`.
 
 ---
 
@@ -214,7 +223,7 @@ Each microservice now waits for **two** services: its database and the config se
 
 ```yaml
     accounts:
-        image: "vikas9dev/accounts:s7"
+        image: "vikas9dev/accounts:${IMAGE_TAG:-s7}"
         container_name: accounts-ms
         ports:
             - "8080:8080"
@@ -268,7 +277,7 @@ The user and password are the same for all three databases. So they go once into
     extends:
       service: microservice-base-config
     environment:
-      SPRING_PROFILES_ACTIVE: default
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-default}
       SPRING_CONFIG_IMPORT: configserver:http://configserver:8071/
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-root}
@@ -285,7 +294,7 @@ The `${DB_PASSWORD:-root}` here and in the database template read the **same** v
 ### Step 1 — Start
 
 ```bash
-cd docker-compose/default
+cd docker-compose
 docker compose up -d
 docker compose ps
 ```
@@ -296,9 +305,7 @@ The start order:
 2. Each becomes healthy.
 3. `accounts`, `loans` and `cards` start, each after its database and the config server are healthy.
 
-For QA or prod, run the same commands from `docker-compose/qa` or `docker-compose/prod`. Run one environment at a time. They use the same host ports and container names.
-
-> 💡 The course video runs `docker compose --env-file qa.env up -d` from one folder. In this repo, you pick the environment by the folder.
+For QA or prod, add the env file to every command: `docker compose --env-file qa.env up -d`, `docker compose --env-file qa.env down`. Run one environment at a time. They use the same host ports and container names.
 
 ### Step 2 — Create and check data
 
