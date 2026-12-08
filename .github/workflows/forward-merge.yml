@@ -7,6 +7,7 @@
 #   - No conflict  -> open a PR from forward/NN-to-MM and merge it at once with a merge
 #                     commit, then continue with MM -> the next part.
 #   - Conflict     -> open (or keep) the PR, comment on it, do NOT merge, and stop.
+#                     The run then FAILS (red), so GitHub shows it and emails you.
 #                     Resolve it on the forward/... branch and merge it by hand
 #                     ("Create a merge commit"); that push runs this workflow again.
 #
@@ -99,8 +100,8 @@ jobs:
               if ! git merge --no-edit "origin/${src}"; then
                 git merge --abort
                 gh pr comment "$pr" --body "⚠️ New commits on \`${src}\` conflict with \`${fwd}\`. Merge \`${src}\` into \`${fwd}\` locally, resolve the conflicts, push, then merge this PR with **Create a merge commit**."
-                echo "Conflict while updating PR #$pr. Stopping."
-                break
+                echo "::error title=Forward merge conflict::New commits on ${src} conflict with ${fwd} (PR #$pr). Resolve them on ${fwd}."
+                exit 1
               fi
               git push --quiet origin "$fwd"
             else
@@ -120,7 +121,7 @@ jobs:
               src="$dst"
             else
               gh pr comment "$pr" --body "⚠️ This forward merge has conflicts, so it was **not** merged automatically. Resolve them on \`${fwd}\` (merge \`${dst}\` into it), push, then merge with **Create a merge commit**."
-              echo "PR #$pr has conflicts. Left open. Stopping."
-              break
+              echo "::error title=Forward merge not done::PR #$pr (${src} -> ${dst}) was not merged: it has conflicts or GitHub did not report it as mergeable. Resolve on ${fwd}."
+              exit 1
             fi
           done
