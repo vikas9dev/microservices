@@ -111,15 +111,40 @@ Typing the build command once per folder has two problems:
 - **It is manual.** Someone must go into each folder and run the right command. A mistake gives a wrong image.
 - **It is slow.** The images build one after another. With 20 or 30 services, this takes a long time.
 
-A small script fixes both. It loops over the service folders and builds each one. This bash loop, run from the repo root, builds all four:
+A small script fixes both. The repo has one in [`build-scripts/`](../../../build-scripts/), taken from the course code:
+
+| File | Platform |
+|---|---|
+| `build-images.sh` | Linux / macOS (bash) |
+| `build-images.cmd` | Windows (Command Prompt or PowerShell) |
+
+Run it from the repo root:
+
+```bash
+./build-scripts/build-images.sh                    # all 4 services, one at a time
+./build-scripts/build-images.sh accounts cards     # only the named services
+./build-scripts/build-images.sh -p                 # all 4 at the same time (parallel)
+./build-scripts/build-images.sh --push             # build, then docker push each image
+./build-scripts/build-images.sh -p --push cards    # flags and names can be combined
+```
+
+On Windows, use `build-scripts\build-images.cmd` with the same arguments.
+
+- With no service names, it builds `configserver accounts loans cards`.
+- For each service it runs `mvn compile jib:dockerBuild` in that folder.
+- `--push` reads the image name from the `<to><image>` tag in the service's `pom.xml`, so it always pushes `vikas9dev/<service>:s6`. Run `docker login` once before.
+- With `-p`, each service writes its Maven output to `build-scripts/.build-logs/<service>.log`. Git ignores this folder.
+- The exit code is not `0` if any build or push fails. One at a time, it stops at the first failure. In parallel, it lists the failed services at the end.
+
+> ⚠️ If `./build-scripts/build-images.sh` says "Permission denied", the file lost its execute bit. Fix it with `chmod +x build-scripts/build-images.sh`.
+
+Without the script, this bash loop does the same simple build:
 
 ```bash
 for svc in configserver accounts loans cards; do
     (cd "$svc" && mvn compile jib:dockerBuild) || echo "FAILED: $svc"
 done
 ```
-
-> 💡 The course video gives ready-made `build-scripts` (a `.sh` file and a `.cmd` file). They can also build in parallel (`-p`) and push (`--push`). This repo has no such scripts, so use the loop above or the commands one by one.
 
 > ⚠️ **Rebuild the image after every code or config change.** An image is a snapshot. If you change `configserver/src/main/resources/application.yml` and forget to rebuild, the container still runs the old settings. For example, the probe settings in [section 5](#5--liveness-and-readiness-probes) do not exist in an old image. Then the config server never becomes healthy, and no microservice starts.
 
@@ -590,7 +615,7 @@ To run QA or prod, run the same commands from `docker-compose/qa` or `docker-com
 | Topic | Key point |
 |---|---|
 | Folders | `docker-compose/default`, `qa`, `prod` — they differ only in `SPRING_PROFILES_ACTIVE` |
-| Images | All four built with Jib 3.5.2: `mvn compile jib:dockerBuild` → `vikas9dev/<service>:s6` |
+| Images | All four built with Jib 3.5.2: `mvn compile jib:dockerBuild` → `vikas9dev/<service>:s6`. `./build-scripts/build-images.sh` builds all four (`-p` parallel, `--push` push) |
 | Config URL | In a container use `configserver:http://configserver:8071/`, never `localhost` |
 | Overrides | Env vars (`SPRING_CONFIG_IMPORT`, `SPRING_PROFILES_ACTIVE`, …) override `application.yml` |
 | Liveness | "Is it alive?" — on failure Kubernetes restarts it |

@@ -410,7 +410,7 @@ The webhook URL is the config server's `/monitor`: `http://localhost:8071/monito
 
 > ⚠️ GitHub runs on the internet. It **cannot** send a request to `localhost`. For a local test, you need a tunnel tool. It gives you a public URL and forwards each request to your machine.
 
-Tools like **Hookdeck** or **ngrok** do this. With Hookdeck, as an example:
+Tools like [**Hookdeck**](https://inspect.hookdeck.com/) or **ngrok** do this. With Hookdeck, as an example:
 
 1. In the Hookdeck console, add a **destination** of type **Localhost**. Set the path to `/monitor`.
 2. Install the Hookdeck CLI and log in on your machine.

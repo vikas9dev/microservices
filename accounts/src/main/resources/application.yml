@@ -16,6 +16,7 @@ spring:
     show-sql: true
   profiles:
     active: prod
+
   # config server details
   config:
     # config server url
@@ -26,3 +27,15 @@ management:
     web:
       exposure:
         include: "*"
+#
+#build:
+#  version: 1.0
+#
+#accounts:
+#  message: "Accounts Microservice - Local"
+#  contactDetails:
+#    name: "Accounts Microservice - Developer"
+#    email: "0V7ZD@example.com"
+#  onCallSupport:
+#    - (555) 555-5555
+#    - (555) 555-5556

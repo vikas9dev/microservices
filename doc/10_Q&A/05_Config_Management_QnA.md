@@ -1215,7 +1215,7 @@ accounts:
 - 🔀 Compose **merges** the `environment` maps. `accounts` gets four variables: three from the templates and its own.
 - 💡 The config server uses the middle layer. It **is** the config server, so it does not import config from one.
 - ✅ `docker compose config` prints the merged file and catches mistakes before `up`.
-- 🔁 **Rebuild the image** (`mvn compile jib:dockerBuild`) after any change to `application.yml`. An old image has old settings.
+- 🔁 **Rebuild the image** (`mvn compile jib:dockerBuild`, or `./build-scripts/build-images.sh` for all four) after any change to `application.yml`. An old image has old settings.
 
 📝 **Note:** another common layout is **one** folder plus `.env` files, switched with `docker compose --env-file prod.env up -d`. It has one `compose.yml`, but less room for per-environment changes.
 
