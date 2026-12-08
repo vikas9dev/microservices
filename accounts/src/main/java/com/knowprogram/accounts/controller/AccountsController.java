@@ -14,7 +14,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
@@ -38,9 +37,10 @@ public class AccountsController {
     private final Environment environment;
     private final AccountsContactDto contactDto;
 
-    // Comes from the config server. The default keeps the service starting without it.
-    @Value("${build.version:unknown}")
-    private String buildVersion;
+    // Old code: a @Value field is set once, at startup. /actuator/refresh does not update it,
+    // so /api/build-info kept the old value. getBuildVersion() now reads Environment on each call.
+    // @Value("${build.version:unknown}")
+    // private String buildVersion;
 
     @Operation(
         summary = "Create Account REST API",
@@ -148,7 +148,8 @@ public class AccountsController {
     public ResponseEntity<String> getBuildVersion() {
         return ResponseEntity
             .status(HttpStatus.OK)
-            .body(buildVersion);
+            // Old code: .body(buildVersion);
+            .body(environment.getProperty("build.version", "unknown"));
     }
 
     @Operation(

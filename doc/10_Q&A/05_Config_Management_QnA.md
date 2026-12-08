@@ -857,11 +857,40 @@ public class FeatureController {
 🎯 **Interview Tip:** "`@ConfigurationProperties` beans re-bind by themselves. `@Value` fields need `@RefreshScope`. That is one more reason to prefer `@ConfigurationProperties`."
 
 <details>
-<summary><strong>🤔 Doubt: Our `AccountsController` reads `build.version` with `@Value` and has no `@RefreshScope`. Does `/api/build-info` change after a refresh?</strong></summary>
+<summary><strong>🤔 Doubt: `/actuator/refresh` returned `["build.version", ...]`, but `/api/build-info` still shows the old version. Why?</strong></summary>
 
-**No.** The `buildVersion` field is set once, when Spring creates the controller. A refresh updates the `Environment`, but not that field. So `/api/build-info` keeps the old value until a restart.
+The refresh **did** work. The list shows the keys that changed in the `Environment`. The problem is how the controller reads the value.
 
-`/api/contact-info` **does** change, because `AccountsContactDto` is a `@ConfigurationProperties` class with setters. That is why the course tests the refresh with `contact-info`.
+An older version of our controllers read it with `@Value`, and had no `@RefreshScope`:
+
+```java
+@Value("${build.version:unknown}")
+private String buildVersion;
+```
+
+- Spring sets this field **once**, when it creates the controller.
+- A refresh updates the `Environment` and re-binds `@ConfigurationProperties` beans. It does **not** touch a field in a normal singleton.
+- So `/api/build-info` kept the old value until a restart. `/api/contact-info` changed, because the contact DTO is a `@ConfigurationProperties` class with setters.
+
+**Two fixes:**
+
+| Fix | How it works |
+|---|---|
+| Add `@RefreshScope` to the controller | On a refresh, Spring drops the bean. The next call builds a new one, which reads the new value. |
+| Read from `Environment` on each call | `environment.getProperty("build.version", "unknown")` always returns the current value. No scope proxy needed. |
+
+Our three controllers now use the `Environment` fix:
+
+```java
+@GetMapping("/build-info")
+public ResponseEntity<String> getBuildVersion() {
+    return ResponseEntity
+        .status(HttpStatus.OK)
+        .body(environment.getProperty("build.version", "unknown"));
+}
+```
+
+> ⚠️ After you change the code, restart the service once. Then change the value in Git, call `POST /actuator/refresh`, and `/api/build-info` shows the new value.
 
 ---
 
