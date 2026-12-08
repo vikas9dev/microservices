@@ -41,6 +41,11 @@ public class LoansController {
     private final Environment environment;
     private final ContactDto contactDto;
 
+    // Old code: a @Value field is set once, at startup. /actuator/refresh does not update it,
+    // so /api/build-info kept the old value. getBuildVersion() now reads Environment on each call.
+    // @Value("${build.version:unknown}")
+    // private String buildVersion;
+
     @Operation(
         summary = "Create Loan REST API",
         description = "REST API to create new Loan"
@@ -150,6 +155,7 @@ public class LoansController {
     public ResponseEntity<String> getBuildVersion() {
         return ResponseEntity
             .status(HttpStatus.OK)
+            // Old code: .body(buildVersion);
             .body(environment.getProperty("build.version", "unknown"));
     }
 
