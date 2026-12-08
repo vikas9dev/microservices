@@ -89,5 +89,8 @@ spring.log
 # k8s/
 # docker-compose.override.yml
 
+# Parallel build logs from build-scripts/build-images.sh and .cmd
+**/.build-logs/
+
 # Ignore Captions
 **/captions/
