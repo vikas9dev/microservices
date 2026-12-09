@@ -36,7 +36,7 @@ services:
             service: microservice-db-config
 
     configserver:
-        image: "vikas9dev/configserver:${IMAGE_TAG:-s7}"
+        image: "vikas9dev/configserver:${IMAGE_TAG:-s8}"
         container_name: configserver-ms
         ports:
             - "8071:8071"
@@ -51,8 +51,29 @@ services:
             file: common-config.yml
             service: microservice-base-config
 
+    eurekaserver:
+        image: "vikas9dev/eurekaserver:${IMAGE_TAG:-s8}"
+        container_name: eurekaserver-ms
+        ports:
+            - "8070:8070"
+        healthcheck:
+            # The Java 25 base image (eclipse-temurin) has no curl or wget, so bash sends the HTTP request itself.
+            test: ["CMD", "bash", "-c", 'exec 3<>/dev/tcp/localhost/8070 && printf "GET /actuator/health/readiness HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3 && grep -q UP <&3']
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 10s
+        depends_on:
+            configserver:
+                condition: service_healthy
+        environment:
+            SPRING_APPLICATION_NAME: "eurekaserver"
+        extends:
+            file: common-config.yml
+            service: microservice-configserver-config
+
     accounts:
-        image: "vikas9dev/accounts:${IMAGE_TAG:-s7}"
+        image: "vikas9dev/accounts:${IMAGE_TAG:-s8}"
         container_name: accounts-ms
         ports:
             - "8080:8080"
@@ -61,16 +82,18 @@ services:
                 condition: service_healthy
             configserver:
                 condition: service_healthy
+            eurekaserver:
+                condition: service_healthy
         environment:
             SPRING_APPLICATION_NAME: "accounts"
             # Inside the network: the service name and the container port 3306, not the host port.
             SPRING_DATASOURCE_URL: "jdbc:mysql://accountsdb:3306/accountsdb"
         extends:
             file: common-config.yml
-            service: microservice-configserver-config
+            service: microservice-eureka-config
 
     loans:
-        image: "vikas9dev/loans:${IMAGE_TAG:-s7}"
+        image: "vikas9dev/loans:${IMAGE_TAG:-s8}"
         container_name: loans-ms
         ports:
             - "8090:8090"
@@ -79,16 +102,18 @@ services:
                 condition: service_healthy
             configserver:
                 condition: service_healthy
+            eurekaserver:
+                condition: service_healthy
         environment:
             SPRING_APPLICATION_NAME: "loans"
             # Inside the network: the service name and the container port 3306, not the host port.
             SPRING_DATASOURCE_URL: "jdbc:mysql://loansdb:3306/loansdb"
         extends:
             file: common-config.yml
-            service: microservice-configserver-config
+            service: microservice-eureka-config
 
     cards:
-        image: "vikas9dev/cards:${IMAGE_TAG:-s7}"
+        image: "vikas9dev/cards:${IMAGE_TAG:-s8}"
         container_name: cards-ms
         ports:
             - "9000:9000"
@@ -97,13 +122,15 @@ services:
                 condition: service_healthy
             configserver:
                 condition: service_healthy
+            eurekaserver:
+                condition: service_healthy
         environment:
             SPRING_APPLICATION_NAME: "cards"
             # Inside the network: the service name and the container port 3306, not the host port.
             SPRING_DATASOURCE_URL: "jdbc:mysql://cardsdb:3306/cardsdb"
         extends:
             file: common-config.yml
-            service: microservice-configserver-config
+            service: microservice-eureka-config
 
 networks:
     peoplebank:
