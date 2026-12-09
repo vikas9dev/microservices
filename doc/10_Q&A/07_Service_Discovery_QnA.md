@@ -581,7 +581,7 @@ The repo turns on the actuator shutdown endpoint so the demo can stop a service 
 management:
   endpoint:
     shutdown:
-      enabled: true
+      access: unrestricted
 ```
 
 ```bash
@@ -592,7 +592,7 @@ Response: `{"message":"Shutting down, bye..."}`. The endpoint accepts **POST onl
 
 ⚠️ **Caution:**
 
-- `management.endpoint.shutdown.enabled` is **deprecated** in Spring Boot 3.5. The new key is `management.endpoint.shutdown.access: unrestricted`. The repo still uses the old key.
+- The repo uses `access: unrestricted`, the Spring Boot 3.4+ key. The old `management.endpoint.shutdown.enabled: true` is **deprecated** in Spring Boot 3.5.
 - Never expose `/actuator/shutdown` publicly in production. Anyone who can call it can stop your service.
 
 ---
