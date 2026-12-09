@@ -335,7 +335,7 @@ management:
     health:
       show-details: always
     shutdown:
-      enabled: true
+      access: unrestricted
   info:
     env:
       enabled: true
@@ -348,19 +348,10 @@ endpoints:
 
 | Property | Meaning |
 |---|---|
-| `management.endpoint.shutdown.enabled: true` | Turns on `/actuator/shutdown`. Note: `endpoint` (singular). |
+| `management.endpoint.shutdown.access: unrestricted` | Turns on `/actuator/shutdown`. Note: `endpoint` (singular). |
 | `management.endpoints.web.exposure.include: "*"` | Exposes all endpoints over HTTP, so `shutdown` is reachable too. Nothing extra is needed. |
 
-> ⚠️ **`management.endpoint.shutdown.enabled` is deprecated in Spring Boot 3.5.** It still works, but the new key is `access`:
->
-> ```yaml
-> management:
->   endpoint:
->     shutdown:
->       access: unrestricted
-> ```
->
-> The course uses the new key. The repo still uses the old one.
+> 💡 **`access` is the Spring Boot 3.4+ key.** Older guides write `management.endpoint.shutdown.enabled: true`. That key is deprecated in Spring Boot 3.5. It still works. The repo and the course both use `access: unrestricted`.
 
 > ⚠️ The root-level `endpoints.shutdown.enabled` is a **Spring Boot 1.x** key. Spring Boot 3 does not use it. The repo keeps it, but `management.endpoint.shutdown.*` is what turns the endpoint on.
 
@@ -577,7 +568,7 @@ All three happen **automatically**. You only added a dependency and a few proper
 | Eureka client | `spring-cloud-starter-netflix-eureka-client` + `defaultZone: http://localhost:8070/eureka/` |
 | `preferIpAddress` | Register with the IP, because there is no local DNS for host names |
 | `info.app.*` | Shown on the dashboard. Needs `management.info.env.enabled: true` |
-| Shutdown endpoint | Repo: `management.endpoint.shutdown.enabled: true` (deprecated in Boot 3.5). New: `access: unrestricted`. POST only |
+| Shutdown endpoint | `management.endpoint.shutdown.access: unrestricted` (old key `enabled: true` is deprecated in Boot 3.5). POST only |
 | Dashboard | `http://localhost:8070`. App names come from `spring.application.name`, in upper case |
 | REST API | `/eureka/apps` and `/eureka/apps/<name>`. XML by default, JSON with `Accept: application/json` |
 | Lifecycle | Register at startup (204), heartbeat every 30 s (200), deregister on graceful shutdown (200) |
