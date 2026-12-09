@@ -2,22 +2,24 @@ server:
   port: 8080
 spring:
   application:
-    name: accounts
+    name: accounts # same name should be used in config-server application, YML files names.
   datasource:
-    driver-class-name: org.h2.Driver
-    url: jdbc:h2:mem:testdb
-    username: sa
-    password: ''
-  h2:
-    console:
-      enabled: true
+    # Local MySQL container on host port 3306. Compose overrides this with SPRING_DATASOURCE_URL.
+    url: jdbc:mysql://localhost:3306/accountsdb
+    username: root
+    password: root
+  sql:
+    init:
+      # Run schema.sql on every start, also for a non-embedded database like MySQL.
+      mode: always
   jpa:
-     hibernate:
-       ddl-auto: update
-     show-sql: true
-#  profiles:
-#    active: prod
+    show-sql: true
+  profiles:
+    active: prod
+
+  # config server details
   config:
+    # config server url
     import: "optional:configserver:http://localhost:8071/"
 
 management:
@@ -51,5 +53,17 @@ eureka:
 info:
   app:
     name: accounts
-    version: 1.0.0
     description: PeopleBank Accounts Application
+    version: 1.0.0
+#
+#build:
+#  version: 1.0
+#
+#accounts:
+#  message: "Accounts Microservice - Local"
+#  contactDetails:
+#    name: "Accounts Microservice - Developer"
+#    email: "0V7ZD@example.com"
+#  onCallSupport:
+#    - (555) 555-5555
+#    - (555) 555-5556

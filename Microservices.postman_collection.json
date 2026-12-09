@@ -66,9 +66,9 @@
 									}
 								},
 								"url": {
-									"raw": "{{url}}/create",
+									"raw": "{{accounts}}/create",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"create"
@@ -118,9 +118,9 @@
 									}
 								},
 								"url": {
-									"raw": "{{url}}/create",
+									"raw": "{{accounts}}/create",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"create"
@@ -166,9 +166,9 @@
 									}
 								},
 								"url": {
-									"raw": "{{url}}/create",
+									"raw": "{{accounts}}/create",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"create"
@@ -245,9 +245,9 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{url}}/fetch?mobileNumber=7488014862",
+									"raw": "{{accounts}}/fetch?mobileNumber=7488014862",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"fetch"
@@ -347,9 +347,9 @@
 									}
 								},
 								"url": {
-									"raw": "{{url}}/update",
+									"raw": "{{accounts}}/update",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"update"
@@ -449,9 +449,9 @@
 									}
 								},
 								"url": {
-									"raw": "{{url}}/delete?mobileNumber=7488014861",
+									"raw": "{{accounts}}/delete?mobileNumber=7488014861",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"delete"
@@ -738,27 +738,6 @@
 							"body": "[\n    \"config.client.version\",\n    \"accounts.message\"\n]"
 						}
 					]
-				},
-				{
-					"name": "Bus-refresh",
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [],
-						"url": {
-							"raw": "{{accounts}}/actuator/busrefresh",
-							"host": [
-								"{{accounts}}"
-							],
-							"path": [
-								"actuator",
-								"busrefresh"
-							]
-						}
-					},
-					"response": []
 				}
 			]
 		},
@@ -2064,13 +2043,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{config-server}}/accounts/default",
+							"raw": "{{config-server}}/accounts/prod",
 							"host": [
 								"{{config-server}}"
 							],
 							"path": [
 								"accounts",
-								"default"
+								"prod"
 							]
 						}
 					},
@@ -2127,13 +2106,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{config-server}}/accounts/default",
+							"raw": "{{config-server}}/accounts/qa",
 							"host": [
 								"{{config-server}}"
 							],
 							"path": [
 								"accounts",
-								"default"
+								"qa"
 							]
 						}
 					},
@@ -2558,6 +2537,28 @@
 					""
 				]
 			}
+		}
+	],
+	"variable": [
+		{
+			"key": "accounts",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "loans",
+			"value": "http://localhost:8090",
+			"type": "string"
+		},
+		{
+			"key": "cards",
+			"value": "http://localhost:9000",
+			"type": "string"
+		},
+		{
+			"key": "config-server",
+			"value": "http://localhost:8071",
+			"type": "string"
 		}
 	]
 }

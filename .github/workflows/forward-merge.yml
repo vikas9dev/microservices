@@ -1,0 +1,127 @@
+# Forward-merge: carry every change on a course part branch into all later parts.
+#
+# Part branches are named NN_<topic> (01_introduction, 02_containers_and_cloud_native, ...).
+# When branch NN changes, this workflow forwards it to the branch with the next number,
+# then from there to the next one, and so on:
+#
+#   - No conflict  -> open a PR from forward/NN-to-MM and merge it at once with a merge
+#                     commit, then continue with MM -> the next part.
+#   - Conflict     -> open (or keep) the PR, comment on it, do NOT merge, and stop.
+#                     The run then FAILS (red), so GitHub shows it and emails you.
+#                     Resolve it on the forward/... branch and merge it by hand
+#                     ("Create a merge commit"); that push runs this workflow again.
+#
+# The chain runs inside one job because merges made with GITHUB_TOKEN do not trigger
+# new workflow runs. New part branches are picked up by their number prefix.
+
+name: Forward merge
+
+on:
+  push:
+    branches:
+      - "[0-9][0-9]_*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: forward-merge
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out all branches
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Forward to every later part
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          next_branch() {
+            local num prefix
+            num=$((10#${1:0:2}))
+            prefix=$(printf '%02d_' $((num + 1)))
+            git for-each-ref --format='%(refname:lstrip=3)' "refs/remotes/origin/${prefix}*" | head -n 1
+          }
+
+          # Wait until GitHub has computed mergeability, then merge with a merge commit.
+          merge_pr() {
+            local pr=$1 state
+            for _ in $(seq 1 12); do
+              state=$(gh pr view "$pr" --json mergeable --jq .mergeable)
+              case "$state" in
+                MERGEABLE)
+                  if gh pr merge "$pr" --merge; then
+                    return 0
+                  fi
+                  ;;
+                CONFLICTING)
+                  return 1
+                  ;;
+              esac
+              sleep 5
+            done
+            echo "GitHub did not report PR #$pr as mergeable in time."
+            return 1
+          }
+
+          src="${GITHUB_REF_NAME}"
+          while true; do
+            dst=$(next_branch "$src")
+            if [ -z "$dst" ]; then
+              echo "No part branch after ${src}. Done."
+              break
+            fi
+
+            git fetch --quiet --prune origin
+            if git merge-base --is-ancestor "origin/${src}" "origin/${dst}"; then
+              echo "${dst} already contains ${src}."
+              src="$dst"
+              continue
+            fi
+
+            fwd="forward/${src}-to-${dst}"
+            pr=$(gh pr list --head "$fwd" --base "${dst}" --state open --json number --jq '.[0].number // empty')
+
+            # Build the forward branch: keep an open PR's branch (it may hold manual fixes),
+            # otherwise start fresh at the tip of src.
+            if [ -n "$pr" ]; then
+              git switch --quiet -C "$fwd" "origin/${fwd}"
+              if ! git merge --no-edit "origin/${src}"; then
+                git merge --abort
+                gh pr comment "$pr" --body "⚠️ New commits on \`${src}\` conflict with \`${fwd}\`. Merge \`${src}\` into \`${fwd}\` locally, resolve the conflicts, push, then merge this PR with **Create a merge commit**."
+                echo "::error title=Forward merge conflict::New commits on ${src} conflict with ${fwd} (PR #$pr). Resolve them on ${fwd}."
+                exit 1
+              fi
+              git push --quiet origin "$fwd"
+            else
+              git push --quiet --force origin "refs/remotes/origin/${src}:refs/heads/${fwd}"
+              pr=$(gh pr create --base "$dst" --head "$fwd" \
+                --title "Forward-merge ${src} into ${dst}" \
+                --body "$(printf '%s\n' \
+                  "Automatic PR: brings the latest changes from \`${src}\` into \`${dst}\`." \
+                  "" \
+                  "- With no conflicts, the workflow merges this PR itself with a merge commit." \
+                  "- With conflicts, it stays open. Resolve them on \`${fwd}\`, not on \`${src}\`, then merge with **Create a merge commit**.")" \
+                | grep -o '[0-9]*$')
+            fi
+
+            if merge_pr "$pr"; then
+              echo "Merged PR #$pr (${src} -> ${dst})."
+              src="$dst"
+            else
+              gh pr comment "$pr" --body "⚠️ This forward merge has conflicts, so it was **not** merged automatically. Resolve them on \`${fwd}\` (merge \`${dst}\` into it), push, then merge with **Create a merge commit**."
+              echo "::error title=Forward merge not done::PR #$pr (${src} -> ${dst}) was not merged: it has conflicts or GitHub did not report it as mergeable. Resolve on ${fwd}."
+              exit 1
+            fi
+          done
