@@ -75,7 +75,7 @@ Rules for forward PRs:
 
 - **Java 25**, Spring Boot 3.5.16, Maven. There is no Maven wrapper (`mvnw`) yet — use a local `mvn`. Setup guides: [`doc/00_prerequisites/`](doc/00_prerequisites/).
 - Make sure `JAVA_HOME` points to a JDK 25 before building.
-- Base package: `com.knowprogram`. Ports: accounts **8080**, loans **8090**, cards **9000**, configserver **8071** (from part 03 on). Part 04 adds one MySQL database per service: accountsdb **3306**, loansdb **3307**, cardsdb **3308** on the host (all 3306 inside the Docker network).
+- Base package: `com.knowprogram`. Ports: accounts **8080**, loans **8090**, cards **9000**, configserver **8071** (from part 03 on). Part 04 adds one MySQL database per service: accountsdb **3306**, loansdb **3307**, cardsdb **3308** on the host (all 3306 inside the Docker network). Part 05 adds eurekaserver **8070** and goes back to H2 (no database containers).
 
 ```bash
 cd accounts
@@ -84,7 +84,8 @@ mvn spring-boot:run      # run locally
 mvn test                 # tests
 ```
 
-- Docker images (from part 02 on): accounts uses a `Dockerfile`, loans uses Buildpacks (`mvn spring-boot:build-image`), cards uses Jib (`mvn compile jib:dockerBuild`). Image names: `vikas9dev/<service>:s4`. From part 03 on, all four services build with Jib as `vikas9dev/<service>:s6`, and `docker-compose/compose.yml` runs them (`docker compose --env-file qa.env up -d` for QA) with RabbitMQ. Part 04 drops RabbitMQ, Spring Cloud Bus and Config Monitor, moves the three services from H2 to MySQL (`mysql:8.4` containers with named volumes) and tags the images `s7`. `./build-scripts/build-images.sh` builds all four (`-p` parallel, `--push` push).
+- Docker images (from part 02 on): accounts uses a `Dockerfile`, loans uses Buildpacks (`mvn spring-boot:build-image`), cards uses Jib (`mvn compile jib:dockerBuild`). Image names: `vikas9dev/<service>:s4`. From part 03 on, all four services build with Jib as `vikas9dev/<service>:s6`, and `docker-compose/compose.yml` runs them (`docker compose --env-file qa.env up -d` for QA) with RabbitMQ. Part 04 drops RabbitMQ, Spring Cloud Bus and Config Monitor, moves the three services from H2 to MySQL (`mysql:8.4` containers with named volumes) and tags the images `s7`. Part 05 adds `eurekaserver` (Eureka) and OpenFeign in accounts, goes back to in-memory H2 like the course (to save RAM), and tags the images `s8`. `./build-scripts/build-images.sh` builds all the services (`-p` parallel, `--push` push).
+- H2 in part 05: data lives in memory and is lost on every restart. The H2 console is at `/h2-console` (`jdbc:h2:mem:testdb`, user `sa`).
 - MySQL in part 04: `mvn test` still needs no database. H2 stays at `test` scope, and `@AutoConfigureTestDatabase` swaps it in. To run a service from the IDE, start its MySQL container first (or the whole stack: `cd docker-compose && docker compose up -d`).
 - Code style: `.editorconfig` (4 spaces, 120 columns, one call per line in long builder chains). Keep method bodies multi-line.
 - Check your change: the service builds, `mvn test` passes, and the endpoint you touched works (Postman collection: `Microservices.postman_collection.json`).
