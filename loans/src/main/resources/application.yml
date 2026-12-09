@@ -2,38 +2,24 @@ server:
   port: 8090
 spring:
   application:
-    name: loans
+    name: loans # same name should be used in config-server application, YML files names.
   datasource:
-    driver-class-name: org.h2.Driver
-    url: jdbc:h2:mem:testdb
-    username: sa
-    password: ''
-  h2:
-    console:
-      enabled: true
+    # Local MySQL container on host port 3307. Compose overrides this with SPRING_DATASOURCE_URL.
+    url: jdbc:mysql://localhost:3307/loansdb
+    username: root
+    password: root
+  sql:
+    init:
+      # Run schema.sql on every start, also for a non-embedded database like MySQL.
+      mode: always
   jpa:
-    hibernate:
-      ddl-auto: update
     show-sql: true
-#  profiles:
-#    active: prod
+  profiles:
+    active: prod
+  # config server details
   config:
+    # config server url
     import: "optional:configserver:http://localhost:8071/"
-
-eureka:
-  instance:
-    preferIpAddress: true
-  client:
-    fetchRegistry: true
-    registerWithEureka: true
-    serviceUrl:
-      defaultZone: http://localhost:8070/eureka/
-
-info:
-  app:
-    name: cards
-    description: PeopleBank Cards Application
-    version: 1.0.0
 
 management:
   endpoints:
@@ -53,3 +39,18 @@ management:
 endpoints:
   shutdown:
     enabled: true
+
+eureka:
+  instance:
+    preferIpAddress: true
+  client:
+    fetchRegistry: true
+    registerWithEureka: true
+    serviceUrl:
+      defaultZone: http://localhost:8070/eureka/
+
+info:
+  app:
+    name: loans
+    description: PeopleBank Loans Application
+    version: 1.0.0
