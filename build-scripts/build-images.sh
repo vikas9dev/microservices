@@ -47,7 +47,7 @@ build_service() {
   local service="$1"
   (
     cd "${PROJECT_ROOT}/${service}" &&
-    mvn compile jib:dockerBuild &&
+    mvn clean compile jib:dockerBuild &&
     if [[ "$PUSH" == true ]]; then
       docker push "$(image_ref "$service")"
     fi

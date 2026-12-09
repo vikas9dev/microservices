@@ -4,7 +4,7 @@
 
 Build (and optionally push) the Docker images for all microservices (`configserver`,
 `accounts`, `loans`, `cards`) with one command, instead of running
-`mvn compile jib:dockerBuild` and `docker image push ...` by hand in each module directory.
+`mvn clean compile jib:dockerBuild` and `docker image push ...` by hand in each module directory.
 
 ## Contents
 
