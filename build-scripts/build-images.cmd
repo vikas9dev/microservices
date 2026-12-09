@@ -55,7 +55,7 @@ goto :eof
 for %%S in (%SERVICES%) do (
     echo ==^> Building image for %%S
     pushd "%PROJECT_ROOT%\%%S"
-    call mvn compile jib:dockerBuild
+    call mvn clean compile jib:dockerBuild
     if errorlevel 1 (
         popd
         echo Build failed for %%S
@@ -86,7 +86,7 @@ for %%S in (%SERVICES%) do (
         > "%LOG_DIR%\%%S.worker.cmd" (
             echo @echo off
             echo cd /d "%PROJECT_ROOT%\%%S"
-            echo call mvn compile jib:dockerBuild ^> "%LOG_DIR%\%%S.log" 2^>^&1
+            echo call mvn clean compile jib:dockerBuild ^> "%LOG_DIR%\%%S.log" 2^>^&1
             echo if not errorlevel 1 docker push "!IMAGE_REF!" ^>^> "%LOG_DIR%\%%S.log" 2^>^&1
             echo echo %%errorlevel%% ^> "%LOG_DIR%\%%S.done"
         )
@@ -94,7 +94,7 @@ for %%S in (%SERVICES%) do (
         > "%LOG_DIR%\%%S.worker.cmd" (
             echo @echo off
             echo cd /d "%PROJECT_ROOT%\%%S"
-            echo call mvn compile jib:dockerBuild ^> "%LOG_DIR%\%%S.log" 2^>^&1
+            echo call mvn clean compile jib:dockerBuild ^> "%LOG_DIR%\%%S.log" 2^>^&1
             echo echo %%errorlevel%% ^> "%LOG_DIR%\%%S.done"
         )
     )

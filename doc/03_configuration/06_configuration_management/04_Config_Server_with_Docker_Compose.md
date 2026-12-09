@@ -127,7 +127,7 @@ Run it from the repo root:
 On Windows, use `build-scripts\build-images.cmd` with the same arguments.
 
 - With no service names, it builds `configserver accounts loans cards`.
-- For each service it runs `mvn compile jib:dockerBuild` in that folder.
+- For each service it runs `mvn clean compile jib:dockerBuild` in that folder. `clean` deletes the old `target/` first. Without it, an old `.class` file from a renamed package stays there, and Jib fails with "Multiple valid main classes were found".
 - `--push` reads the image name from the `<to><image>` tag in the service's `pom.xml`, so it always pushes `vikas9dev/<service>:s6`. Run `docker login` once before.
 - With `-p`, each service writes its Maven output to `build-scripts/.build-logs/<service>.log`. Git ignores this folder.
 - The exit code is not `0` if any build or push fails. One at a time, it stops at the first failure. In parallel, it lists the failed services at the end.
