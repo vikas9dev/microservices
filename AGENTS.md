@@ -6,6 +6,8 @@ Instructions for AI coding agents (and humans) working in this repo. Tool-specif
 
 Code and study notes for a Spring Boot microservices course. It is a **public** GitHub repo.
 
+The course's own code is at <https://github.com/eazybytes/microservices>. Check it when you need the exact code, versions or properties the course uses. Use it as a reference only: write the code in this repo's style (`com.knowprogram` package, our ports and image names) and do not copy it as it is.
+
 | Path | What it holds |
 |---|---|
 | `accounts/`, `loans/`, `cards/` | Three Spring Boot microservices (one Maven project each) |
