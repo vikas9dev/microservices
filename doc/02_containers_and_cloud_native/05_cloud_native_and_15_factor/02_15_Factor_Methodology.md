@@ -151,9 +151,9 @@ The old way was to download JAR files by hand and add them to the classpath. Wit
 5. Maven downloads the JAR into the local repository.
 6. At build time, Maven copies the JARs into `target`. Spring Boot packs them into **one fat JAR**, which is then used to build the Docker image.
 
-**Example:** you add `spring-boot-starter-web` to `pom.xml`. Maven pulls it and everything it needs. You never copy a JAR by hand.
+**Example:** you add `spring-boot-starter-webmvc` to `pom.xml`. Maven pulls it and everything it needs. You never copy a JAR by hand.
 
-✅ **In our microservices:** each service declares its dependencies in its own `pom.xml` (Spring Boot 3.5.16, Java 25). Maven builds one fat JAR, for example `accounts-0.0.1-SNAPSHOT.jar`, which goes into the image.
+✅ **In our microservices:** each service declares its dependencies in its own `pom.xml` (Spring Boot 4.2.0, Java 25). Maven builds one fat JAR, for example `accounts-0.0.1-SNAPSHOT.jar`, which goes into the image.
 
 ### Factor 4 — Design, Build, Release, Run
 
@@ -309,7 +309,7 @@ To make this work, design for two things:
 
 **Example:** `docker run -p 8080:8080 vikas9dev/accounts:s4` maps the container port to a host port. Clients then reach accounts on port 8080.
 
-✅ **In our microservices:** `spring-boot-starter-web` brings an **embedded Tomcat**. Each service binds its own port: accounts **8080**, loans **8090**, cards **9000**. `compose.yml` maps them as `"8080:8080"`, `"8090:8090"` and `"9000:9000"`.
+✅ **In our microservices:** `spring-boot-starter-webmvc` brings an **embedded Tomcat**. Each service binds its own port: accounts **8080**, loans **8090**, cards **9000**. `compose.yml` maps them as `"8080:8080"`, `"8090:8090"` and `"9000:9000"`.
 
 ### Factor 12 — Stateless Processes
 
