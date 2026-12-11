@@ -323,7 +323,7 @@ Now actuator reads every `info.*` property and returns it at `/actuator/info`.
 
 To show deregistration later (§8), we need a way to stop the service **gracefully**. Actuator has a `shutdown` endpoint for this. It is sensitive, so it is **disabled** by default.
 
-The repo's full `management` block, with the old `endpoints` block below it:
+The repo's full `management` block:
 
 ```yaml
 management:
@@ -339,11 +339,6 @@ management:
   info:
     env:
       enabled: true
-
-# define it at the root level also
-endpoints:
-  shutdown:
-    enabled: true
 ```
 
 | Property | Meaning |
@@ -353,9 +348,9 @@ endpoints:
 
 > 💡 **`access` is the Spring Boot 3.4+ key.** Older guides write `management.endpoint.shutdown.enabled: true`. That key is deprecated in Spring Boot 3.5. It still works. The repo and the course both use `access: unrestricted`.
 
-> ⚠️ The root-level `endpoints.shutdown.enabled` is a **Spring Boot 1.x** key. Spring Boot 3 does not use it. The repo keeps it, but `management.endpoint.shutdown.*` is what turns the endpoint on.
+> ⚠️ Some guides also add `endpoints.shutdown.enabled: true` at the **root level** (outside `management`). That is a **Spring Boot 1.x** key. Spring Boot 2.0 moved all actuator settings under `management.*`, so Spring Boot 2 and 3 ignore it. The repo does not use it.
 
-> ⚠️ Never expose `/actuator/shutdown` publicly in production. Anyone who can call it can stop your service.
+> ⚠️ Never expose `/actuator/shutdown` publicly in production. Anyone who can call it can stop your service. See [How production stops a service](#how-production-stops-a-service).
 
 ### Step 5 — Run and check
 
@@ -516,6 +511,45 @@ sequenceDiagram
 ```
 
 > ⚠️ A process that is killed (IDE Stop, `kill -9`, a crash) does **not** deregister. Eureka removes it only after its heartbeats stop for long enough. Until then, other services may still get its address.
+
+### How production stops a service
+
+The shutdown endpoint is for this demo. In production, the platform stops the service. It sends the **SIGTERM** signal to the process. No HTTP call is needed.
+
+| Where the service runs | What sends SIGTERM | When it force-kills (SIGKILL) |
+|---|---|---|
+| Docker | `docker stop`, `docker compose down` | After 10 s (default) |
+| Kubernetes | Pod delete, rolling update, scale down | After `terminationGracePeriodSeconds` (default 30 s) |
+| VM with systemd | `systemctl stop` | After `TimeoutStopSec` |
+| Local terminal | Ctrl+C (sends SIGINT, handled the same way) | — |
+
+On SIGTERM, Spring Boot does a graceful shutdown:
+
+1. It stops taking new requests.
+2. It lets running requests finish. Graceful shutdown is the default since Spring Boot 3.4. The wait limit is `spring.lifecycle.timeout-per-shutdown-phase` (default 30 s).
+3. It closes the application context, so beans such as the database pool shut down.
+4. The Eureka client **deregisters** the instance, exactly as in Step 2.
+
+```mermaid
+flowchart LR
+    P["Platform<br/>docker stop / k8s"]:::platform -->|SIGTERM| S["Spring Boot<br/>graceful shutdown"]:::app
+    S -->|finish requests| S
+    S -->|deregister| E["eurekaserver"]:::eureka
+    P -.->|SIGKILL if too slow| S
+    classDef platform fill:#7C3AED,stroke:#7C3AED,color:#fff
+    classDef app fill:#3B82F6,stroke:#3B82F6,color:#fff
+    classDef eureka fill:#059669,stroke:#059669,color:#fff
+```
+
+If you still need the shutdown endpoint in production, never put it on the public port:
+
+| Protection | How |
+|---|---|
+| Separate management port | `management.server.port: 9091`. Only the internal network can reach it, not the gateway or the internet. |
+| Spring Security | Allow the shutdown endpoint only for an admin role. |
+| Expose only what you need | `management.endpoints.web.exposure.include: health,info` instead of `"*"`. |
+
+> 💡 Keep the shutdown time under the platform's force-kill time. If Spring Boot needs 30 s but Docker kills after 10 s, the service is killed before it deregisters.
 
 ---
 
