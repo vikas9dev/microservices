@@ -419,7 +419,7 @@ docker compose down
 
 Put the `extends` back in `common-config.yml`. Run `docker compose up -d` again, and the fetch calls return `200`.
 
-> 💡 The course's network is named `eazybank`. Ours is `peoplebank`. The course file is `docker-compose.yml`. Ours is `compose.yml`.
+> 💡 Our network is named `peoplebank`. Our file is `compose.yml`, one of the default names Docker Compose looks for. The older name `docker-compose.yml` also works.
 
 ---
 
