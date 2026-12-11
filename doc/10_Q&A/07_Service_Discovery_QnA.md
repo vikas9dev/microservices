@@ -593,7 +593,7 @@ Response: `{"message":"Shutting down, bye..."}`. The endpoint accepts **POST onl
 ⚠️ **Caution:**
 
 - The repo uses `access: unrestricted`, the Spring Boot 3.4+ key. The old `management.endpoint.shutdown.enabled: true` is **deprecated** in Spring Boot 3.5.
-- Never expose `/actuator/shutdown` publicly in production. Anyone who can call it can stop your service.
+- Never expose `/actuator/shutdown` publicly in production. Anyone who can call it can stop your service. In production, the platform (Docker, Kubernetes) sends **SIGTERM** instead, and Spring Boot shuts down gracefully and deregisters. See [How production stops a service](../05_service_communication/08_service_discovery_and_registration/02_Eureka_Server_and_Clients.md#how-production-stops-a-service).
 
 ---
 
