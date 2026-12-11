@@ -2091,7 +2091,7 @@ This tells Swagger UI to display "Customer" instead of `CustomerDto`, along with
 Next, annotate each field with `@Schema` to describe its role and provide example values for better clarity:
 
 ```java
-@Schema(description = "Name of the customer", example = "Eazy Byte")
+@Schema(description = "Name of the customer", example = "John Doe")
 private String name;
 
 @Schema(description = "Email address of the customer", example = "customer@example.com")

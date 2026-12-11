@@ -47,7 +47,7 @@ The course explains hard topics with visuals and gives all slides as a **PDF** f
 
 A definition alone is easy to forget. So first, let's see **why** this architecture exists. The industry moved from one architecture to the next, and each new style was created to fix the pain of the one before it.
 
-**Running example — EazyBank 🏦.** Like a real bank, EazyBank offers three products: **Accounts**, **Cards** and **Loans**. We build the same bank three ways, and use this example for the whole course.
+**Running example — PeopleBank 🏦.** Like a real bank, PeopleBank offers three products: **Accounts**, **Cards** and **Loans**. We build the same bank three ways, and use this example for the whole course.
 
 ### 🏗️ Monolithic Architecture: The Classic Approach
 
@@ -230,7 +230,7 @@ One of the most widely accepted definitions comes from an article by **James Lew
 
 > **"Microservices is an approach to developing a single application as a suite of small services, each running in its own process and communicating with lightweight mechanisms, often an HTTP resource API. These services are built around business capabilities and independently deployable by fully automated deployment machinery."**
 
-Now let's break it down, phrase by phrase, with EazyBank:
+Now let's break it down, phrase by phrase, with PeopleBank:
 
 | Phrase | What it means |
 | --- | --- |
