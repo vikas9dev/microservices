@@ -196,17 +196,27 @@ Go to **[start.spring.io](https://start.spring.io)** — the official **Spring I
 |---|---|---|
 | **Project** | Maven | The build tool used in the whole course |
 | **Language** | Java | — |
-| **Spring Boot** | 3.5.16 | Use **3.5.16 or a newer 3.5.x**. See the note below the table |
+| **Spring Boot** | 4.2.0 | Use **4.2.0 or a newer 4.x**. The course also uses Spring Boot 4. See the note below the table |
 | **Group** | `com.knowprogram` | Base package for the whole course |
-| **Artifact** | `accounts` | First of the three EazyBank microservices (accounts, loans, cards) |
+| **Artifact** | `accounts` | First of the three microservices (accounts, loans, cards) |
 | **Name** | `accounts` | — |
 | **Description** | `Microservice for accounts` | — |
 | **Package name** | `com.knowprogram.accounts` | Generated from group + artifact — keep it |
 | **Packaging** | **Jar** | The app will later run in a Docker container and on Kubernetes |
 | **Configuration** | **YAML** | All properties are written in YAML |
-| **Java** | 25 | The latest LTS. Spring Boot 3 needs at least Java 17. Do not use Java 8 or 11 — they force an old Spring Boot version |
+| **Java** | 25 | The latest LTS. Spring Boot 4 needs at least Java 17. Do not use Java 8 or 11 — they force an old Spring Boot version |
 
-> ⚠️ **Why 3.5.16 and not 3.5.0?** Part 02 builds a Docker image with `mvn spring-boot:build-image` (Buildpacks). Spring Boot 3.5.0 talks to Docker with an old API version (1.24). Docker Engine 29 and newer accept only API 1.40 or newer, so the build fails with *"client version 1.24 is too old"*. Spring Boot 3.5.16 works with new Docker versions. It is a patch release, so the code does not change.
+> 💡 **What is new in Spring Boot 4 for this project?** Spring Initializr handles most of it for you:
+>
+> | Change | Spring Boot 3 | Spring Boot 4 |
+> |---|---|---|
+> | Web starter | `spring-boot-starter-web` | `spring-boot-starter-webmvc` (Initializr still calls it **Spring Web**) |
+> | H2 console | Part of Spring Boot | Separate module `spring-boot-h2console`. Initializr adds it when you pick Spring Web + H2 |
+> | Test starters | One `spring-boot-starter-test` | One test starter per technology, for example `spring-boot-starter-webmvc-test` |
+> | springdoc-openapi | 2.x | **3.x** |
+> | JSON library | Jackson 2 | **Jackson 3**. It sorts JSON fields **alphabetically** by default, so a response can list `accountDTO` before `name` |
+>
+> The Java code (controllers, entities, validation, Swagger annotations) does not change.
 
 > 💡 Use the **same package names, class names and project structure** in every microservice. Then it is easy to compare your code with the reference code and find a problem yourself.
 
