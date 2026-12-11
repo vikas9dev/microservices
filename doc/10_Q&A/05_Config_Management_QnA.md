@@ -532,9 +532,9 @@ public class ConfigServerApplication {
 
 **Step 3 — Set the port and name:** `server.port: 8071`, `spring.application.name: configserver`. Without a port, it starts on 8080 and clashes with accounts.
 
-**Step 4 — Add the Spring Cloud BOM** (`spring-cloud-dependencies`, version `2025.0.3`). The BOM (bill of materials) picks matching versions for all Spring Cloud dependencies.
+**Step 4 — Add the Spring Cloud BOM** (`spring-cloud-dependencies`, version `2026.0.0`). The BOM (bill of materials) picks matching versions for all Spring Cloud dependencies.
 
-⚠️ **Caution:** Spring Boot and Spring Cloud are separate projects with separate versions. The Spring Cloud release train must match the Boot version. **Spring Cloud 2025.0.x works with Spring Boot 3.5.x.** We use 3.5.16. Spring Initializr picks the match for you. For an existing project, check the compatibility table on the Spring Cloud project page.
+⚠️ **Caution:** Spring Boot and Spring Cloud are separate projects with separate versions. The Spring Cloud release train must match the Boot version. **Spring Cloud 2026.0.x works with Spring Boot 4.2.x.** We use 4.2.0. The older 2025.0.x works only with Spring Boot 3.5.x. Spring Initializr picks the match for you. For an existing project, check the compatibility table on the Spring Cloud project page.
 
 ---
 
@@ -976,7 +976,7 @@ Use **Spring Cloud Config Monitor** plus a **GitHub webhook**, on top of the bus
 - ⚠️ GitHub cannot reach `localhost`. For a local test, use a tunnel tool (Hookdeck, ngrok) that gives a public URL.
 - 🔒 In production, protect `/monitor` with a **webhook secret** or a network rule. Anyone who can call it can refresh every service. Newer Spring Cloud Config versions check the secret and reply **403** without it.
 
-📝 **Note:** our repo uses Spring Cloud 2025.0.3 (`spring-cloud-config-monitor` 4.3.4). That version has no webhook validation filter, so our config needs no extra property.
+📝 **Note:** our repo uses Spring Cloud 2026.0.0 (`spring-cloud-config-monitor` 5.1.0). That version checks the webhook signature and returns **403** without it. For local testing, our config server sets `spring.cloud.config.server.monitor.validation-filter-enabled: false`, like the course. In production, keep the filter on and set `spring.cloud.config.server.monitor.github.webhook-secret`.
 
 ---
 
