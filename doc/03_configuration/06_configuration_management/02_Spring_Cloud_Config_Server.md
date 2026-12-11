@@ -85,7 +85,7 @@ Use [Spring Initializr](https://start.spring.io/) with these values:
 | Group | `com.knowprogram` |
 | Artifact | `configserver` |
 | Java | 25 |
-| Spring Boot | 3.5.16 |
+| Spring Boot | 4.2.0 |
 | Dependencies | **Config Server**, **Actuator** |
 
 Spring Cloud Config has two dependencies. Do not mix them up:
@@ -95,13 +95,13 @@ Spring Cloud Config has two dependencies. Do not mix them up:
 | **Config Server** | `spring-cloud-config-server` | The Config Server project |
 | **Config Client** | `spring-cloud-starter-config` | Each microservice (accounts, loans, cards) |
 
-The repo's `configserver/pom.xml` uses Spring Cloud **2025.0.3** through the `spring-cloud-dependencies` BOM. It also has `spring-cloud-starter-bus-amqp` and `spring-cloud-config-monitor`. Those two are for refreshing configuration at runtime and come later.
+The repo's `configserver/pom.xml` uses Spring Cloud **2026.0.0** through the `spring-cloud-dependencies` BOM. It also has `spring-cloud-starter-bus-amqp` and `spring-cloud-config-monitor`. Those two are for refreshing configuration at runtime and come later.
 
 > 💡 The Jib plugin (3.5.2) in the same `pom.xml` builds the image `vikas9dev/configserver:s6`, like the other services.
 
 ### Why two version numbers?
 
-The `pom.xml` has a Spring Boot version (`3.5.16`) and a separate Spring Cloud version (`2025.0.3`). Spring Boot and Spring Cloud are two different projects. Each one has its own version numbers.
+The `pom.xml` has a Spring Boot version (`4.2.0`) and a separate Spring Cloud version (`2026.0.0`). Spring Boot and Spring Cloud are two different projects. Each one has its own version numbers.
 
 - Spring Initializr picks the matching Spring Cloud version for you.
 - If you add Spring Cloud to an existing project, check the compatibility table on the [Spring Cloud project page](https://spring.io/projects/spring-cloud). It maps each release train to the Spring Boot versions it supports.
@@ -299,7 +299,7 @@ The BOM (bill of materials) picks matching versions for all Spring Cloud depende
 ```xml
 <properties>
     <java.version>25</java.version>
-    <spring-cloud.version>2025.0.3</spring-cloud.version>
+    <spring-cloud.version>2026.0.0</spring-cloud.version>
 </properties>
 
 <dependencyManagement>
@@ -315,7 +315,7 @@ The BOM (bill of materials) picks matching versions for all Spring Cloud depende
 </dependencyManagement>
 ```
 
-> ⚠️ The Spring Cloud release train must match the Spring Boot version. Spring Cloud 2025.0.x works with Spring Boot 3.5.x.
+> ⚠️ The Spring Cloud release train must match the Spring Boot version. Spring Cloud 2026.0.x works with Spring Boot 4.2.x. The older 2025.0.x works only with Spring Boot 3.5.x, so a Boot 4 upgrade also needs a new Spring Cloud version.
 
 ### Step 4 — Point the service to the Config Server
 
