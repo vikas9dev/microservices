@@ -354,7 +354,9 @@ management:
 
 ### Step 5 — Run and check
 
-Start accounts (configserver and eurekaserver already run). In the accounts log you see:
+Start configserver first, then eurekaserver, then accounts. Keep this order. The Eureka server gets its port (8070) from the Config Server. Its config import is `optional:`, so if configserver is not up, eurekaserver still starts, but on port 8080, and clashes with accounts. See [Start order](#start-order).
+
+In the accounts log you see:
 
 - The service starts on port **8080**.
 - It registers with Eureka. The log shows **`registration status: 204`**: Eureka accepted the registration.
