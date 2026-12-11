@@ -102,7 +102,7 @@ There are three ways to build this:
 
 Way 3 is the **Gateway Aggregation** pattern. Another name is **Gateway Composition**. The client makes **one** call. The gateway makes many calls on the inside and returns one combined response.
 
-> 💡 This repo uses way 2 today. `GET /api/fetchCustomerDetails` in accounts calls loans and cards through `LoansFeignClient` and `CardsFeignClient`. The aggregation lives in a service, not in the gateway.
+> 💡 This repo uses way 2 today. `GET /api/fetchCustomerDetails` in accounts calls loans and cards through the HTTP service clients `LoansClient` and `CardsClient`. The aggregation lives in a service, not in the gateway.
 
 When to use the gateway for aggregation:
 
@@ -468,8 +468,8 @@ You should see it in this order:
 |---|---|---|
 | 1 | gatewayserver | The request filter creates the ID |
 | 2 | accounts | `fetchCustomerDetails` starts |
-| 3 | loans | The Feign call from accounts |
-| 4 | cards | The Feign call from accounts |
+| 3 | loans | The HTTP client call from accounts |
+| 4 | cards | The HTTP client call from accounts |
 | 5 | gatewayserver | The response filter logs the ID before it returns the response |
 
 This shows the gateway works the same in Compose as on your machine.
@@ -495,7 +495,7 @@ When the test passes, push the images: `./build-scripts/build-images.sh -p --pus
 | API Gateway | One entry point for all clients. Ours is `gatewayserver` on 8072 |
 | Gateway Routing | Send each request to the right service by path, header or parameter. Ours uses `/peoplebank/<service>/**` |
 | Gateway Offloading | Move cross-cutting work (security, rate limiting, tracing, SSL) to the gateway. Never business logic |
-| Gateway Aggregation | The gateway calls several services and returns one response. Here accounts does the join instead (`fetchCustomerDetails` + Feign) |
+| Gateway Aggregation | The gateway calls several services and returns one response. Here accounts does the join instead (`fetchCustomerDetails` + HTTP service clients) |
 | BFF | One gateway per client type (web, mobile). Each shapes the response for its client |
 | Health probes | accounts, loans, cards need `readiness-state`, `liveness-state` and `probes.enabled`, or `/actuator/health/readiness` is 404 |
 | Healthcheck | bash `/dev/tcp` request to `/actuator/health/readiness`, because the Java 25 image has no curl. Change the port per service |

@@ -42,8 +42,8 @@ The plan:
 flowchart LR
     C["Client"] -->|"no ID"| G["gatewayserver<br/>8072<br/>creates the ID"]
     G -->|"peoplebank-correlation-id"| A["accounts<br/>8080"]
-    A -->|"same header<br/>(Feign)"| L["loans<br/>8090"]
-    A -->|"same header<br/>(Feign)"| K["cards<br/>9000"]
+    A -->|"same header<br/>(HTTP client)"| L["loans<br/>8090"]
+    A -->|"same header<br/>(HTTP client)"| K["cards<br/>9000"]
     G -.->|"ID in the<br/>response header"| C
 
     classDef edge fill:#7C3AED,stroke:#7C3AED,color:#fff
@@ -324,9 +324,9 @@ Five files change in accounts:
 |---|---|---|
 | `controller/CustomerController.java` | `fetchCustomerDetails` | New `@RequestHeader` parameter, a log line, pass the ID to the service |
 | `service/ICustomerService.java` | `fetchCustomerDetails` | New `correlationId` parameter |
-| `service/CustomerServiceImpl.java` | `fetchCustomerDetails` | New parameter, pass the ID to both Feign clients |
-| `client/LoansFeignClient.java` | `fetchLoanDetails` | New `@RequestHeader` parameter |
-| `client/CardsFeignClient.java` | `fetchCardDetails` | New `@RequestHeader` parameter |
+| `service/CustomerServiceImpl.java` | `fetchCustomerDetails` | New parameter, pass the ID to both HTTP service clients |
+| `service/client/LoansClient.java` | `fetchLoanDetails` | New `@RequestHeader` parameter |
+| `service/client/CardsClient.java` | `fetchCardDetails` | New `@RequestHeader` parameter |
 
 ### Step 1 — CustomerController
 
@@ -370,7 +370,7 @@ public interface ICustomerService {
 
 ### Step 3 — CustomerServiceImpl
 
-Only the method signature and the two Feign calls change. The rest stays as it is today.
+Only the method signature and the two client calls change. The rest stays as it is today.
 
 ```java
 @Override
@@ -378,13 +378,13 @@ public CustomerAllDetailsDto fetchCustomerDetails(String mobileNumber, String co
     // ... find customer and account, build customerAllDetailsDto (no change) ...
 
     ResponseEntity<LoansDto> loansDtoResponseEntity =
-            loansFeignClient.fetchLoanDetails(correlationId, mobileNumber);
+            loansClient.fetchLoanDetails(correlationId, mobileNumber);
     if (loansDtoResponseEntity.getBody() != null) {
         customerAllDetailsDto.setLoansDto(loansDtoResponseEntity.getBody());
     }
 
     ResponseEntity<CardsDto> cardsDtoResponseEntity =
-            cardsFeignClient.fetchCardDetails(correlationId, mobileNumber);
+            cardsClient.fetchCardDetails(correlationId, mobileNumber);
     if (cardsDtoResponseEntity.getBody() != null) {
         customerAllDetailsDto.setCardsDto(cardsDtoResponseEntity.getBody());
     }
@@ -393,27 +393,27 @@ public CustomerAllDetailsDto fetchCustomerDetails(String mobileNumber, String co
 }
 ```
 
-### Step 4 — The two Feign clients
+### Step 4 — The two HTTP service clients
 
-Add `@RequestHeader` as the **first** parameter. Feign then sends the value as an HTTP header on the call to loans or cards.
+Add `@RequestHeader` as the **first** parameter of the `@GetExchange` method. The client then sends the value as an HTTP header on the call to loans or cards.
 
 ```java
-@FeignClient("loans") // microservice name
-public interface LoansFeignClient {
+@HttpExchange("/api")
+public interface LoansClient {
 
-    @GetMapping(value = "/api/fetch", consumes = "application/json")
-    public ResponseEntity<LoansDto> fetchLoanDetails(
+    @GetExchange(value = "/fetch", accept = "application/json")
+    ResponseEntity<LoansDto> fetchLoanDetails(
             @RequestHeader("peoplebank-correlation-id") String correlationId,
             @RequestParam String mobileNumber);
 }
 ```
 
 ```java
-@FeignClient("cards") // microservice name
-public interface CardsFeignClient {
+@HttpExchange("/api")
+public interface CardsClient {
 
-    @GetMapping(value = "/api/fetch", consumes = "application/json")
-    public ResponseEntity<CardsDto> fetchCardDetails(
+    @GetExchange(value = "/fetch", accept = "application/json")
+    ResponseEntity<CardsDto> fetchCardDetails(
             @RequestHeader("peoplebank-correlation-id") String correlationId,
             @RequestParam String mobileNumber);
 }
@@ -423,7 +423,7 @@ public interface CardsFeignClient {
 
 ## 8. 💳 Changes in loans and cards
 
-A Feign client is a **contract**. It must match the real API on the other side. The clients now send a header, so the loans and cards controllers must accept it.
+An HTTP service client is a **contract**. It must match the real API on the other side. The clients now send a header, so the loans and cards controllers must accept it.
 
 > ⚠️ **Not in this branch.** Today `LoansController.fetchLoanDetails` and `CardsController.fetchCardDetails` take only `mobileNumber`.
 
@@ -472,7 +472,7 @@ The full path of the ID:
 |---|---|---|
 | 1 | gateway `RequestTraceFilter` | Creates the ID and adds the request header |
 | 2 | accounts `CustomerController` | Reads the header, logs it, passes it to the service |
-| 3 | accounts `CustomerServiceImpl` | Passes it to `LoansFeignClient` and `CardsFeignClient` |
+| 3 | accounts `CustomerServiceImpl` | Passes it to `LoansClient` and `CardsClient` |
 | 4 | loans `LoansController` / cards `CardsController` | Reads the header and logs it |
 | 5 | gateway `ResponseTraceFilter` | Copies the ID into the response header |
 
@@ -520,7 +520,7 @@ This note builds tracing **by hand**. It works, but it has limits:
 
 | Limit of the manual way | Why it hurts |
 |---|---|
-| Every method needs a new parameter | Controller, service and Feign client all change for each API |
+| Every method needs a new parameter | Controller, service and HTTP service client all change for each API |
 | Easy to forget one call | One missing `@RequestHeader` breaks the chain |
 | Only an ID, no timing | You cannot see how long each service took |
 | Log lines differ by service | Hard to search across all services in one tool |
@@ -544,10 +544,10 @@ In the **observability** part of this course, this manual code is replaced by **
 | Post-filter | Code in `chain.filter(exchange).then(Mono.fromRunnable(...))`. Works on the response |
 | `mutate()` | The request is read-only. Build a new exchange and pass **that** one on |
 | Keep an existing ID | Do not overwrite an ID that is already there |
-| Services | `@RequestHeader` in the controller, a new parameter in the service, `@RequestHeader` in each Feign client |
-| Feign contract | The client and the target controller must both have the header parameter |
+| Services | `@RequestHeader` in the controller, a new parameter in the service, `@RequestHeader` in each HTTP service client |
+| Client contract | The client and the target controller must both have the header parameter |
 | DEBUG logs | `logging.level.com.knowprogram.<service>: DEBUG`. A wrong package name gives no error, just no logs |
 | This branch | No gateway yet. The service changes come with the gateway |
 | Later | Micrometer Tracing + OpenTelemetry replace this manual code |
 
-> 🎯 **Interview Tip:** "The gateway creates a correlation ID for each request and puts it in a header. Every service reads it, logs it and passes it on through Feign. The gateway also returns it in the response. With one ID from a support ticket, we can follow a request through all the logs. In production I would use Micrometer Tracing with OpenTelemetry, which does this automatically."
+> 🎯 **Interview Tip:** "The gateway creates a correlation ID for each request and puts it in a header. Every service reads it, logs it and passes it on through the HTTP service clients. The gateway also returns it in the response. With one ID from a support ticket, we can follow a request through all the logs. In production I would use Micrometer Tracing with OpenTelemetry, which does this automatically."
