@@ -362,78 +362,63 @@ Building a registry and a load balancer yourself sounds hard. Spring Cloud gives
 | **Service registry** | **Spring Cloud Netflix Eureka** — the Eureka **server** | The central server for registration and discovery (the "service discovery agent") |
 | **Registration + lookup in each service** | Eureka **client** (`spring-cloud-starter-netflix-eureka-client`) | Registers the service, sends heartbeats, fetches and caches the registry |
 | **Client-side load balancing** | **Spring Cloud LoadBalancer** | Picks one instance from the list. The default strategy is round robin. |
-| **Making the REST call** | **Spring Cloud OpenFeign** (this repo) | You write a Java interface. Spring creates the HTTP client. The call uses a logical name, so it is load balanced. |
+| **Making the REST call** | Spring's **HTTP service clients** (this repo) | You write a Java interface. Spring creates the HTTP client. The base URL `lb://loans` uses a logical name, so the call is load balanced. |
 
 How the three parts work together when accounts calls loans:
 
 ```mermaid
 flowchart LR
     subgraph ACC["accounts"]
-        F["OpenFeign client<br/>@FeignClient(&quot;loans&quot;)"] --> LB["Spring Cloud<br/>LoadBalancer"]
+        F["HTTP service client<br/>LoansClient · lb://loans"] --> LB["Spring Cloud<br/>LoadBalancer"]
         LB --> EC["Eureka client<br/>cached registry"]
     end
     EC <-->|"fetch registry"| ES["Eureka server<br/>8070"]
     LB -->|"HTTP call to the<br/>chosen instance"| L1["loans<br/>instance 1"]
     LB -.-> L2["loans<br/>instance 2"]
 
-    classDef feign fill:#7C3AED,stroke:#7C3AED,color:#fff
+    classDef client fill:#7C3AED,stroke:#7C3AED,color:#fff
     classDef lb fill:#D97706,stroke:#D97706,color:#fff
     classDef eureka fill:#3B82F6,stroke:#3B82F6,color:#fff
     classDef svc fill:#0891B2,stroke:#0891B2,color:#fff
-    class F feign
+    class F client
     class LB lb
     class EC,ES eureka
     class L1,L2 svc
 ```
 
-1. accounts calls a method on the Feign interface. It only knows the name `loans`.
+1. accounts calls a method on the `LoansClient` interface. It only knows the name `loans`.
 2. LoadBalancer asks the Eureka client for the `loans` instances.
 3. The Eureka client answers from its **cached** copy of the registry. It refreshes the copy from the Eureka server in the background.
 4. LoadBalancer picks one instance, and the HTTP call goes straight to it.
 
-### The REST client: OpenFeign in this repo
+### The REST client: HTTP service clients in this repo
 
-This repo uses **OpenFeign**. Accounts has `spring-cloud-starter-openfeign` in its `pom.xml` and `@EnableFeignClients` on `AccountsApplication`. Here is the loans client from `accounts/src/main/java/com/knowprogram/accounts/client/LoansFeignClient.java`:
+This repo uses Spring's **HTTP service clients** (also called HTTP interfaces), like the course. Accounts has `spring-boot-starter-restclient` and `spring-cloud-starter-loadbalancer` in its `pom.xml`. `AccountsApplication` turns the clients on with `@ImportHttpServices`. Here is the loans client from `accounts/src/main/java/com/knowprogram/accounts/service/client/LoansClient.java`:
 
 ```java
-@FeignClient("loans") // microservice name
-public interface LoansFeignClient {
-    @GetMapping(value = "/api/fetch", consumes = "application/json")
-    public ResponseEntity<LoansDto> fetchLoanDetails(@RequestParam String mobileNumber);
+@HttpExchange("/api")
+public interface LoansClient {
+
+    @GetExchange(value = "/fetch", accept = "application/json")
+    ResponseEntity<LoansDto> fetchLoanDetails(@RequestParam String mobileNumber);
 }
 ```
 
-- `"loans"` is the **logical name**, not a URL. There is no IP and no port.
-- At call time, the Eureka client gives the list of loans instances. Spring Cloud LoadBalancer picks one.
+The service name is not in the interface. It is in `application.yml`:
 
-### OpenFeign vs Spring HTTP service clients
+```yaml
+spring:
+  http:
+    serviceclient:
+      loans:
+        base-url: lb://loans
+```
 
-The latest course video does **not** use OpenFeign. It uses Spring's **HTTP service clients** (also called HTTP interfaces). The reason: Spring Cloud OpenFeign is now **feature-complete**. It is in maintenance mode, so it gets bug fixes but no new features. Spring recommends HTTP service clients for new code.
+- `loans` in `lb://loans` is the **logical name**, not a host. There is no IP and no port.
+- `lb://` tells Spring Cloud LoadBalancer to pick one instance from the list the Eureka client gives.
+- HTTP service clients come from Spring Framework itself. `@ImportHttpServices` and the `spring.http.serviceclient` properties need Spring Boot 4.
 
-Both work the same way from the outside: you write an **interface**, and Spring creates the client at runtime. Both work with Eureka + Spring Cloud LoadBalancer.
-
-| | Spring Cloud OpenFeign | Spring HTTP service clients |
-|---|---|---|
-| **Comes from** | Spring Cloud (built on the OpenFeign library) | Spring Framework itself (`spring-web`) |
-| **Status** | Feature-complete, maintenance mode | Active, recommended for new code |
-| **Interface annotation** | `@FeignClient("loans")` | `@HttpExchange("/api")` |
-| **Method annotations** | Spring MVC ones: `@GetMapping`, `@PostMapping` | `@GetExchange`, `@PostExchange` |
-| **HTTP client underneath** | Feign's own client | `RestClient`, `WebClient` or `RestTemplate` — you choose |
-| **Reactive return types** (`Mono`, `Flux`) | ❌️ No | ✅ Yes, with `WebClient` |
-| **Load-balanced call** | Automatic: the name in `@FeignClient` is the Eureka name | `lb://loans` base URL (Boot 4), or a `@LoadBalanced` `RestClient.Builder` (Boot 3) |
-| **Setup in Spring Boot 4** | `@EnableFeignClients` | `@ImportHttpServices` + `spring.http.serviceclient.<group>.base-url` in YAML — no Java config |
-| **Setup in Spring Boot 3** | `@EnableFeignClients` | Works, but you create each client by hand with `HttpServiceProxyFactory` |
-| **Error handling** | `ErrorDecoder` | `RestClient` status handlers |
-
-**Which one does this repo use?** OpenFeign. The repo runs Spring Boot **3.5.16**. `@ImportHttpServices` is only in Spring Framework 7 / Spring Boot 4. On Boot 3, HTTP service clients need more manual code, so the repo keeps OpenFeign for now.
-
-**What to say in an interview:**
-
-- For a **new** project on Spring Boot 4, choose HTTP service clients. They are part of Spring itself and are still being developed.
-- For an **existing** project, OpenFeign is fine. Many companies still use it, and it is stable.
-- Moving from one to the other is easy. You change the annotations on the interface. The code that **calls** the interface does not change.
-
-> 💡 The code for both styles is side by side in [Feign Client and Self-Preservation](03_Feign_Client_and_Self_Preservation.md#2--two-ways-to-write-the-client).
+> 💡 Older guides use **Spring Cloud OpenFeign** (`@FeignClient` + `@EnableFeignClients`). Same idea: an interface, a service name, LoadBalancer. Spring Cloud OpenFeign is now feature-complete (maintenance mode), so Spring recommends HTTP service clients for new code. A short comparison is in [HTTP Service Clients and Self-Preservation](03_HTTP_Service_Clients_and_Self_Preservation.md).
 
 ### Older Netflix parts you may meet
 
@@ -496,8 +481,8 @@ Since our services are Spring Boot apps, staying in the Spring Cloud family keep
 | Discovery | The caller asks for a **logical name** (`loans`), not an address |
 | Client-side vs server-side | Client-side: the caller looks up and picks. Server-side: the platform (Kubernetes) does it |
 | Client cache | The caller caches the list, refreshes it every few seconds, and refetches after a failure |
-| Spring Cloud parts | Eureka server + Eureka client + Spring Cloud LoadBalancer + OpenFeign (this repo) |
-| Retired parts | Ribbon → Spring Cloud LoadBalancer. Zuul → Spring Cloud Gateway. OpenFeign is feature-complete |
+| Spring Cloud parts | Eureka server + Eureka client + Spring Cloud LoadBalancer + HTTP service clients (this repo) |
+| Retired parts | Ribbon → Spring Cloud LoadBalancer. Zuul → Spring Cloud Gateway. OpenFeign is feature-complete → HTTP service clients |
 | This repo | `eurekaserver` on 8070, images tagged `s8`, back to H2 (no MySQL containers) |
 
 > 🎯 **Interview Tip:** "In microservices, IPs change all the time, so we cannot hard-code them or keep DNS and load balancer tables up to date by hand. With service discovery, each instance registers itself in a registry like Eureka and sends heartbeats. The caller asks the registry by name, caches the list, and picks an instance with a client-side load balancer."

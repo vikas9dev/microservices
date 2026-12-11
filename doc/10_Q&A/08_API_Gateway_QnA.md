@@ -830,8 +830,8 @@ Example: `GET /api/fetchCustomerDetails` goes from the gateway to accounts, and 
 flowchart LR
     C["Client"] -->|"no ID"| G["gatewayserver<br/>8072<br/>creates the ID"]
     G -->|"peoplebank-correlation-id"| A["accounts<br/>8080"]
-    A -->|"same header<br/>(Feign)"| L["loans<br/>8090"]
-    A -->|"same header<br/>(Feign)"| K["cards<br/>9000"]
+    A -->|"same header<br/>(HTTP client)"| L["loans<br/>8090"]
+    A -->|"same header<br/>(HTTP client)"| K["cards<br/>9000"]
     G -.->|"ID in the<br/>response header"| C
 
     classDef edge fill:#7C3AED,stroke:#7C3AED,color:#fff
@@ -1001,29 +1001,29 @@ Each service must **read** the header, **log** it, and **pass it on**. The notes
 |---|---|---|
 | 1 | gateway `RequestTraceFilter` | Creates the ID and adds the request header |
 | 2 | accounts `CustomerController` | `@RequestHeader("peoplebank-correlation-id")`, logs it, passes it to the service |
-| 3 | accounts `CustomerServiceImpl` | Passes it to both Feign clients |
-| 4 | `LoansFeignClient`, `CardsFeignClient` | `@RequestHeader` as the first parameter. Feign sends it as an HTTP header |
+| 3 | accounts `CustomerServiceImpl` | Passes it to both HTTP service clients |
+| 4 | `LoansClient`, `CardsClient` | `@RequestHeader` as the first parameter. The client sends it as an HTTP header |
 | 5 | loans / cards controllers | Read the header and log it |
 | 6 | gateway `ResponseTraceFilter` | Copies the ID into the response header |
 
 ```java
-@FeignClient("loans")
-public interface LoansFeignClient {
+@HttpExchange("/api")
+public interface LoansClient {
 
-    @GetMapping(value = "/api/fetch", consumes = "application/json")
-    public ResponseEntity<LoansDto> fetchLoanDetails(
+    @GetExchange(value = "/fetch", accept = "application/json")
+    ResponseEntity<LoansDto> fetchLoanDetails(
             @RequestHeader("peoplebank-correlation-id") String correlationId,
             @RequestParam String mobileNumber);
 }
 ```
 
-- 📜 A Feign client is a **contract**. The loans and cards controllers must accept the same header.
+- 📜 An HTTP service client is a **contract**. The loans and cards controllers must accept the same header.
 - ⚠️ `@RequestHeader` is **required** by default. A direct call to 8080 without the header gets `400 Bad Request`.
 - 🔍 DEBUG logs need `logging.level.com.knowprogram.<service>: DEBUG`. A wrong package name gives **no error**, just no logs.
 
 ❌️ **Limits of the manual way:**
 
-- Every API needs a new parameter in controller, service and Feign client.
+- Every API needs a new parameter in controller, service and HTTP service client.
 - One missing `@RequestHeader` breaks the chain.
 - Only an ID, no timing per service.
 
@@ -1128,7 +1128,7 @@ Way 3 is **Gateway Aggregation** (also called **Gateway Composition**).
 
 ⚠️ **Caution:** if the join needs business rules, put it in a service, not the gateway.
 
-📝 **Note:** the course uses way 2. `GET /api/fetchCustomerDetails` in accounts calls loans and cards with `LoansFeignClient` and `CardsFeignClient`. So the aggregation lives in a service, not in the gateway.
+📝 **Note:** the course uses way 2. `GET /api/fetchCustomerDetails` in accounts calls loans and cards with `LoansClient` and `CardsClient`. So the aggregation lives in a service, not in the gateway.
 
 ---
 

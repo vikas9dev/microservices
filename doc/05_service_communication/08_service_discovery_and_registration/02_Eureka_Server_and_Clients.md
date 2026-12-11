@@ -3,7 +3,7 @@
 > [!NOTE]  
 > 🛠️ **PROCESS** — step-by-step, hands-on.  
 > ⬅️ Previous: [Service Discovery Concepts](01_Service_Discovery_Concepts.md)  
-> ➡️ Next: [Feign Client and Self-Preservation](03_Feign_Client_and_Self_Preservation.md)
+> ➡️ Next: [HTTP Service Clients and Self-Preservation](03_HTTP_Service_Clients_and_Self_Preservation.md)
 
 > 📝 Revision questions for this chapter: [07_Service_Discovery_QnA.md](../../10_Q%26A/07_Service_Discovery_QnA.md)
 
@@ -77,7 +77,7 @@ Use [Spring Initializr](https://start.spring.io/) with these values:
 | Artifact | `eurekaserver` |
 | Description | `Service Discovery Agent for PeopleBank Microservices` |
 | Java | 25 |
-| Spring Boot | 3.5.16 |
+| Spring Boot | 4.2.0 |
 | Packaging / config | JAR / YAML |
 | Dependencies | **Eureka Server**, **Config Client**, **Actuator** |
 
@@ -91,7 +91,7 @@ Why each dependency:
 
 > ⚠️ Do not mix up the two Eureka dependencies. **Eureka Server** goes only into `eurekaserver`. **Eureka Discovery Client** (`spring-cloud-starter-netflix-eureka-client`) goes into accounts, loans and cards.
 
-The repo's `eurekaserver/pom.xml` uses Spring Cloud **2025.0.3** through the `spring-cloud-dependencies` BOM. The Jib plugin (3.5.2) builds the image `vikas9dev/eurekaserver:s8`:
+The repo's `eurekaserver/pom.xml` uses Spring Cloud **2026.0.0** through the `spring-cloud-dependencies` BOM. The Jib plugin (3.5.2) builds the image `vikas9dev/eurekaserver:s8`:
 
 ```xml
 <plugin>
@@ -374,7 +374,7 @@ Click the instance link. It opens `http://<your-ip>:8080/actuator/info` and show
 
 > 💡 The link may show a host name (such as your machine name) instead of the IP. Tools like Docker add host-file entries for your local IP. If the link works and shows the info, everything is fine.
 
-> 💡 The dashboard may show a red warning: **EMERGENCY! EUREKA MAY BE INCORRECTLY CLAIMING INSTANCES ARE UP WHEN THEY'RE NOT.** It is not an error. It is **self-preservation mode**, covered in [Feign Client and Self-Preservation](03_Feign_Client_and_Self_Preservation.md). Ignore it for now.
+> 💡 The dashboard may show a red warning: **EMERGENCY! EUREKA MAY BE INCORRECTLY CLAIMING INSTANCES ARE UP WHEN THEY'RE NOT.** It is not an error. It is **self-preservation mode**, covered in [HTTP Service Clients and Self-Preservation](03_HTTP_Service_Clients_and_Self_Preservation.md). Ignore it for now.
 
 Every 30 seconds after that, accounts sends a heartbeat. Eureka answers each one with status **200**.
 
