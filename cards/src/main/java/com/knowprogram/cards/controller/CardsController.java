@@ -25,8 +25,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-@Tag(name = "CRUD REST APIs for Cards in EazyBank", description = "CRUD REST APIs in EazyBank to CREATE, UPDATE, " +
-        "FETCH AND DELETE card details")
+@Tag(name = "CRUD REST APIs for Cards", description = "CRUD REST APIs for Cards to create, update, delete and " +
+        "fetch card details")
 @RestController
 @RequestMapping(path = "/api")
 @Validated
@@ -47,7 +47,7 @@ public class CardsController {
     @Autowired
     private Environment environment;
 
-    @Operation(summary = "Create Card REST API", description = "REST API to create new Card inside EazyBank")
+    @Operation(summary = "Create Card REST API", description = "REST API to create new Card")
     @ApiResponses({@ApiResponse(responseCode = "201", description = "HTTP Status CREATED"),
             @ApiResponse(responseCode = "500", description = "HTTP Status Internal Server Error", content =
             @Content(schema = @Schema(implementation = ErrorResponseDto.class)))})
