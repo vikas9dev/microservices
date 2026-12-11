@@ -36,11 +36,6 @@ management:
     env:
       enabled: true
 
-# define it at the root level also
-endpoints:
-  shutdown:
-    enabled: true
-
 eureka:
   instance:
     preferIpAddress: true
