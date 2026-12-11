@@ -32,7 +32,7 @@ Two common approaches help to find the right size: **domain-driven sizing** and 
 
 ### Approach 1: Domain-driven sizing
 
-This is the most popular approach. Every organization has **business domains**. In our EazyBank application, the domains are **accounts, loans and cards**. Each domain is a separate business capability, which is why we built three microservices.
+This is the most popular approach. Every organization has **business domains**. In our PeopleBank application, the domains are **accounts, loans and cards**. Each domain is a separate business capability, which is why we built three microservices.
 
 Real applications are rarely this simple. In a very large bank, the loans department alone may have hundreds of developers working on dozens of products. One huge loans microservice may be the wrong choice there.
 
