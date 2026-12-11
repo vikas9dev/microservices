@@ -1826,17 +1826,17 @@ To solve this elegantly, we follow an industry standard called **OpenAPI Specifi
 
 You don’t need to write docs manually. Thanks to **Spring Doc OpenAPI**, documenting your Spring Boot REST APIs is nearly effortless. Just add one Maven dependency and it auto-generates Swagger UI for your APIs!
 
-**Add this Maven dependency** in your `pom.xml` (for Spring Boot 3.x+):
+**Add this Maven dependency** in your `pom.xml` (for Spring Boot 4.x):
 
 ```xml
 <dependency>
   <groupId>org.springdoc</groupId>
   <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-  <version>2.1.0</version>
+  <version>3.2.1</version>
 </dependency>
 ```
 
-> ⚠️ For Spring Boot 2.x or lower, use `springdoc-openapi-ui` version 1.7.0.
+> ⚠️ Match the springdoc version to Spring Boot: **3.x** for Spring Boot 4, **2.8.x** for Spring Boot 3, and `springdoc-openapi-ui` 1.7.0 for Spring Boot 2.x or lower.
 
 After adding the dependency, reload Maven and rebuild your app. Then start your service (usually on port 8080).
 
