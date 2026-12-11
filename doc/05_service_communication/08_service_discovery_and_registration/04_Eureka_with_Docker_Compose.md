@@ -2,7 +2,7 @@
 
 > [!NOTE]  
 > 🛠️ **PROCESS** — step-by-step, hands-on.  
-> ⬅️ Previous: [Feign Client and Self-Preservation](03_Feign_Client_and_Self_Preservation.md)  
+> ⬅️ Previous: [HTTP Service Clients and Self-Preservation](03_HTTP_Service_Clients_and_Self_Preservation.md)  
 > ➡️ Next: [API Gateway and Spring Cloud Gateway](../09_api_gateway_and_routing/01_API_Gateway_and_Spring_Cloud_Gateway.md)
 
 > 📝 Revision questions for this chapter: [07_Service_Discovery_QnA.md](../../10_Q%26A/07_Service_Discovery_QnA.md)
@@ -25,7 +25,7 @@
 
 ## 1. 🎯 Goal of This Note
 
-In the earlier notes we tested Eureka, service registration and the Feign client on our own machine. Every service ran from the IDE.
+In the earlier notes we tested Eureka, service registration and the HTTP service clients on our own machine. Every service ran from the IDE.
 
 Now we run the **same setup inside Docker Compose**. The steps are:
 
@@ -405,9 +405,11 @@ Use the Postman collection `Microservices.postman_collection.json`. Use the same
 
 > 💡 To look inside one service's database, open its H2 console, for example `http://localhost:8080/h2-console` for accounts. Use the JDBC URL `jdbc:h2:mem:testdb`, user `sa` and an empty password.
 
-The last call is the real test. accounts asks Eureka for the address of `loans` and `cards`. Then its Feign clients call them inside the Docker network. Eureka, the load balancer and the Feign client all work together.
+The last call is the real test. accounts asks Eureka for the address of `loans` and `cards`. Then its HTTP service clients call them inside the Docker network. Eureka, the load balancer and the clients all work together.
 
-> 💡 The course replaces the Feign client with Spring's HTTP service client at this point. This repo still uses OpenFeign (`@FeignClient("loans")` and `@FeignClient("cards")` in `accounts/.../client/`). Both use Spring Cloud LoadBalancer and Eureka in the same way.
+> 💡 The clients are `LoansClient` and `CardsClient` in `accounts/.../service/client/`. Their base URLs `lb://loans` and `lb://cards` are in accounts' `application.yml`. `lb://` makes Spring Cloud LoadBalancer pick an instance from the Eureka registry.
+
+> ⚠️ Right after startup, the call can fail with **No instances available for loans**. accounts refreshes its copy of the Eureka registry every 30 seconds. Wait a little and call again.
 
 ---
 
@@ -447,7 +449,7 @@ Copy the `loans` block in `compose.yml` and change three things:
             service: microservice-eureka-config
 ```
 
-> ⚠️ Keep `SPRING_APPLICATION_NAME: "loans"`. Eureka groups instances by application name. If you change it to `loans1`, Eureka sees a **new** application. The Feign client asks for `loans`, so it never calls the second instance.
+> ⚠️ Keep `SPRING_APPLICATION_NAME: "loans"`. Eureka groups instances by application name. If you change it to `loans1`, Eureka sees a **new** application. The client asks for `loans` (`lb://loans`), so it never calls the second instance.
 
 You do not need any other Eureka setting. Each container has its own host name and IP. So Eureka registers two different instances under `LOANS`.
 
@@ -467,7 +469,7 @@ Refresh `http://localhost:8070`. `LOANS` now shows **2** instances. `ACCOUNTS` a
 
 ```mermaid
 flowchart LR
-    U["Postman"] --> A["accounts<br/>Feign + LoadBalancer"]
+    U["Postman"] --> A["accounts<br/>HTTP client + LoadBalancer"]
     A -.->|"1. ask for loans"| E["eurekaserver<br/>8070"]
     A -->|"call 1, 3, 5 ..."| L0["loans-ms<br/>host 8090"]
     A -->|"call 2, 4, 6 ..."| L1["loans-ms1<br/>host 8091"]
@@ -500,7 +502,7 @@ The result of the call changes each time:
 | Call goes to | Its H2 database | Result of `fetchCustomerDetails` |
 |---|---|---|
 | `loans-ms` (8090) | Has the loan you created on port 8090 | `200` with customer, account, loan and card |
-| `loans-ms1` (8091) | Its **own** empty H2 database | Error: loans answers `404` ("loan not found"), and accounts returns an error |
+| `loans-ms1` (8091) | Its **own** empty H2 database | Error: loans answers `404` ("loan not found"). The client throws `HttpClientErrorException.NotFound`, so accounts returns `500` |
 
 Spring Cloud LoadBalancer gets the list of loans instances from Eureka. Its default rule is **round robin**: it takes the instances in turn. This happens **inside accounts**, on the client side. No separate load balancer sits between accounts and loans.
 

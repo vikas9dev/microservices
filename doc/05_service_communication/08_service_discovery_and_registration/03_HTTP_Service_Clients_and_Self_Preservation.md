@@ -1,7 +1,7 @@
-# Feign Client and Self-Preservation
+# HTTP Service Clients and Self-Preservation
 
 > [!NOTE]
-> 📖 **CONCEPT + PROCESS** — accounts calls loans and cards by their Eureka names with OpenFeign, and Eureka keeps its registry safe during network problems.  
+> 📖 **CONCEPT + PROCESS** — accounts calls loans and cards by their Eureka names with Spring HTTP service clients, and Eureka keeps its registry safe during network problems.  
 > ⬅️ Previous: [Eureka Server and Clients](02_Eureka_Server_and_Clients.md)  
 > ➡️ Next: [Eureka with Docker Compose](04_Eureka_with_Docker_Compose.md)
 
@@ -10,14 +10,14 @@
 ## Contents
 
 1. [The Goal: One API From Three Services](#1--the-goal-one-api-from-three-services)
-2. [Two Ways to Write the Client](#2--two-ways-to-write-the-client)
-3. [Add OpenFeign and Turn It On](#3--add-openfeign-and-turn-it-on)
-4. [Write the Feign Client Interfaces](#4--write-the-feign-client-interfaces)
+2. [HTTP Service Clients vs OpenFeign](#2--http-service-clients-vs-openfeign)
+3. [Add the Dependencies and Turn the Clients On](#3--add-the-dependencies-and-turn-the-clients-on)
+4. [Write the Client Interfaces](#4--write-the-client-interfaces)
 5. [The Combined DTO and the Mapper](#5--the-combined-dto-and-the-mapper)
 6. [The Service Layer](#6--the-service-layer)
 7. [The Controller](#7--the-controller)
 8. [Run and Test](#8--run-and-test)
-9. [How Feign Finds an Instance](#9--how-feign-finds-an-instance)
+9. [How the Client Finds an Instance](#9--how-the-client-finds-an-instance)
 10. [Eureka Self-Preservation Mode](#10--eureka-self-preservation-mode)
 11. [Self-Preservation Properties and the Warning](#11--self-preservation-properties-and-the-warning)
 12. [Key Takeaways](#12--key-takeaways)
@@ -47,89 +47,45 @@ Three parts work together:
 |---|---|
 | **Eureka client** | Gets the list of registered instances from the Eureka server |
 | **Spring Cloud LoadBalancer** | Picks one instance from that list |
-| **OpenFeign** | Builds the HTTP call from a Java interface |
+| **HTTP service client** | Builds the HTTP call from a Java interface |
 
 > 💡 This is **client-side** service discovery. accounts itself asks "where is loans?" and picks the instance. No load balancer sits in the middle.
 
 ---
 
-## 2. 🧩 Two Ways to Write the Client
+## 2. 🧩 HTTP Service Clients vs OpenFeign
 
-The repo and the course use **different client libraries** here. Both use Eureka and Spring Cloud LoadBalancer in the same way.
+The repo (like the course) uses Spring **HTTP service clients**. The `@HttpExchange` interfaces exist since Spring Framework 6. Spring Framework 7 and Spring Boot 4 add the easy setup: `@ImportHttpServices` and the base URL in YAML. The repo runs Spring Boot **4.2.0** with Spring Cloud **2026.0.0**.
 
-| | This repo | The course |
-|---|---|---|
-| Library | **Spring Cloud OpenFeign** | Spring **HTTP service clients** (Spring Boot 4 / Spring Framework 7) |
-| Dependency | `spring-cloud-starter-openfeign` | `spring-boot-starter-restclient` + `spring-boot-starter-loadbalancer` |
-| Turn on | `@EnableFeignClients` on the main class | `@ImportHttpServices(group = "loans", types = LoansClient.class)` per group |
-| Interface annotation | `@FeignClient("loans")` | `@HttpExchange("/api")` |
-| Method annotation | `@GetMapping("/api/fetch")` | `@GetExchange("/fetch")` |
-| Where the service name goes | In `@FeignClient` | In YAML: `spring.http.serviceclient.loans.base-url: lb://loans` |
-| Package | `com.knowprogram.accounts.client` | `service.client` |
-
-This repo runs **Spring Boot 3.5.16**. The HTTP service client feature with `@ImportHttpServices` needs Spring Boot 4. So the repo keeps **OpenFeign**. The idea is the same in both:
+The idea is simple:
 
 1. You write only an **interface**.
 2. Spring creates the implementation at runtime.
-3. The service name (not a URL) tells it which service to call.
+3. A service name (not a real host and port) tells it which service to call.
 
-> 💡 Spring Data JPA works the same way. You declare `findByMobileNumber(...)` in a repository interface and never write the query. A Feign client does this for REST calls instead of database queries.
+> 💡 Spring Data JPA works the same way. You declare `findByMobileNumber(...)` in a repository interface and never write the query. An HTTP service client does this for REST calls instead of database queries.
 
-### HTTP service clients on Spring Boot 3 (not in the repo)
+Older guides use **Spring Cloud OpenFeign** for the same job. Both use an interface, a service name and Spring Cloud LoadBalancer. The table shows where they differ:
 
-`@HttpExchange` itself is **not** new. It has been in Spring Framework since 6.0, so it works on this repo's Boot 3.5 too. Only the automatic setup (`@ImportHttpServices` + YAML) needs Boot 4. On Boot 3 you build the client yourself.
+| | HTTP service clients (this repo) | OpenFeign (older approach) |
+|---|---|---|
+| Comes from | Spring Framework (`@HttpExchange` since 6, `@ImportHttpServices` since 7) + Spring Boot 4 | Spring Cloud |
+| Dependency | `spring-boot-starter-restclient` + `spring-cloud-starter-loadbalancer` | `spring-cloud-starter-openfeign` |
+| Turn on | `@ImportHttpServices(group = "loans", types = LoansClient.class)` per group | `@EnableFeignClients` on the main class |
+| Interface annotation | `@HttpExchange("/api")` | `@FeignClient("loans")` |
+| Method annotation | `@GetExchange("/fetch")` | `@GetMapping("/api/fetch")` |
+| Where the service name goes | In YAML: `spring.http.serviceclient.loans.base-url: lb://loans` | In the `@FeignClient` annotation |
+| Error on a 4xx answer | `HttpClientErrorException` (for example `NotFound`) | `FeignException` |
 
-The interface:
-
-```java
-@HttpExchange("/api")
-public interface LoansClient {
-
-    @GetExchange("/fetch")
-    ResponseEntity<LoansDto> fetchLoanDetails(@RequestParam String mobileNumber);
-}
-```
-
-The configuration:
-
-```java
-@Configuration
-public class HttpClientsConfig {
-
-    @Bean
-    @LoadBalanced
-    RestClient.Builder loadBalancedRestClientBuilder() {
-        return RestClient.builder();
-    }
-
-    @Bean
-    LoansClient loansClient(RestClient.Builder builder) {
-        RestClient restClient = builder
-                .baseUrl("http://loans")
-                .build();
-        HttpServiceProxyFactory factory = HttpServiceProxyFactory
-                .builderFor(RestClientAdapter.create(restClient))
-                .build();
-        return factory.createClient(LoansClient.class);
-    }
-}
-```
-
-- `@LoadBalanced` on the `RestClient.Builder` sends every call through Spring Cloud LoadBalancer.
-- So `http://loans` is read as a **Eureka name**, not a real host. LoadBalancer swaps it for the address of one loans instance.
-- You need one `@Bean` method like `loansClient` per interface. With many clients, this gets long. `@ImportHttpServices` in Boot 4 removes all of it.
-
-> ⚠️ Without `@LoadBalanced`, the call goes to a real host named `loans`. Outside Docker that host does not exist, so the call fails with an unknown-host error.
-
-The rest of this note shows the repo's OpenFeign code.
+The rest of this note shows the repo's HTTP service client code.
 
 ---
 
-## 3. 📦 Add OpenFeign and Turn It On
+## 3. 📦 Add the Dependencies and Turn the Clients On
 
 All changes are in the **accounts** service only. loans and cards do not change, because only accounts calls the others.
 
-### Step 1 — Dependency
+### Step 1 — Dependencies
 
 In `accounts/pom.xml`, next to the Eureka client from the previous note:
 
@@ -139,22 +95,33 @@ In `accounts/pom.xml`, next to the Eureka client from the previous note:
     <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
 </dependency>
 <dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-restclient</artifactId>
+</dependency>
+<dependency>
     <groupId>org.springframework.cloud</groupId>
-    <artifactId>spring-cloud-starter-openfeign</artifactId>
+    <artifactId>spring-cloud-starter-loadbalancer</artifactId>
 </dependency>
 ```
 
-No version is needed. The Spring Cloud BOM (`2025.0.3`) in `dependencyManagement` sets it.
+| Dependency | Why |
+|---|---|
+| `spring-boot-starter-restclient` | `RestClient` and the HTTP service client setup (`@ImportHttpServices`) |
+| `spring-cloud-starter-loadbalancer` | Reads `lb://` base URLs and picks one instance |
+| `spring-cloud-starter-netflix-eureka-client` | Gives LoadBalancer the list of instances from Eureka |
 
-> 💡 You do not add Spring Cloud LoadBalancer yourself. The Eureka client starter already brings it. Without the Eureka client, LoadBalancer has no list of instances to choose from.
+No version is needed. The Spring Boot parent (`4.2.0`) and the Spring Cloud BOM (`2026.0.0`) in `dependencyManagement` set them.
 
-### Step 2 — Enable Feign clients
+> 💡 In this setup, the Eureka client gives LoadBalancer its list of instances. Without it, `lb://loans` finds no instance.
 
-Add `@EnableFeignClients` to `AccountsApplication`. Spring then scans for interfaces with `@FeignClient` and creates a bean for each one.
+### Step 2 — Register the clients
+
+Add one `@ImportHttpServices` per **group** to `AccountsApplication`. Spring then creates a bean for each listed interface.
 
 ```java
-@EnableFeignClients
 @SpringBootApplication
+@ImportHttpServices(group = "loans", types = LoansClient.class)
+@ImportHttpServices(group = "cards", types = CardsClient.class)
 @EnableJpaAuditing(auditorAwareRef = "auditAwareImpl")
 @OpenAPIDefinition(
     // ... unchanged
@@ -168,45 +135,68 @@ public class AccountsApplication {
 }
 ```
 
+The import is `org.springframework.web.service.registry.ImportHttpServices`.
+
+### Step 3 — Give each group a base URL
+
+In the accounts `application.yml`, under `spring:`:
+
+```yaml
+  http:
+    serviceclient:
+      loans:
+        base-url: lb://loans
+      cards:
+        base-url: lb://cards
+```
+
+- The key under `serviceclient` (`loans`, `cards`) is the **group name** from `@ImportHttpServices`.
+- `lb://loans` means "ask Spring Cloud LoadBalancer for an instance of `loans`". LoadBalancer gets the instances from the Eureka registry.
+- So the service name lives in **YAML**, not in an annotation.
+
+> ⚠️ A plain `http://host:port` here would skip Eureka and LoadBalancer completely. Keep the `lb://` prefix.
+
 ---
 
-## 4. 📝 Write the Feign Client Interfaces
+## 4. 📝 Write the Client Interfaces
 
-Create a package `com.knowprogram.accounts.client` with two interfaces.
+Create a package `com.knowprogram.accounts.service.client` with two interfaces.
 
-### `LoansFeignClient`
+### `LoansClient`
 
 ```java
-package com.knowprogram.accounts.client;
+package com.knowprogram.accounts.service.client;
 
 import com.knowprogram.accounts.dto.LoansDto;
-import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.service.annotation.GetExchange;
+import org.springframework.web.service.annotation.HttpExchange;
 
-@FeignClient("loans") // microservice name
-public interface LoansFeignClient {
-    @GetMapping(value = "/api/fetch", consumes = "application/json")
-    public ResponseEntity<LoansDto> fetchLoanDetails(@RequestParam String mobileNumber);
+@HttpExchange("/api")
+public interface LoansClient {
+
+    @GetExchange(value = "/fetch", accept = "application/json")
+    ResponseEntity<LoansDto> fetchLoanDetails(@RequestParam String mobileNumber);
 }
 ```
 
-### `CardsFeignClient`
+### `CardsClient`
 
 ```java
-package com.knowprogram.accounts.client;
+package com.knowprogram.accounts.service.client;
 
 import com.knowprogram.accounts.dto.CardsDto;
-import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.service.annotation.GetExchange;
+import org.springframework.web.service.annotation.HttpExchange;
 
-@FeignClient("cards") // microservice name
-public interface CardsFeignClient {
-    @GetMapping(value = "/api/fetch", consumes = "application/json")
-    public ResponseEntity<CardsDto> fetchCardDetails(@RequestParam String mobileNumber);
+@HttpExchange("/api")
+public interface CardsClient {
+
+    @GetExchange(value = "/fetch", accept = "application/json")
+    ResponseEntity<CardsDto> fetchCardDetails(@RequestParam String mobileNumber);
 }
 ```
 
@@ -214,21 +204,21 @@ public interface CardsFeignClient {
 
 The interface method describes the **remote** API. Compare it with the real controller in the target service:
 
-| Item | In `LoansFeignClient` | In `LoansController` (loans) | Must match? |
+| Item | In `LoansClient` (+ YAML) | In `LoansController` (loans) | Must match? |
 |---|---|---|---|
-| Service name | `@FeignClient("loans")` | `spring.application.name: loans` | ✅ Yes |
-| HTTP method | `@GetMapping` | `@GetMapping` | ✅ Yes |
-| Path | `/api/fetch` | `@RequestMapping("/api")` + `@GetMapping("/fetch")` | ✅ Yes (full path) |
-| Parameter | `@RequestParam String mobileNumber` | `@RequestParam String mobileNumber` | ✅ Yes |
+| Service name | `base-url: lb://loans` | `spring.application.name: loans` | ✅ Yes |
+| HTTP method | `@GetExchange` | `@GetMapping` | ✅ Yes |
+| Path | `@HttpExchange("/api")` + `@GetExchange("/fetch")` | `@RequestMapping("/api")` + `@GetMapping("/fetch")` | ✅ Yes (full path `/api/fetch`) |
+| Parameter | `@RequestParam String mobileNumber` | `@RequestParam String mobileNumber` | ✅ Yes (same name) |
 | Return type | `ResponseEntity<LoansDto>` | `ResponseEntity<LoansDto>` | ✅ Same JSON shape |
 | Method name | `fetchLoanDetails` | `fetchLoanDetails` | ❌️ No, any name works |
 | Validation (`@Pattern`) | not repeated | on the controller | ❌️ No |
 
-> ⚠️ The value in `@FeignClient("loans")` is the **Eureka application name**. It must be equal to `spring.application.name` of the loans service. A typo here gives a "no instances available" error at runtime, not at startup.
+> ⚠️ The host in `lb://loans` is the **Eureka application name**. It must be equal to `spring.application.name` of the loans service. A typo here gives a "No instances available" error at runtime, not at startup.
 
-> ⚠️ Feign has no `@RequestMapping` base path from the class here. So the method path must be the **full** path: `/api/fetch`, not `/fetch`.
+> 💡 The class-level `@HttpExchange("/api")` and the method-level `@GetExchange("/fetch")` join into `/api/fetch`. This mirrors the loans controller.
 
-> 💡 `consumes = "application/json"` on a Feign method sets the `Content-Type` header of the outgoing request. A GET has no body, so it has no real effect here. To ask for JSON back, `produces` sets the `Accept` header.
+> 💡 `accept = "application/json"` sets the `Accept` header of the outgoing request. It asks loans to answer with JSON.
 
 ### Copy the DTOs
 
@@ -313,8 +303,8 @@ public interface ICustomerService {
 public class CustomerServiceImpl implements ICustomerService {
     private AccountRepository accountRepository;
     private CustomerRepository customerRepository;
-    private LoansFeignClient loansFeignClient;
-    private CardsFeignClient cardsFeignClient;
+    private LoansClient loansClient;
+    private CardsClient cardsClient;
 
     @Override
     public CustomerAllDetailsDto fetchCustomerDetails(String mobileNumber) {
@@ -327,11 +317,11 @@ public class CustomerServiceImpl implements ICustomerService {
                 new CustomerAllDetailsDto());
         customerAllDetailsDto.setAccountDTO(AccountMapper.mapToAccountDTO(account, new AccountDTO()));
 
-        ResponseEntity<LoansDto> loansDtoResponseEntity = loansFeignClient.fetchLoanDetails(mobileNumber);
+        ResponseEntity<LoansDto> loansDtoResponseEntity = loansClient.fetchLoanDetails(mobileNumber);
         if (loansDtoResponseEntity.getBody() != null)
             customerAllDetailsDto.setLoansDto(loansDtoResponseEntity.getBody());
 
-        ResponseEntity<CardsDto> cardsDtoResponseEntity = cardsFeignClient.fetchCardDetails(mobileNumber);
+        ResponseEntity<CardsDto> cardsDtoResponseEntity = cardsClient.fetchCardDetails(mobileNumber);
         if (cardsDtoResponseEntity.getBody() != null)
             customerAllDetailsDto.setCardsDto(cardsDtoResponseEntity.getBody());
 
@@ -340,7 +330,7 @@ public class CustomerServiceImpl implements ICustomerService {
 }
 ```
 
-`@AllArgsConstructor` (Lombok) creates a constructor with all four fields. Spring injects the beans through it. The two Feign clients are only interfaces, but Spring created a bean for each one at startup.
+`@AllArgsConstructor` (Lombok) creates a constructor with all four fields. Spring injects the beans through it. The two clients are only interfaces, but Spring created a bean for each one at startup.
 
 What the method does, step by step:
 
@@ -348,12 +338,12 @@ What the method does, step by step:
 2. Find the `Account` by customer id. If none → `ResourceNotFoundException` (404).
 3. Copy the personal details into a new `CustomerAllDetailsDto`.
 4. Map the account into an `AccountDTO` and set it.
-5. Call `loansFeignClient.fetchLoanDetails(...)`. This looks like a normal method call. In fact Feign sends `GET /api/fetch?mobileNumber=...` to one loans instance.
+5. Call `loansClient.fetchLoanDetails(...)`. This looks like a normal method call. In fact the client sends `GET /api/fetch?mobileNumber=...` to one loans instance.
 6. Take the body of the `ResponseEntity` and set it as `loansDto`.
 7. Do the same for cards.
 8. Return the full DTO.
 
-> ⚠️ The `getBody() != null` check does **not** cover a missing loan. If loans has no loan for this number, it returns **404**. Feign turns any non-2xx answer into a `FeignException`. The accounts `GlobalExceptionHandler` catches it with its generic `Exception` handler, so the whole API returns **500**. The same happens if loans or cards is down. The repo does not handle this case yet. So test with a customer that has a loan **and** a card.
+> ⚠️ The `getBody() != null` check does **not** cover a missing loan. If loans has no loan for this number, it returns **404**. The client then throws `HttpClientErrorException.NotFound`. The accounts `GlobalExceptionHandler` catches it with its generic `Exception` handler, so the whole API returns **500**. The same happens if loans or cards is down. The repo does not handle this case yet. So test with a customer that has a loan **and** a card.
 
 ---
 
@@ -444,15 +434,17 @@ The exact values depend on what the create APIs stored.
 
 > 💡 Look at what accounts did **not** contain: no `localhost:8090`, no `localhost:9000`. It knew only the names `loans` and `cards`.
 
+> ⚠️ Right after startup, the call can fail with "No instances available for loans". accounts has not yet refreshed its copy of the Eureka registry. It does this every 30 seconds. Wait a little and call again.
+
 ---
 
-## 9. 🔍 How Feign Finds an Instance
+## 9. 🔍 How the Client Finds an Instance
 
-When `loansFeignClient.fetchLoanDetails(...)` runs, this happens:
+When `loansClient.fetchLoanDetails(...)` runs, this happens:
 
 ```mermaid
 flowchart LR
-    A["accounts<br/>CustomerServiceImpl"]:::app --> F["Feign proxy<br/>for 'loans'"]:::feign
+    A["accounts<br/>CustomerServiceImpl"]:::app --> F["HTTP service client<br/>proxy for lb://loans"]:::client
     F --> L["Spring Cloud<br/>LoadBalancer"]:::lb
     L --> C["Local registry copy<br/>(Eureka client)"]:::cache
     C -. "refresh every 30 s" .-> E["Eureka server<br/>:8070"]:::eureka
@@ -460,30 +452,28 @@ flowchart LR
     L -. "next call" .-> I2["loans instance 2"]:::svc
 
     classDef app fill:#3B82F6,stroke:#3B82F6,color:#fff
-    classDef feign fill:#7C3AED,stroke:#7C3AED,color:#fff
+    classDef client fill:#7C3AED,stroke:#7C3AED,color:#fff
     classDef lb fill:#D97706,stroke:#D97706,color:#fff
     classDef cache fill:#0891B2,stroke:#0891B2,color:#fff
     classDef eureka fill:#059669,stroke:#059669,color:#fff
     classDef svc fill:#DC2626,stroke:#DC2626,color:#fff
 ```
 
-1. The Feign proxy sees the client name `loans`. It has no fixed URL.
-2. It passes the request to **Spring Cloud LoadBalancer** with the name `loans`.
+1. The client proxy reads the group's base URL: `lb://loans`. It has no real host or port.
+2. The `lb://` prefix sends the request to **Spring Cloud LoadBalancer** with the name `loans`.
 3. LoadBalancer asks the **Eureka client** for the instances of `loans`.
 4. The Eureka client answers from its **local copy** of the registry. It does not call the Eureka server on every request. It refreshes the copy in the background, every **30 seconds** by default (`eureka.client.registry-fetch-interval-seconds`).
 5. LoadBalancer picks **one** instance. The default rule is **round robin**: call 1 → instance 1, call 2 → instance 2, and so on.
-6. Feign sends the HTTP request to that instance's IP and port, and turns the JSON answer into `LoansDto`.
+6. The client sends the HTTP request to that instance's IP and port, and turns the JSON answer into `LoansDto`.
 
 | What you write | What Spring does for you |
 |---|---|
-| An interface with `@FeignClient("loans")` | Creates the implementation bean |
-| `@GetMapping("/api/fetch")` + `@RequestParam` | Builds the URL and query string |
+| An interface with `@HttpExchange("/api")`, listed in `@ImportHttpServices` | Creates the implementation bean |
+| `@GetExchange("/fetch")` + `@RequestParam` | Builds the URL and query string |
 | Return type `ResponseEntity<LoansDto>` | Turns the JSON body into a Java object |
-| Nothing | Looks up instances in Eureka and picks one |
+| `base-url: lb://loans` in YAML | Looks up instances in Eureka and picks one |
 
-> 💡 Because of the local copy, a new instance can take up to about 30 seconds (plus its own registration time) before accounts starts to call it. A stopped instance can also stay in the copy for a short time. This is why the earlier note made services **de-register** on a clean shutdown.
-
-> 💡 The course's HTTP service client gets the same result with `lb://loans` in YAML. The `lb://` prefix sends the call through LoadBalancer. A plain `http://host:port` there would skip Eureka and LoadBalancer completely.
+> 💡 Because of the local copy, a new instance can take up to about 30 seconds (plus its own registration time) before accounts starts to call it. The same delay causes the "No instances available" error right after startup. A stopped instance can also stay in the copy for a short time. This is why the earlier note made services **de-register** on a clean shutdown.
 
 ---
 
@@ -503,7 +493,7 @@ This keeps the registry clean: only live instances are in it.
 
 Now imagine a network problem between Eureka and the services for 5 minutes. The services are fine. Only the heartbeats do not arrive.
 
-Without protection, Eureka would evict **every** instance. The registry would be empty. Every Feign call would then fail with "no instances available", even though all services are still running.
+Without protection, Eureka would evict **every** instance. The registry would be empty. Every client call would then fail with "no instances available", even though all services are still running.
 
 ### The fix: stop evicting
 
@@ -603,16 +593,16 @@ eureka:
 | Topic | Key point |
 |---|---|
 | Goal | `GET /api/fetchCustomerDetails` on accounts (8080) returns customer, account, loan and card data in one answer |
-| Client library | Repo: **OpenFeign** (`@EnableFeignClients`, `@FeignClient("loans")`). Course: Spring HTTP service clients (`@ImportHttpServices`, `lb://loans`), which need Spring Boot 4 |
-| Feign interface | Same HTTP method, full path (`/api/fetch`), parameters and JSON shape as the target controller. Method name is free |
-| Service name | `@FeignClient` value = target's `spring.application.name` = name in Eureka |
+| Client library | Spring **HTTP service clients** (Spring Boot 4): `@ImportHttpServices` per group, `@HttpExchange` interfaces. OpenFeign is the older way to do the same |
+| Client interface | Same HTTP method, full path (`/api` + `/fetch`), parameter name and JSON shape as the target controller. Method name is free |
+| Service name | Host in `spring.http.serviceclient.loans.base-url: lb://loans` = target's `spring.application.name` = name in Eureka |
 | DTOs | `LoansDto` and `CardsDto` are copied into accounts; `CustomerAllDetailsDto` nests them with `AccountDTO` |
-| Layers | `CustomerController` → `ICustomerService` / `CustomerServiceImpl` → repositories + Feign clients |
-| Lookup | Feign → LoadBalancer → Eureka client's local copy (refresh every 30 s) → round robin picks one instance |
-| Error trap | A 404 or a down service makes Feign throw, and accounts answers 500. Not handled yet in the repo |
+| Layers | `CustomerController` → `ICustomerService` / `CustomerServiceImpl` → repositories + `LoansClient` / `CardsClient` |
+| Lookup | Client (`lb://loans`) → LoadBalancer → Eureka client's local copy (refresh every 30 s) → round robin picks one instance |
+| Error trap | A 404 makes the client throw `HttpClientErrorException.NotFound`; a down service also throws. accounts answers 500. Not handled yet in the repo |
 | Self-preservation | When heartbeats fall below 85% of expected, Eureka stops evicting, to survive network glitches |
 | Timers | Heartbeat 30 s, expiry 90 s, eviction task 60 s, threshold recalculation 15 min |
 | Dashboard warning | "Renewals are lesser than threshold" = self-preservation is on. Not a bug; it clears by itself |
 | Disable | `eureka.server.enable-self-preservation: false` — not for production |
 
-> 🎯 **Interview Tip:** "In accounts I call loans with a Feign interface annotated `@FeignClient("loans")`. Feign hands the name to Spring Cloud LoadBalancer, which reads the instance list from the Eureka client's local cache and picks one round robin, so no URL is hard-coded. On the server side, Eureka's self-preservation stops evictions when heartbeats drop below 85%, because a mass drop usually means a network problem, not mass crashes."
+> 🎯 **Interview Tip:** "In accounts I call loans with an HTTP service client: an `@HttpExchange` interface whose base URL is `lb://loans` in YAML. The `lb://` prefix hands the name to Spring Cloud LoadBalancer, which reads the instance list from the Eureka client's local cache and picks one round robin, so no URL is hard-coded. On the server side, Eureka's self-preservation stops evictions when heartbeats drop below 85%, because a mass drop usually means a network problem, not mass crashes."

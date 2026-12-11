@@ -23,6 +23,15 @@ spring:
     # config server url
     import: "optional:configserver:http://localhost:8071/"
 
+  # HTTP service clients: one group per called service. lb:// asks Spring Cloud LoadBalancer
+  # to pick an instance from Eureka, so no host or port is written here.
+  http:
+    serviceclient:
+      loans:
+        base-url: lb://loans
+      cards:
+        base-url: lb://cards
+
 management:
   endpoints:
     web:
