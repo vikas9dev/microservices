@@ -22,6 +22,11 @@ spring:
           timeout: 5
           clone-on-start: true
           force-pull: true
+        monitor:
+          # Spring Cloud Config 5.x checks the GitHub webhook signature on /monitor and returns 403 without it.
+          # Turned off for local testing, like the course. In production, keep it on and set
+          # spring.cloud.config.server.monitor.github.webhook-secret (same secret as in the GitHub webhook).
+          validation-filter-enabled: false
   rabbitmq:
     host: localhost
     port: 5672

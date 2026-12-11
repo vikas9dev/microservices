@@ -241,7 +241,7 @@ Add this to `pom.xml` in **all** microservices **and** the config server:
 </dependency>
 ```
 
-The version comes from the Spring Cloud BOM. Our poms use `spring-cloud.version` **2025.0.3**.
+The version comes from the Spring Cloud BOM. Our poms use `spring-cloud.version` **2026.0.0**.
 
 ### Step 3 — Expose the busrefresh endpoint
 
@@ -402,7 +402,9 @@ spring:
           validation-filter-enabled: false
 ```
 
-> 💡 Our repo uses Spring Cloud **2025.0.3**, which brings `spring-cloud-config-monitor` **4.3.4**. This version has no validation filter, so our `application.yml` does not need this property. The course video uses a newer version and adds it.
+> 💡 Our repo uses Spring Cloud **2026.0.0**, which brings `spring-cloud-config-monitor` **5.1.0**. This version has the validation filter, so our `application.yml` sets `validation-filter-enabled: false`, like the course. Without it, every call to `/monitor` returns **403**.
+
+> ⚠️ Turn the filter off only for a local test. In production, keep it on. Set a secret in the GitHub webhook and the same value in `spring.cloud.config.server.monitor.github.webhook-secret`, for example from an environment variable. GitHub then signs each request (`X-Hub-Signature-256`), and the config server rejects any request without a valid signature.
 
 ### Step 4 — Give the config server a public URL
 
@@ -432,7 +434,7 @@ Open the **config repo** (`peoplebank-config`), not the code repo. Go to **Setti
 |---|---|
 | **Payload URL** | The public URL from the tunnel tool |
 | **Content type** | `application/json` |
-| **Secret** | Empty for a local test (see step 3 for newer versions) |
+| **Secret** | Empty for a local test (the repo turns the validation filter off, see step 3) |
 | **SSL verification** | Enabled |
 | **Which events would you like to trigger this webhook?** | **Just the push event** — not "Send me everything", which also fires on other repo events |
 | **Active** | Checked |
