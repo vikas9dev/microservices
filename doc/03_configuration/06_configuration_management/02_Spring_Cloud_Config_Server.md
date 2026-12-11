@@ -633,7 +633,7 @@ flowchart LR
 ## 9. 🎯 Key Takeaways
 
 - **Spring Cloud Config** = a central **repository** + a **Config Server** that serves it. Each microservice is a **config client**.
-- Server dependency: `spring-cloud-config-server` + `@EnableConfigServer`. Client dependency: `spring-cloud-starter-config`. Both use the Spring Cloud **2025.0.3** BOM.
+- Server dependency: `spring-cloud-config-server` + `@EnableConfigServer`. Client dependency: `spring-cloud-starter-config`. Both use the Spring Cloud **2026.0.0** BOM.
 - In this repo the Config Server runs on port **8071**.
 - File names follow `<application>.yml` and `<application>-<profile>.yml`, with a hyphen. The prefix must match the client's `spring.application.name`.
 - The server URL is `/{application}/{profile}`, for example `http://localhost:8071/accounts/prod`. The profile file comes first and wins.
