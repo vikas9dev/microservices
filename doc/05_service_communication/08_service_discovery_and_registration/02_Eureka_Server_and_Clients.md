@@ -453,7 +453,7 @@ curl -H "Accept: application/json" http://localhost:8070/eureka/apps/accounts
 curl -H "Accept: application/json" http://localhost:8070/eureka/apps/cards
 ```
 
-> 💡 The repo's Postman collection has no Eureka requests. Use `curl` or add a request yourself.
+> 💡 The repo's Postman collection (`Microservices.postman_collection.json`) has a **Eureka Server** folder with these requests, already set up with the `Accept: application/json` header. Each service folder also has a **Shutdown** request (`POST /actuator/shutdown`) for section 8.
 
 ---
 
