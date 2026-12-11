@@ -389,13 +389,13 @@ CREATE TABLE IF NOT EXISTS accounts (
 
 * On `AccountsApplication`, add `@OpenAPIDefinition` with:
 
-  * `info = @Info(title = "Accounts microservice REST API Documentation", description = "EazyBank Accounts microservice REST API Documentation", version = "v1", contact = @Contact(...), license = @License(name = "Apache 2.0", url = ...))`
+  * `info = @Info(title = "Accounts microservice REST API Documentation", description = "PeopleBank Accounts microservice REST API Documentation", version = "v1", contact = @Contact(...), license = @License(name = "Apache 2.0", url = ...))`
   * `externalDocs = @ExternalDocumentation(description = ..., url = ...)`
 
 ### Task 9.3: Document the Controller and Endpoints
 
-* On `AccountsController`: `@Tag(name = "CRUD REST APIs for Accounts in EazyBank", description = "CRUD REST APIs in EazyBank to CREATE, UPDATE, FETCH AND DELETE account details")`.
-* On each endpoint: `@Operation(summary = ..., description = ...)` — for example, create: `summary = "Create Account REST API"`, `description = "REST API to create new Customer and Account inside EazyBank"`.
+* On `AccountsController`: `@Tag(name = "CRUD REST APIs for Accounts", description = "CRUD REST APIs for Accounts to create, update, delete and fetch account details")`.
+* On each endpoint: `@Operation(summary = ..., description = ...)` — for example, create: `summary = "Create Account REST API"`, `description = "REST API to create new Customer & Account"`.
 * Document responses with `@ApiResponse` / `@ApiResponses`:
 
 | Endpoint | Responses |
@@ -410,7 +410,7 @@ CREATE TABLE IF NOT EXISTS accounts (
 ### Task 9.4: Enhance DTO Documentation with `@Schema`
 
 * Class level: `CustomerDto` → `@Schema(name = "Customer", ...)`, `AccountsDto` → `@Schema(name = "Accounts", ...)`, `ResponseDto` → `@Schema(name = "Response", ...)`, `ErrorResponseDto` → `@Schema(name = "ErrorResponse", ...)`, each with a `description`.
-* Field level: `@Schema(description = ..., example = ...)` — for example `name` → `example = "Eazy Bytes"`, `accountType` → `example = "Savings"`, `accountNumber` → a 10-digit example.
+* Field level: `@Schema(description = ..., example = ...)` — for example `name` → `example = "John Doe"`, `accountType` → `example = "Savings"`, `accountNumber` → a 10-digit example.
 * Do **not** put examples on `ResponseDto` fields: one example (such as `"200"`) would also show for the `500` response and confuse the reader.
 
 ### Expected Outcome
