@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.*;
 import lombok.RequiredArgsConstructor;
 
 @Tag(
-    name = "CRUD REST APIs for Cards in EazyBank",
-    description = "CRUD REST APIs in EazyBank to CREATE, UPDATE, FETCH AND DELETE card details"
+    name = "CRUD REST APIs for Cards",
+    description = "CRUD REST APIs for Cards to create, update, delete and fetch card details"
 )
 @RestController
 @RequestMapping(path = "/api")
@@ -33,7 +33,7 @@ public class CardsController {
 
     @Operation(
         summary = "Create Card REST API",
-        description = "REST API to create new Card inside EazyBank"
+        description = "REST API to create new Card"
     )
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "HTTP Status CREATED"),
