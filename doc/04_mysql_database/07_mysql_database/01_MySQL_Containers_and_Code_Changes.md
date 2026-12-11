@@ -318,6 +318,8 @@ Each service has one context-load test (`AccountsApplicationTests`, `LoansApplic
 **This repo differs from the course here.** We keep H2 at `test` scope and add one annotation:
 
 ```java
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+
 // Replace the MySQL datasource with an in-memory H2 database, so the test needs no running MySQL.
 @AutoConfigureTestDatabase
 @SpringBootTest
@@ -325,6 +327,8 @@ class AccountsApplicationTests {
 ```
 
 `@AutoConfigureTestDatabase` replaces the configured `DataSource` with an embedded one. H2 is the only embedded database on the test classpath, so the test uses H2. The app itself still uses MySQL, because H2 is not in the runtime classpath.
+
+> 💡 Spring Boot 4 moved this annotation. The old import `org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase` (Spring Boot 3) no longer compiles. The new one is `org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase`, from the `spring-boot-jdbc-test` module. `spring-boot-starter-data-jpa-test` already brings it in.
 
 | Command | Needs MySQL? |
 |---|---|
