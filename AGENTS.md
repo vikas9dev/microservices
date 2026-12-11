@@ -73,7 +73,7 @@ Rules for forward PRs:
 
 ## 4. Building and running
 
-- **Java 25**, Spring Boot 3.5.16, Maven. There is no Maven wrapper (`mvnw`) yet — use a local `mvn`. Setup guides: [`doc/00_prerequisites/`](doc/00_prerequisites/).
+- **Java 25**, Spring Boot 4.2.0, Maven. There is no Maven wrapper (`mvnw`) yet — use a local `mvn`. Setup guides: [`doc/00_prerequisites/`](doc/00_prerequisites/).
 - Make sure `JAVA_HOME` points to a JDK 25 before building.
 - Base package: `com.knowprogram`. Ports: accounts **8080**, loans **8090**, cards **9000**, configserver **8071** (from part 03 on). Part 04 adds one MySQL database per service: accountsdb **3306**, loansdb **3307**, cardsdb **3308** on the host (all 3306 inside the Docker network).
 
