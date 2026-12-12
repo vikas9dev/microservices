@@ -2,7 +2,7 @@ server:
   port: 8080
 spring:
   application:
-    name: accounts
+    name: accounts # same name should be used in config-server application, YML files names.
   datasource:
     driver-class-name: org.h2.Driver
     url: jdbc:h2:mem:testdb
@@ -12,17 +12,25 @@ spring:
     console:
       enabled: true
   jpa:
-     hibernate:
-       ddl-auto: update
-     show-sql: true
-#  profiles:
-#    active: prod
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  profiles:
+    active: prod
+
+  # config server details
   config:
+    # config server url
     import: "optional:configserver:http://localhost:8071/"
-  cloud:
-    openfeign:
-      circuitbreaker:
-        enabled: true
+
+  # HTTP service clients: one group per called service. lb:// asks Spring Cloud LoadBalancer
+  # to pick an instance from Eureka, so no host or port is written here.
+  http:
+    serviceclient:
+      loans:
+        base-url: lb://loans
+      cards:
+        base-url: lb://cards
 
 management:
   endpoints:
@@ -40,15 +48,10 @@ management:
       probes:
         enabled: true
     shutdown:
-      enabled: true
+      access: unrestricted
   info:
     env:
       enabled: true
-
-# define it at the root level also
-endpoints:
-  shutdown:
-    enabled: true
 
 eureka:
   instance:
@@ -59,31 +62,57 @@ eureka:
     serviceUrl:
       defaultZone: http://localhost:8070/eureka/
 
+logging:
+  level:
+    com:
+      knowprogram:
+        accounts: DEBUG
+
 info:
   app:
     name: accounts
-    version: 1.0.0
     description: PeopleBank Accounts Application
+    version: 1.0.0
+#
+#build:
+#  version: 1.0
+#
+#accounts:
+#  message: "Accounts Microservice - Local"
+#  contactDetails:
+#    name: "Accounts Microservice - Developer"
+#    email: "0V7ZD@example.com"
+#  onCallSupport:
+#    - (555) 555-5555
+#    - (555) 555-5556
 
-logging:
-  level:
-    com.knowprogram.accounts: DEBUG
+# Circuit breaker for the HTTP service clients (groups "loans" and "cards").
+# Used by LoansFallback and CardsFallback.
+resilience4j.circuitbreaker:
+  configs:
+    default:
+      slidingWindowSize: 10                     # look at the last 10 calls
+      permittedNumberOfCallsInHalfOpenState: 2  # test calls allowed in HALF_OPEN
+      failureRateThreshold: 50                  # OPEN when 50% of those calls fail
+      waitDurationInOpenState: 10000            # stay OPEN for 10 s, then HALF_OPEN
 
+# Retry for @Retry methods (getBuildInfo).
 resilience4j.retry:
-  instances:
-    getBuildInfo:
-      maxAttempts: 3
-      waitDuration: 500
+  configs:
+    default:
+      maxAttempts: 3                    # first call + 2 retries
+      waitDuration: 500                 # wait 500 ms before the first retry
       enableExponentialBackoff: true
-      exponentialBackoffMultiplier: 2
+      exponentialBackoffMultiplier: 2   # 500 ms, then 1000 ms
       ignoreExceptions:
-        - java.lang.NullPointerException
+        - java.lang.NullPointerException  # a bug: retrying does not help
       retryExceptions:
         - java.util.concurrent.TimeoutException
 
+# Rate limiter for @RateLimiter methods (getJavaVersion).
 resilience4j.ratelimiter:
   configs:
     default:
-      timeoutDuration: 1000
-      limitRefreshPeriod: 5000
-      limitForPeriod: 1
+      timeoutDuration: 1000     # a call waits up to 1 s for a permission
+      limitRefreshPeriod: 5000  # permissions are renewed every 5 s
+      limitForPeriod: 1         # 1 permission per period
