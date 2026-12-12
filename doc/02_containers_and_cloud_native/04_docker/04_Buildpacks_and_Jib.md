@@ -1,6 +1,6 @@
 # Docker Images with Buildpacks and Jib — Loans & Cards
 
-> 📝 Revision questions for this chapter: [03_Docker_QnA.md](../../10_Q%26A/03_Docker_QnA.md)
+> 📝 Revision questions for this chapter: [03_Docker_QnA.md](../../17_Q%26A/03_Docker_QnA.md)
 
 > [!NOTE]  
 > 🛠️ **PROCESS** — step-by-step, hands-on. The Dockerfile approach is in [03_Docker_Image_with_Dockerfile.md](03_Docker_Image_with_Dockerfile.md).
