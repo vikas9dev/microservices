@@ -31,6 +31,18 @@ if not "!ARGS!"=="" (
     set "SERVICES=!ARGS!"
 )
 
+rem Part 16: every service has peoplebank-bom as its parent, and accounts, loans and cards
+rem need the shared `common` jar. Install both into the local Maven repository (~/.m2) first.
+echo ==^> Installing peoplebank-bom (parent POM + common library)
+pushd "%PROJECT_ROOT%\peoplebank-bom"
+call mvn -q clean install
+if errorlevel 1 (
+    popd
+    echo ==^> Installing peoplebank-bom FAILED, no image was built
+    exit /b 1
+)
+popd
+
 set "ACTION=built"
 if "!PUSH!"=="1" set "ACTION=built and pushed"
 
@@ -43,12 +55,17 @@ exit /b %errorlevel%
 
 rem Reads the Jib <to><image> value straight out of the service's pom.xml so the image
 rem ref used for `docker push` can never drift out of sync with what was just built.
+rem From part 16 on the tag is ${image.tag}, set once in peoplebank-bom\pom.xml.
 rem Leaves the result in IMAGE_REF (read it with delayed expansion: !IMAGE_REF!).
 :image_ref
 set "IMAGE_REF="
+set "IMAGE_TAG="
 for /f "usebackq tokens=1,* delims=>" %%X in (`findstr /C:"<image>" "%PROJECT_ROOT%\%~1\pom.xml"`) do set "IMAGE_REF=%%Y"
 set "IMAGE_REF=%IMAGE_REF:</image>=%"
 set "IMAGE_REF=!IMAGE_REF:${project.artifactId}=%~1!"
+for /f "usebackq tokens=1,* delims=>" %%X in (`findstr /C:"<image.tag>" "%PROJECT_ROOT%\peoplebank-bom\pom.xml"`) do set "IMAGE_TAG=%%Y"
+set "IMAGE_TAG=%IMAGE_TAG:</image.tag>=%"
+set "IMAGE_REF=!IMAGE_REF:${image.tag}=%IMAGE_TAG%!"
 goto :eof
 
 :build_sequential

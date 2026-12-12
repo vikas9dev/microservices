@@ -1,6 +1,6 @@
 package com.knowprogram.accounts.exception;
 
-import com.knowprogram.accounts.dto.ErrorResponseDTO;
+import com.knowprogram.common.dto.ErrorResponseDto;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpHeaders;
@@ -52,38 +52,38 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(CustomerAlreadyExistsException.class)
-    public ResponseEntity<ErrorResponseDTO> handleCustomerAlreadyExistsException(
+    public ResponseEntity<ErrorResponseDto> handleCustomerAlreadyExistsException(
         CustomerAlreadyExistsException exception,
         WebRequest webRequest) {
-        ErrorResponseDTO errorResponseDTO = ErrorResponseDTO.builder()
+        ErrorResponseDto errorResponseDto = ErrorResponseDto.builder()
             .apiPath(webRequest.getDescription(false))
             .errorCode(HttpStatus.BAD_REQUEST)
             .errorMessage(exception.getMessage())
             .errorTime(LocalDateTime.now())
             .build();
-        return new ResponseEntity<>(errorResponseDTO, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(errorResponseDto, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ErrorResponseDTO> handleResourceNotFoundException(ResourceNotFoundException exception,
+    public ResponseEntity<ErrorResponseDto> handleResourceNotFoundException(ResourceNotFoundException exception,
         WebRequest webRequest) {
-        ErrorResponseDTO errorResponseDTO = ErrorResponseDTO.builder()
+        ErrorResponseDto errorResponseDto = ErrorResponseDto.builder()
             .apiPath(webRequest.getDescription(false))
             .errorCode(HttpStatus.NOT_FOUND)
             .errorMessage(exception.getMessage())
             .errorTime(LocalDateTime.now())
             .build();
-        return new ResponseEntity<>(errorResponseDTO, HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>(errorResponseDto, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponseDTO> handleGlobalException(Exception exception, WebRequest webRequest) {
-        ErrorResponseDTO errorResponseDTO = ErrorResponseDTO.builder()
+    public ResponseEntity<ErrorResponseDto> handleGlobalException(Exception exception, WebRequest webRequest) {
+        ErrorResponseDto errorResponseDto = ErrorResponseDto.builder()
             .apiPath(webRequest.getDescription(false))
             .errorCode(HttpStatus.INTERNAL_SERVER_ERROR)
             .errorMessage(exception.getMessage())
             .errorTime(LocalDateTime.now())
             .build();
-        return new ResponseEntity<>(errorResponseDTO, HttpStatus.INTERNAL_SERVER_ERROR);
+        return new ResponseEntity<>(errorResponseDto, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }

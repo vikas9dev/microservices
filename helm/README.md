@@ -44,7 +44,7 @@ Eureka is gone. In its place runs the
   the release namespace (`templates/rbac.yaml`). Without it the API answers 403 Forbidden.
 - Charts with `discoveryEnabled: true` (accounts, loans, cards, gatewayserver) get
   `SPRING_CLOUD_KUBERNETES_DISCOVERY_DISCOVERY_SERVER_URL` from `global.discoveryServerUrl`.
-  Their `s17` images use `spring-cloud-starter-kubernetes-discoveryclient`.
+  Their `s20` images use `spring-cloud-starter-kubernetes-discoveryclient`.
 - Service IDs are the Kubernetes Service names (`accounts`, `loans`, `cards`). The gateway
   routes go straight to `http://accounts:8080`, `http://loans:8090` and `http://cards:9000`,
   and the Kubernetes Service spreads the calls over the pods. accounts runs 2 pods to show this.
@@ -52,7 +52,7 @@ Eureka is gone. In its place runs the
 ## Before you start
 
 - Helm 3 or 4, a local cluster with LoadBalancer support on `localhost` (for example Docker
-  Desktop Kubernetes), and the `vikas9dev/<service>:s17` images on Docker Hub.
+  Desktop Kubernetes), and the `vikas9dev/<service>:s20` images on Docker Hub (build and push them with `./build-scripts/build-images.sh --push`).
 - Remove the objects of an older part first (`kubectl delete namespace peoplebank` for part 12,
   `helm uninstall peoplebank` for part 13) and stop Docker Compose. They use the same names and
   host ports.

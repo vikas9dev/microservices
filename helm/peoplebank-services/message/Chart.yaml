@@ -3,7 +3,7 @@ name: message
 description: "Message service: reads and sends Kafka events (no Service, nothing calls it over HTTP)"
 type: application
 version: 0.1.0
-appVersion: "s17"
+appVersion: "s20"
 
 dependencies:
   - name: peoplebank-common

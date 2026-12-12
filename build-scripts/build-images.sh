@@ -4,6 +4,7 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 LOG_DIR="${SCRIPT_DIR}/.build-logs"
+BOM_DIR="${PROJECT_ROOT}/peoplebank-bom"
 DEFAULT_SERVICES=(configserver accounts loans cards gatewayserver message)
 
 PARALLEL=false
@@ -37,10 +38,20 @@ fi
 
 # Reads the Jib `<to><image>` value straight out of the service's pom.xml so the image
 # ref used for `docker push` can never drift out of sync with what was just built.
+# From part 16 on the tag is `${image.tag}`, set once in peoplebank-bom/pom.xml.
 image_ref() {
-  local service="$1" raw
+  local service="$1" raw tag
   raw="$(grep -m1 -oE '<image>[^<]*</image>' "${PROJECT_ROOT}/${service}/pom.xml" | sed -E 's#</?image>##g')"
-  echo "${raw//\$\{project.artifactId\}/${service}}"
+  tag="$(grep -m1 -oE '<image.tag>[^<]*</image.tag>' "${BOM_DIR}/pom.xml" | sed -E 's#</?image.tag>##g')"
+  raw="${raw//\$\{project.artifactId\}/${service}}"
+  echo "${raw//\$\{image.tag\}/${tag}}"
+}
+
+# Part 16: every service has peoplebank-bom as its parent, and accounts, loans and cards
+# need the shared `common` jar. Install both into the local Maven repository (~/.m2) first.
+install_bom() {
+  echo "==> Installing peoplebank-bom (parent POM + common library)"
+  (cd "${BOM_DIR}" && mvn -q clean install)
 }
 
 build_service() {
@@ -53,6 +64,11 @@ build_service() {
     fi
   )
 }
+
+if ! install_bom; then
+  echo "==> Installing peoplebank-bom FAILED, no image was built"
+  exit 1
+fi
 
 ACTION="built"
 if [[ "$PUSH" == true ]]; then
