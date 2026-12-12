@@ -188,6 +188,9 @@ public class LoansController {
     })
     @GetMapping("/contact-info")
     public ResponseEntity<ContactDto> getContactInfo() {
+        logger.debug("Invoked Loans contact-info API");
+        // To see the gateway retry, throw new RuntimeException() here: the gateway
+        // calls this API 4 times (1 + 3 retries) before it gives up.
         return ResponseEntity
             .status(HttpStatus.OK)
             .body(contactDto);

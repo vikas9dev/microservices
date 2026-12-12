@@ -85,3 +85,34 @@ info:
 #  onCallSupport:
 #    - (555) 555-5555
 #    - (555) 555-5556
+
+# Circuit breaker for the HTTP service clients (groups "loans" and "cards").
+# Used by LoansFallback and CardsFallback.
+resilience4j.circuitbreaker:
+  configs:
+    default:
+      slidingWindowSize: 10                     # look at the last 10 calls
+      permittedNumberOfCallsInHalfOpenState: 2  # test calls allowed in HALF_OPEN
+      failureRateThreshold: 50                  # OPEN when 50% of those calls fail
+      waitDurationInOpenState: 10000            # stay OPEN for 10 s, then HALF_OPEN
+
+# Retry for @Retry methods (getBuildInfo).
+resilience4j.retry:
+  configs:
+    default:
+      maxAttempts: 3                    # first call + 2 retries
+      waitDuration: 500                 # wait 500 ms before the first retry
+      enableExponentialBackoff: true
+      exponentialBackoffMultiplier: 2   # 500 ms, then 1000 ms
+      ignoreExceptions:
+        - java.lang.NullPointerException  # a bug: retrying does not help
+      retryExceptions:
+        - java.util.concurrent.TimeoutException
+
+# Rate limiter for @RateLimiter methods (getJavaVersion).
+resilience4j.ratelimiter:
+  configs:
+    default:
+      timeoutDuration: 1000     # a call waits up to 1 s for a permission
+      limitRefreshPeriod: 5000  # permissions are renewed every 5 s
+      limitForPeriod: 1         # 1 permission per period

@@ -38,13 +38,17 @@ public class CustomerServiceImpl implements ICustomerService {
 
         ResponseEntity<LoansDto> loansDtoResponseEntity =
                 loansClient.fetchLoanDetails(correlationId, mobileNumber);
-        if (loansDtoResponseEntity.getBody() != null)
+        // null when LoansFallback answered (loans is down or its circuit breaker is OPEN).
+        if (loansDtoResponseEntity != null) {
             customerAllDetailsDto.setLoansDto(loansDtoResponseEntity.getBody());
+        }
 
         ResponseEntity<CardsDto> cardsDtoResponseEntity =
                 cardsClient.fetchCardDetails(correlationId, mobileNumber);
-        if (cardsDtoResponseEntity.getBody() != null)
+        // null when CardsFallback answered.
+        if (cardsDtoResponseEntity != null) {
             customerAllDetailsDto.setCardsDto(cardsDtoResponseEntity.getBody());
+        }
 
         return customerAllDetailsDto;
     }

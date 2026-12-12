@@ -3,7 +3,7 @@
 > [!NOTE]  
 > 📖 **CONCEPT + PROCESS** — the design patterns around an API gateway, then the steps to run the gateway in Docker Compose.  
 > ⬅️ Previous: [Cross-Cutting Concerns: Tracing](04_Cross_Cutting_Concerns_Tracing.md)  
-> ➡️ Next: Part 06 Resilience & Observability (coming soon)
+> ➡️ Next: [Why Resilience and the Circuit Breaker](../../07_resilience/10_resilience/01_Why_Resilience_and_Circuit_Breaker.md)
 
 > 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](../../17_Q%26A/08_API_Gateway_QnA.md)
 

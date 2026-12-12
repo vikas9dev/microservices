@@ -6,6 +6,8 @@ import com.knowprogram.accounts.dto.CustomerDTO;
 import com.knowprogram.accounts.dto.ErrorResponseDTO;
 import com.knowprogram.accounts.dto.ResponseDTO;
 import com.knowprogram.accounts.service.AccountService;
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
+import io.github.resilience4j.retry.annotation.Retry;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -14,6 +16,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
@@ -32,6 +36,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @EnableConfigurationProperties(AccountsContactDto.class)
 public class AccountsController {
+
+    private static final Logger logger = LoggerFactory.getLogger(AccountsController.class);
 
     private final AccountService accountService;
     private final Environment environment;
@@ -144,12 +150,26 @@ public class AccountsController {
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "HTTP Status 200 - OK")
     })
+    // Retry: up to 3 attempts (see resilience4j.retry in application.yml). If every attempt
+    // fails, getBuildInfoFallback() answers instead of an error.
+    @Retry(name = "getBuildInfo", fallbackMethod = "getBuildInfoFallback")
     @GetMapping("/build-info")
     public ResponseEntity<String> getBuildVersion() {
+        logger.debug("getBuildVersion() method invoked");
+        // To see the retry: add "throws TimeoutException" and throw new TimeoutException() here.
+        // A NullPointerException is not retried (ignoreExceptions), but the fallback still runs.
         return ResponseEntity
             .status(HttpStatus.OK)
             // Old code: .body(buildVersion);
             .body(environment.getProperty("build.version", "unknown"));
+    }
+
+    // Same return type as getBuildVersion(), plus a Throwable parameter for the cause.
+    public ResponseEntity<String> getBuildInfoFallback(Throwable throwable) {
+        logger.debug("getBuildInfoFallback() method invoked");
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body("0.9");
     }
 
     @Operation(
@@ -159,11 +179,20 @@ public class AccountsController {
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "HTTP Status 200 - OK")
     })
+    // Rate limiter: 1 call per 5 seconds (see resilience4j.ratelimiter in application.yml).
+    // A call over the limit waits up to 1 second, then gets getJavaVersionFallback().
+    @RateLimiter(name = "getJavaVersion", fallbackMethod = "getJavaVersionFallback")
     @GetMapping("/java-version")
     public ResponseEntity<String> getJavaVersion() {
         return ResponseEntity
             .status(HttpStatus.OK)
             .body(environment.getProperty("JAVA_HOME"));
+    }
+
+    public ResponseEntity<String> getJavaVersionFallback(Throwable throwable) {
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body("Java 25");
     }
 
     @Operation(

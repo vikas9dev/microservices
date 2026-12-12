@@ -1,6 +1,22 @@
 services:
+    # Redis keeps the gateway's rate limiter buckets (RedisRateLimiter on the cards route).
+    redis:
+        image: redis:8
+        container_name: redis
+        ports:
+            - "6379:6379"
+        healthcheck:
+            test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 10s
+        extends:
+            file: common-config.yml
+            service: network-deploy-service
+
     configserver:
-        image: "vikas9dev/configserver:${IMAGE_TAG:-s9}"
+        image: "vikas9dev/configserver:${IMAGE_TAG:-s10}"
         container_name: configserver-ms
         ports:
             - "8071:8071"
@@ -16,7 +32,7 @@ services:
             service: microservice-base-config
 
     eurekaserver:
-        image: "vikas9dev/eurekaserver:${IMAGE_TAG:-s9}"
+        image: "vikas9dev/eurekaserver:${IMAGE_TAG:-s10}"
         container_name: eurekaserver-ms
         ports:
             - "8070:8070"
@@ -37,7 +53,7 @@ services:
             service: microservice-configserver-config
 
     accounts:
-        image: "vikas9dev/accounts:${IMAGE_TAG:-s9}"
+        image: "vikas9dev/accounts:${IMAGE_TAG:-s10}"
         container_name: accounts-ms
         ports:
             - "8080:8080"
@@ -60,7 +76,7 @@ services:
             service: microservice-eureka-config
 
     loans:
-        image: "vikas9dev/loans:${IMAGE_TAG:-s9}"
+        image: "vikas9dev/loans:${IMAGE_TAG:-s10}"
         container_name: loans-ms
         ports:
             - "8090:8090"
@@ -83,7 +99,7 @@ services:
             service: microservice-eureka-config
 
 #    loans1:
-#      image: "vikas9dev/loans:${IMAGE_TAG:-s9}"
+#      image: "vikas9dev/loans:${IMAGE_TAG:-s10}"
 #      container_name: loans-ms1
 #      ports:
 #        - "8091:8090"
@@ -99,7 +115,7 @@ services:
 #        service: microservice-eureka-config
 
     cards:
-        image: "vikas9dev/cards:${IMAGE_TAG:-s9}"
+        image: "vikas9dev/cards:${IMAGE_TAG:-s10}"
         container_name: cards-ms
         ports:
             - "9000:9000"
@@ -122,7 +138,7 @@ services:
             service: microservice-eureka-config
 
     gatewayserver:
-        image: "vikas9dev/gatewayserver:${IMAGE_TAG:-s9}"
+        image: "vikas9dev/gatewayserver:${IMAGE_TAG:-s10}"
         container_name: gatewayserver-ms
         ports:
             - "8072:8072"
@@ -133,8 +149,14 @@ services:
                 condition: service_healthy
             cards:
                 condition: service_healthy
+            redis:
+                condition: service_healthy
         environment:
             SPRING_APPLICATION_NAME: "gatewayserver"
+            SPRING_DATA_REDIS_CONNECT-TIMEOUT: 2s
+            SPRING_DATA_REDIS_HOST: redis
+            SPRING_DATA_REDIS_PORT: 6379
+            SPRING_DATA_REDIS_TIMEOUT: 1s
         extends:
             file: common-config.yml
             service: microservice-eureka-config

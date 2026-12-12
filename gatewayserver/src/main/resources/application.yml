@@ -13,6 +13,18 @@ spring:
               # /peoplebank/<service>/** routes in GatewayserverApplication stay.
               enabled: false
               lowerCaseServiceId: true
+          # HTTP timeouts for every route. Without them, a slow service keeps the
+          # gateway thread waiting with no limit.
+          httpclient:
+            connect-timeout: 1000   # ms to open the connection
+            response-timeout: 10s   # max wait for the response
+  # Redis stores the rate limiter buckets (RedisRateLimiter on the cards route).
+  data:
+    redis:
+      connect-timeout: 2s
+      host: localhost
+      port: 6379
+      timeout: 1s
 
 management:
   endpoints:
@@ -37,3 +49,22 @@ logging:
     com:
       knowprogram:
         gatewayserver: DEBUG
+
+# Default for every circuit breaker in the gateway (accountsCircuitBreaker).
+# Keep these settings in YAML only. The course also adds a Java Customizer bean with
+# CircuitBreakerConfig.ofDefaults(); that bean replaces these values with the Resilience4j
+# defaults (100 calls before a failure rate exists), so the breaker never opens in a demo.
+resilience4j.circuitbreaker:
+  configs:
+    default:
+      slidingWindowSize: 10                     # look at the last 10 calls
+      permittedNumberOfCallsInHalfOpenState: 2  # test calls allowed in HALF_OPEN
+      failureRateThreshold: 50                  # OPEN when 50% of those calls fail
+      waitDurationInOpenState: 10000            # stay OPEN for 10 s, then HALF_OPEN
+
+# Time limit for every gateway circuit breaker: a call slower than 4 s counts as a
+# failure and goes to the fallback (/contactSupport for accounts).
+resilience4j.timelimiter:
+  configs:
+    default:
+      timeoutDuration: 4s
