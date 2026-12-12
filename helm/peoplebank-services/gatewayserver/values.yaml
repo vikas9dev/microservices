@@ -11,8 +11,8 @@ replicaCount: 1
 
 image:
   repository: vikas9dev/gatewayserver
-  tag: s14
-  # The s14 tag is rebuilt under the same name, so check Docker Hub for a newer image on every
+  tag: s17
+  # The s17 tag is rebuilt under the same name, so check Docker Hub for a newer image on every
   # start. Images built only on your machine (no --push) need IfNotPresent instead.
   pullPolicy: Always
 
@@ -26,7 +26,7 @@ service:
 # Which shared ConfigMap values this service gets as environment variables.
 profileEnabled: true
 configImportEnabled: true
-eurekaEnabled: true
+discoveryEnabled: true
 jwkEnabled: true
 redisEnabled: true
 kafkaEnabled: false

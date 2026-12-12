@@ -1,8 +1,0 @@
-# One namespace for the whole PeopleBank app. Every other object in this folder lives in it,
-# so `kubectl delete namespace peoplebank` removes everything in one step.
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: peoplebank
-  labels:
-    app.kubernetes.io/part-of: peoplebank

@@ -19,7 +19,10 @@ global:
   # the base files (accounts.yml, ...). values/values-qa.yaml sets qa, values-prod.yaml prod.
   springProfilesActive: default
   springConfigImport: "configserver:http://configserver:8071/"
-  eurekaServiceUrl: "http://eurekaserver:8070/eureka/"
+  # Spring Cloud Kubernetes discovery server (replaces Eureka from part 14). Services with
+  # discoveryEnabled: true get it as spring.cloud.kubernetes.discovery.discovery-server-url.
+  # Host = the discoveryserver chart's serviceName, port = its Service port (80).
+  discoveryServerUrl: "http://spring-cloud-kubernetes-discoveryserver:80"
   # The keycloak Service listens on 7080 (and sends it to the pod's 8080), so inside the
   # cluster the gateway uses keycloak:7080. In Docker Compose it was keycloak:8080.
   jwkSetUri: "http://keycloak:7080/realms/master/protocol/openid-connect/certs"
@@ -38,7 +41,7 @@ global:
 namespace:
   create: true
 
-# Keycloak admin login: the same DEV-ONLY defaults as docker-compose/compose.yml.
+# Keycloak admin login: the same DEV-ONLY defaults as the Docker Compose file (parts 09-13).
 # Override them on the command line (--set secrets.keycloakAdminPassword=...) for anything real.
 secrets:
   keycloakAdminUsername: admin

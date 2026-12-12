@@ -3,7 +3,7 @@
 > [!NOTE]
 > 📖 **PROCESS** — step-by-step, hands-on.  
 > ⬅️ Previous: [Service Charts and the Umbrella Chart](03_Service_Charts_and_the_Umbrella_Chart.md)  
-> ➡️ Next: Part 14 Server-Side Service Discovery and Load Balancing (coming soon)
+> ➡️ Next: [Server-Side Discovery with Spring Cloud Kubernetes](../../14_server_side_service_discovery_and_load_balancing/17_kubernetes_service_discovery/01_Server_Side_Discovery_with_Spring_Cloud_Kubernetes.md)
 
 > 💡 **No file in the repo changes in this note.** The upgrade demo edits `helm/peoplebank-services/gatewayserver/values.yaml` for a short time and then puts it back. The committed file keeps `tag: s14`.
 
