@@ -437,7 +437,7 @@ The prefix only tells the gateway **which service** gets the request. The servic
 
 Now send requests to the gateway (8072) instead of to the services.
 
-> 💡 The repo's Postman collection has no gateway requests yet. Copy an existing accounts request and change the URL as below.
+> 💡 The repo's Postman collection (`Microservices.postman_collection.json`) has a **Gateway Server** folder with every request in this chapter. It uses the variable `{{gateway-server}}` = `http://localhost:8072`. The requests below are in its **Default Routes (upper case)** sub-folder.
 
 ### Step 1 — Create an account through the gateway
 

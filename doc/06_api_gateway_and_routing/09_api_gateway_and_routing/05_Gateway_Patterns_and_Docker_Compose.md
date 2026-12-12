@@ -32,6 +32,38 @@ An **API gateway** is one entry point in front of all the microservices. Every c
 
 In this chapter we built one with Spring Cloud Gateway. It is the `gatewayserver` on port **8072**.
 
+```mermaid
+flowchart LR
+    subgraph CA["Client apps (outside)"]
+        WEB["Web app"]
+        MOB["Mobile app"]
+    end
+
+    subgraph MS["Microservices (inside)"]
+        GW["API Gateway<br/>gatewayserver 8072"]
+        ACC["accounts"] --> DBA[("DB")]
+        LOA["loans"] --> DBL[("DB")]
+        CAR["cards"] --> DBC[("DB")]
+    end
+
+    WEB --> GW
+    MOB --> GW
+    GW --> ACC
+    GW --> LOA
+    GW --> CAR
+
+    classDef client fill:#7C3AED,stroke:#7C3AED,color:#fff
+    classDef gw fill:#2563EB,stroke:#2563EB,color:#fff
+    classDef svc fill:#059669,stroke:#059669,color:#fff
+    classDef db fill:#D97706,stroke:#D97706,color:#fff
+    class WEB,MOB client
+    class GW gw
+    class ACC,LOA,CAR svc
+    class DBA,DBL,DBC db
+```
+
+The clients see only the gateway. The services and their databases stay inside. Each service owns its own database. In this design, clients never call a service or a database directly. (Today our services still accept direct calls on 8080, 8090 and 9000. The security chapter blocks those direct calls.)
+
 | Without a gateway | With a gateway |
 |---|---|
 | The client knows the address of every service (8080, 8090, 9000) | The client knows **one** address: `http://localhost:8072` |
