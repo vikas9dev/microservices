@@ -12,7 +12,7 @@ The course's own code is at <https://github.com/eazybytes/microservices>. Check 
 |---|---|
 | `accounts/`, `loans/`, `cards/` | Three Spring Boot microservices (one Maven project each) |
 | `doc/` | Course notes, one folder per course part (`01_foundations/`, `02_containers_and_cloud_native/`, …) |
-| `doc/10_Q&A/` | Interview Q&A, one file per course section. Follow [`doc/10_Q&A/CLAUDE.md`](doc/10_Q%26A/CLAUDE.md) |
+| `doc/17_Q&A/` | Interview Q&A, one file per course section. Follow [`doc/17_Q&A/CLAUDE.md`](doc/17_Q%26A/CLAUDE.md) |
 | `.github/workflows/` | CI — currently the forward-merge workflow (see §3) |
 | `captions/` | Local lecture transcripts. **Gitignored — never commit them** |
 
