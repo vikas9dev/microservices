@@ -2,7 +2,7 @@ server:
   port: 9000
 spring:
   application:
-    name: cards
+    name: cards # same name should be used in config-server application, YML files names.
   datasource:
     driver-class-name: org.h2.Driver
     url: jdbc:h2:mem:testdb
@@ -15,27 +15,38 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
-#  profiles:
-#    active: prod
+  profiles:
+    active: prod
+  # config server details
   config:
+    # config server url
     import: "optional:configserver:http://localhost:8071/"
 
-eureka:
-  instance:
-    preferIpAddress: true
-  client:
-    fetchRegistry: true
-    registerWithEureka: true
-    serviceUrl:
-      defaultZone: http://localhost:8070/eureka/
-
-info:
-  app:
-    name: cards
-    description: PeopleBank Cards Application
-    version: 1.0.0
-
 management:
+  # Observability: send traces, logs and metrics to the OTLP endpoint (grafana-lgtm, port 4318).
+  opentelemetry:
+    resource-attributes:
+      service.name: ${spring.application.name}
+      deployment.environment: "development"
+    logging:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/logs
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
+  tracing:
+    sampling:
+      probability: 1.0   # trace every request (fine for learning, too much for prod)
+  otlp:
+    metrics:
+      export:
+        url: http://localhost:4318/v1/metrics
+        step: 10s
+  metrics:
+    tags:
+      application: ${spring.application.name}
   endpoints:
     web:
       exposure:
@@ -51,19 +62,37 @@ management:
       probes:
         enabled: true
     shutdown:
-      enabled: true
+      access: unrestricted
   info:
     env:
       enabled: true
-  metrics:
-    tags:
-      application: ${spring.application.name}
 
-# define it at the root level also
-endpoints:
-  shutdown:
-    enabled: true
+eureka:
+  instance:
+    preferIpAddress: true
+  client:
+    fetchRegistry: true
+    registerWithEureka: true
+    serviceUrl:
+      defaultZone: http://localhost:8070/eureka/
 
 logging:
+  pattern:
+    console: ${CONSOLE_LOG_PATTERN:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) %magenta([traceId=%X{traceId:-},spanId=%X{spanId:-}]) - %cyan(%msg%n)}
   level:
-    com.knowprogram.cards: DEBUG
+    com:
+      knowprogram:
+        cards: DEBUG
+
+info:
+  app:
+    name: cards
+    description: PeopleBank Cards Application
+    version: 1.0.0
+
+# Bulkhead for @Bulkhead methods (getBuildInfo).
+resilience4j.bulkhead:
+  configs:
+    default:
+      maxConcurrentCalls: 2  # at most 2 calls at the same time
+      maxWaitDuration: 1     # a 3rd call waits only 1 ms, then gets the fallback

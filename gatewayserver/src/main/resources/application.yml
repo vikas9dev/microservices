@@ -1,20 +1,27 @@
 spring:
+  # Copy the trace context (traceId, spanId) across Reactor threads, so logs keep the traceId.
+  reactor:
+    context-propagation: auto
   application:
-    name: gatewayserver
+    name: "gatewayserver"
   config:
     import: "optional:configserver:http://localhost:8071/"
   cloud:
     gateway:
-      discovery:
-        locator:
-          # enabled: true
-          # disable default url
-          enabled: false
-          # add the below property to accept service name only with lowercase letters
-          lowerCaseServiceId: true
-      httpclient:
-        connection-timeout: 1000 # Time to establish connection (in ms)
-        response-timeout: 10s # Max time to wait for a response
+      server:
+        webflux:
+          discovery:
+            locator:
+              # false: no default /<service>/** routes from Eureka. Only the custom
+              # /peoplebank/<service>/** routes in GatewayserverApplication stay.
+              enabled: false
+              lowerCaseServiceId: true
+          # HTTP timeouts for every route. Without them, a slow service keeps the
+          # gateway thread waiting with no limit.
+          httpclient:
+            connect-timeout: 1000   # ms to open the connection
+            response-timeout: 10s   # max wait for the response
+  # Redis stores the rate limiter buckets (RedisRateLimiter on the cards route).
   data:
     redis:
       connect-timeout: 2s
@@ -23,35 +30,70 @@ spring:
       timeout: 1s
 
 management:
+  # Observability: send traces, logs and metrics to the OTLP endpoint (grafana-lgtm, port 4318).
+  opentelemetry:
+    resource-attributes:
+      service.name: ${spring.application.name}
+      deployment.environment: "development"
+    logging:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/logs
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
+  tracing:
+    sampling:
+      probability: 1.0   # trace every request (fine for learning, too much for prod)
+  otlp:
+    metrics:
+      export:
+        url: http://localhost:4318/v1/metrics
+        step: 10s
+  metrics:
+    tags:
+      application: ${spring.application.name}
   endpoints:
     web:
       exposure:
         include: "*"
-  # add gateway endpoint
   endpoint:
     gateway:
-      enabled: true
+      access: unrestricted
   info:
     env:
       enabled: true
-  metrics:
-    tags:
-      application: ${spring.application.name}
 
 info:
   app:
-    name: gatewayserver
-    version: 1.0.0
-    description: PeopleBank Gateway Server Application
+    name: "gatewayserver"
+    description: "PeopleBank Gateway Server Application"
+    version: "1.0.0"
 
 logging:
+  pattern:
+    console: ${CONSOLE_LOG_PATTERN:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) %magenta([traceId=%X{traceId:-},spanId=%X{spanId:-}]) - %cyan(%msg%n)}
   level:
-    com.peoplebank.gatewayserver: debug
+    com:
+      knowprogram:
+        gatewayserver: DEBUG
 
+# Default for every circuit breaker in the gateway (accountsCircuitBreaker).
+# Keep these settings in YAML only. The course also adds a Java Customizer bean with
+# CircuitBreakerConfig.ofDefaults(); that bean replaces these values with the Resilience4j
+# defaults (100 calls before a failure rate exists), so the breaker never opens in a demo.
 resilience4j.circuitbreaker:
   configs:
     default:
-      slidingWindowSize: 10
-      permittedNumberOfCallsInHalfOpenState: 2
-      failureRateThreshold: 50
-      waitDurationInOpenState: 10000
+      slidingWindowSize: 10                     # look at the last 10 calls
+      permittedNumberOfCallsInHalfOpenState: 2  # test calls allowed in HALF_OPEN
+      failureRateThreshold: 50                  # OPEN when 50% of those calls fail
+      waitDurationInOpenState: 10000            # stay OPEN for 10 s, then HALF_OPEN
+
+# Time limit for every gateway circuit breaker: a call slower than 4 s counts as a
+# failure and goes to the fallback (/contactSupport for accounts).
+resilience4j.timelimiter:
+  configs:
+    default:
+      timeoutDuration: 4s
