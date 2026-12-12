@@ -21,6 +21,13 @@ spring:
           httpclient:
             connect-timeout: 1000   # ms to open the connection
             response-timeout: 10s   # max wait for the response
+  # Security: the gateway is an OAuth2 resource server. It downloads Keycloak's public keys
+  # (the JWK set) from this URL and uses them to check the signature of each JWT access token.
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: "http://localhost:7080/realms/master/protocol/openid-connect/certs"
   # Redis stores the rate limiter buckets (RedisRateLimiter on the cards route).
   data:
     redis:
