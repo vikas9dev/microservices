@@ -3,7 +3,7 @@
 > [!NOTE]
 > 🛠️ **PROCESS** — step-by-step, hands-on. The config server setup is in [02_Spring_Cloud_Config_Server.md](02_Spring_Cloud_Config_Server.md).
 
-> 📝 Revision questions for this chapter: [05_Config_Management_QnA.md](../../10_Q%26A/05_Config_Management_QnA.md)
+> 📝 Revision questions for this chapter: [05_Config_Management_QnA.md](../../17_Q%26A/05_Config_Management_QnA.md)
 
 ## Contents
 

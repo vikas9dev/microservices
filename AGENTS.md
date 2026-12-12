@@ -15,7 +15,7 @@ The course's own code is at <https://github.com/eazybytes/microservices>. Check 
 | `docker-compose/` | One `compose.yml` + `common-config.yml`; env files pick the profile: `.env` (default), `qa.env`, `prod.env` (from part 03 on) |
 | `build-scripts/` | `build-images.sh` / `.cmd`: build (and push) all Jib images in one command (from part 03 on) |
 | `doc/` | Course notes, one folder per course part (`01_foundations/`, `02_containers_and_cloud_native/`, …) |
-| `doc/10_Q&A/` | Interview Q&A, one file per course section. Follow [`doc/10_Q&A/CLAUDE.md`](doc/10_Q%26A/CLAUDE.md) |
+| `doc/17_Q&A/` | Interview Q&A, one file per course section. Follow [`doc/17_Q&A/CLAUDE.md`](doc/17_Q%26A/CLAUDE.md) |
 | `.github/workflows/` | CI — currently the forward-merge workflow (see §3) |
 | `captions/` | Local lecture transcripts. **Gitignored — never commit them** |
 

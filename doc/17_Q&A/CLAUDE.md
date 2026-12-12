@@ -1,4 +1,4 @@
-# 10_Q&A — Directory Guide
+# 17_Q&A — Directory Guide
 
 This folder holds the **interview Q&A for every section of the microservices course**. Use one file per course section, named `NN_<Topic>_QnA.md`:
 
