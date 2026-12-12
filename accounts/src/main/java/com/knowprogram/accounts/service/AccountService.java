@@ -2,6 +2,7 @@ package com.knowprogram.accounts.service;
 
 import com.knowprogram.accounts.constants.AccountConstants;
 import com.knowprogram.accounts.dto.AccountDTO;
+import com.knowprogram.accounts.dto.AccountsMsgDto;
 import com.knowprogram.accounts.dto.CustomerDTO;
 import com.knowprogram.accounts.entity.Account;
 import com.knowprogram.accounts.entity.Customer;
@@ -14,6 +15,7 @@ import com.knowprogram.accounts.repository.CustomerRepository;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -35,6 +37,9 @@ public class AccountService {
     // It goes to Prometheus (Mimir) over OTLP, so Grafana can chart how many accounts change.
     private final MeterRegistry meterRegistry;
 
+    // Publishes events to a Spring Cloud Stream output binding from normal (non-function) code.
+    private final StreamBridge streamBridge;
+
     /**
      * @param customerDTO
      */
@@ -51,6 +56,19 @@ public class AccountService {
         logger.debug("Created new account with accountNumber: {} for customerId: {}",
             newAccount.getAccountNumber(), savedCustomer.getCustomerId());
         meterRegistry.counter("accounts.operations", "operation", "created").increment();
+        sendCommunication(newAccount, savedCustomer);
+    }
+
+    // Asks the message service to send the welcome email and SMS. The call is asynchronous:
+    // the account is already saved, and the message service may run later.
+    private void sendCommunication(Account account, Customer customer) {
+        var accountsMsgDto = new AccountsMsgDto(account.getAccountNumber(),
+            customer.getName(),
+            customer.getEmail(),
+            customer.getMobileNumber());
+        logger.info("Sending communication request for the details: {}", accountsMsgDto);
+        boolean result = streamBridge.send("sendCommunication-out-0", accountsMsgDto);
+        logger.info("Is the communication request successfully triggered? {}", result);
     }
 
     private Account createNewAccount(Customer customer) {
@@ -114,5 +132,27 @@ public class AccountService {
         logger.debug("Deleted account and customer records for customerId: {}", customer.getCustomerId());
         meterRegistry.counter("accounts.operations", "operation", "deleted").increment();
         return true;
+    }
+
+    /**
+     * Marks that the email and SMS for this account were sent.
+     * Called by the updateCommunication consumer when the message service replies.
+     *
+     * @param accountNumber the account to update
+     * @return true if the account was updated
+     */
+    public boolean updateCommunicationStatus(Long accountNumber) {
+        boolean isUpdated = false;
+        if (accountNumber != null) {
+            Account account = accountRepository.findById(accountNumber)
+                .orElseThrow(() -> new ResourceNotFoundException("Account",
+                    "accountNumber",
+                    String.valueOf(accountNumber)));
+            account.setCommunicationSw(true);
+            accountRepository.save(account);
+            logger.debug("Communication status updated for accountNumber: {}", accountNumber);
+            isUpdated = true;
+        }
+        return isUpdated;
     }
 }

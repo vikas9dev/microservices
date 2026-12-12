@@ -32,6 +32,27 @@ spring:
       cards:
         base-url: lb://cards
 
+  # Event-driven messaging with Spring Cloud Stream on RabbitMQ.
+  cloud:
+    function:
+      # The consumer bean that Spring Cloud Stream binds to an input (see AccountsFunctions).
+      definition: updateCommunication
+    stream:
+      bindings:
+        # Input: the message service publishes the account number here after it sends the email and SMS.
+        updateCommunication-in-0:
+          destination: communication-sent
+          group: ${spring.application.name}  # durable queue "communication-sent.accounts"
+        # Output: AccountService publishes a new-account event here with StreamBridge.
+        sendCommunication-out-0:
+          destination: send-communication
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    connection-timeout: 10s
+
 management:
   # Observability: send traces, logs and metrics to the OTLP endpoint (grafana-lgtm, port 4318).
   opentelemetry:
