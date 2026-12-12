@@ -745,11 +745,11 @@ public class AccountService {
 > * Spring proxies **classes** (CGLIB), so `@Transactional` and AOP work without an interface.
 > * Mockito mocks **classes**, so tests do not need one either.
 >
-> Add an interface only when there is real variation — a second implementation, an external provider you may swap, or a module boundary. In IntelliJ it is one step later: **Refactor → Extract Interface**. See [the Q&A file](../../10_Q%26A/01_Building_MS_QnA.md), *"Is a service interface needed with only one implementation?"*.
+> Add an interface only when there is real variation — a second implementation, an external provider you may swap, or a module boundary. In IntelliJ it is one step later: **Refactor → Extract Interface**. See [the Q&A file](../../12_Q%26A/01_Building_MS_QnA.md), *"Is a service interface needed with only one implementation?"*.
 
 > 💡 We use Lombok's `@RequiredArgsConstructor` for constructor injection: it creates a constructor for the `private final` fields only. If only one constructor exists, Spring auto-wires it — no `@Autowired` needed.
 >
-> ⚠️ The course uses `@AllArgsConstructor` here. Avoid it for injection: it turns **every** field into a constructor parameter, so adding a plain field like `private int retryCount = 3;` makes Spring look for an `int` bean and **startup fails**. Keep `@AllArgsConstructor` for entities and DTOs. See [the Q&A file](../../10_Q%26A/01_Building_MS_QnA.md), *"`@AllArgsConstructor` or `@RequiredArgsConstructor` for injection?"*.
+> ⚠️ The course uses `@AllArgsConstructor` here. Avoid it for injection: it turns **every** field into a constructor parameter, so adding a plain field like `private int retryCount = 3;` makes Spring look for an `int` bean and **startup fails**. Keep `@AllArgsConstructor` for entities and DTOs. See [the Q&A file](../../12_Q%26A/01_Building_MS_QnA.md), *"`@AllArgsConstructor` or `@RequiredArgsConstructor` for injection?"*.
 
 ### 🔄 Step 5: Mapping DTOs to Entities
 

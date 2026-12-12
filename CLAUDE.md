@@ -4,4 +4,4 @@ All project instructions live in [AGENTS.md](AGENTS.md), shared with other AI to
 
 @AGENTS.md
 
-Folder-specific rules: [`doc/10_Q&A/CLAUDE.md`](doc/10_Q%26A/CLAUDE.md) for the interview Q&A files.
+Folder-specific rules: [`doc/12_Q&A/CLAUDE.md`](doc/12_Q%26A/CLAUDE.md) for the interview Q&A files.
