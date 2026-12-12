@@ -2,7 +2,7 @@ server:
   port: 9000
 spring:
   application:
-    name: cards
+    name: cards # same name should be used in config-server application, YML files names.
   datasource:
     driver-class-name: org.h2.Driver
     url: jdbc:h2:mem:testdb
@@ -15,25 +15,12 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
-#  profiles:
-#    active: prod
+  profiles:
+    active: prod
+  # config server details
   config:
+    # config server url
     import: "optional:configserver:http://localhost:8071/"
-
-eureka:
-  instance:
-    preferIpAddress: true
-  client:
-    fetchRegistry: true
-    registerWithEureka: true
-    serviceUrl:
-      defaultZone: http://localhost:8070/eureka/
-
-info:
-  app:
-    name: cards
-    description: PeopleBank Cards Application
-    version: 1.0.0
 
 management:
   endpoints:
@@ -51,16 +38,28 @@ management:
       probes:
         enabled: true
     shutdown:
-      enabled: true
+      access: unrestricted
   info:
     env:
       enabled: true
 
-# define it at the root level also
-endpoints:
-  shutdown:
-    enabled: true
+eureka:
+  instance:
+    preferIpAddress: true
+  client:
+    fetchRegistry: true
+    registerWithEureka: true
+    serviceUrl:
+      defaultZone: http://localhost:8070/eureka/
 
 logging:
   level:
-    com.knowprogram.cards: DEBUG
+    com:
+      knowprogram:
+        cards: DEBUG
+
+info:
+  app:
+    name: cards
+    description: PeopleBank Cards Application
+    version: 1.0.0

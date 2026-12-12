@@ -1,37 +1,39 @@
 spring:
   application:
-    name: gatewayserver
+    name: "gatewayserver"
   config:
     import: "optional:configserver:http://localhost:8071/"
   cloud:
     gateway:
-      discovery:
-        locator:
-          # enabled: true
-          # disable default url
-          enabled: false
-          # add the below property to accept service name only with lowercase letters
-          lowerCaseServiceId: true
+      server:
+        webflux:
+          discovery:
+            locator:
+              # false: no default /<service>/** routes from Eureka. Only the custom
+              # /peoplebank/<service>/** routes in GatewayserverApplication stay.
+              enabled: false
+              lowerCaseServiceId: true
 
 management:
   endpoints:
     web:
       exposure:
         include: "*"
-  # add gateway endpoint
   endpoint:
     gateway:
-      enabled: true
+      access: unrestricted
   info:
     env:
       enabled: true
 
 info:
   app:
-    name: gatewayserver
-    version: 1.0.0
-    description: PeopleBank Gateway Server Application
+    name: "gatewayserver"
+    description: "PeopleBank Gateway Server Application"
+    version: "1.0.0"
 
 logging:
   level:
-    com.peoplebank.gatewayserver: debug
+    com:
+      knowprogram:
+        gatewayserver: DEBUG

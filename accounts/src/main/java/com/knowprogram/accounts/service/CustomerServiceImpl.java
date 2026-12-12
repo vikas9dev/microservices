@@ -1,7 +1,5 @@
 package com.knowprogram.accounts.service;
 
-import com.knowprogram.accounts.client.CardsFeignClient;
-import com.knowprogram.accounts.client.LoansFeignClient;
 import com.knowprogram.accounts.dto.AccountDTO;
 import com.knowprogram.accounts.dto.CardsDto;
 import com.knowprogram.accounts.dto.CustomerAllDetailsDto;
@@ -13,6 +11,8 @@ import com.knowprogram.accounts.mapper.AccountMapper;
 import com.knowprogram.accounts.mapper.CustomerMapper;
 import com.knowprogram.accounts.repository.AccountRepository;
 import com.knowprogram.accounts.repository.CustomerRepository;
+import com.knowprogram.accounts.service.client.CardsClient;
+import com.knowprogram.accounts.service.client.LoansClient;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -22,8 +22,8 @@ import org.springframework.stereotype.Service;
 public class CustomerServiceImpl implements ICustomerService {
     private AccountRepository accountRepository;
     private CustomerRepository customerRepository;
-    private LoansFeignClient loansFeignClient;
-    private CardsFeignClient cardsFeignClient;
+    private LoansClient loansClient;
+    private CardsClient cardsClient;
 
     @Override
     public CustomerAllDetailsDto fetchCustomerDetails(String mobileNumber, String correlationId) {
@@ -36,13 +36,13 @@ public class CustomerServiceImpl implements ICustomerService {
                 new CustomerAllDetailsDto());
         customerAllDetailsDto.setAccountDTO(AccountMapper.mapToAccountDTO(account, new AccountDTO()));
 
-        ResponseEntity<LoansDto> loansDtoResponseEntity = loansFeignClient.fetchLoanDetails(correlationId,
-                mobileNumber);
+        ResponseEntity<LoansDto> loansDtoResponseEntity =
+                loansClient.fetchLoanDetails(correlationId, mobileNumber);
         if (loansDtoResponseEntity.getBody() != null)
             customerAllDetailsDto.setLoansDto(loansDtoResponseEntity.getBody());
 
-        ResponseEntity<CardsDto> cardsDtoResponseEntity = cardsFeignClient.fetchCardDetails(correlationId,
-                mobileNumber);
+        ResponseEntity<CardsDto> cardsDtoResponseEntity =
+                cardsClient.fetchCardDetails(correlationId, mobileNumber);
         if (cardsDtoResponseEntity.getBody() != null)
             customerAllDetailsDto.setCardsDto(cardsDtoResponseEntity.getBody());
 
