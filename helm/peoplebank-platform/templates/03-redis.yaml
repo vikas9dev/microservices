@@ -1,0 +1,54 @@
+# Redis keeps the gateway's rate limiter buckets (RedisRateLimiter on the cards route).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis-deployment
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "peoplebank.labels" (dict "ctx" $ "name" "redis") | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        {{- include "peoplebank.podLabels" (dict "ctx" $ "name" "redis") | nindent 8 }}
+    spec:
+      containers:
+        - name: redis
+          image: {{ .Values.redis.image | quote }}
+          ports:
+            - name: redis
+              containerPort: 6379
+          resources:
+            {{- toYaml .Values.redis.resources | nindent 12 }}
+          # Redis has no HTTP endpoint, so the probes only check that the port accepts a connection.
+          readinessProbe:
+            tcpSocket:
+              port: 6379
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 6379
+            initialDelaySeconds: 10
+            periodSeconds: 15
+---
+# ClusterIP: only the gateway uses Redis.
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "peoplebank.labels" (dict "ctx" $ "name" "redis") | nindent 4 }}
+spec:
+  selector:
+    app: redis
+  type: ClusterIP
+  ports:
+    - name: redis
+      protocol: TCP
+      port: 6379
+      targetPort: 6379

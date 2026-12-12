@@ -1,0 +1,41 @@
+apiVersion: v2
+name: peoplebank-platform
+description: Umbrella chart that installs the whole PeopleBank stack (infrastructure and all microservices) in one release
+type: application
+version: 0.1.0
+appVersion: "s17"
+
+# Paths are relative to this folder. Run `helm dependency build` in each service chart
+# first, then here (see ../README.md).
+dependencies:
+  - name: peoplebank-common
+    version: 0.1.0
+    repository: "file://../peoplebank-common"
+
+  - name: configserver
+    version: 0.1.0
+    repository: "file://../peoplebank-services/configserver"
+
+  - name: discoveryserver
+    version: 0.1.0
+    repository: "file://../peoplebank-services/discoveryserver"
+
+  - name: accounts
+    version: 0.1.0
+    repository: "file://../peoplebank-services/accounts"
+
+  - name: loans
+    version: 0.1.0
+    repository: "file://../peoplebank-services/loans"
+
+  - name: cards
+    version: 0.1.0
+    repository: "file://../peoplebank-services/cards"
+
+  - name: gatewayserver
+    version: 0.1.0
+    repository: "file://../peoplebank-services/gatewayserver"
+
+  - name: message
+    version: 0.1.0
+    repository: "file://../peoplebank-services/message"

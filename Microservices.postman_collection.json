@@ -39,9 +39,9 @@
 							}
 						},
 						"url": {
-							"raw": "{{peoplebank-accounts}}/api/create",
+							"raw": "{{accounts}}/api/create",
 							"host": [
-								"{{peoplebank-accounts}}"
+								"{{accounts}}"
 							],
 							"path": [
 								"api",
@@ -66,9 +66,9 @@
 									}
 								},
 								"url": {
-									"raw": "{{url}}/create",
+									"raw": "{{accounts}}/create",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"create"
@@ -118,9 +118,9 @@
 									}
 								},
 								"url": {
-									"raw": "{{url}}/create",
+									"raw": "{{accounts}}/create",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"create"
@@ -166,9 +166,9 @@
 									}
 								},
 								"url": {
-									"raw": "{{url}}/create",
+									"raw": "{{accounts}}/create",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"create"
@@ -221,9 +221,9 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{peoplebank-accounts}}/api/fetch?mobileNumber=1234567890",
+							"raw": "{{accounts}}/api/fetch?mobileNumber=1234567890",
 							"host": [
-								"{{peoplebank-accounts}}"
+								"{{accounts}}"
 							],
 							"path": [
 								"api",
@@ -245,9 +245,9 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{url}}/fetch?mobileNumber=1234567890",
+									"raw": "{{accounts}}/fetch?mobileNumber=1234567890",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"fetch"
@@ -291,6 +291,37 @@
 					]
 				},
 				{
+					"name": "Get Customer Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "peoplebank-correlation-id",
+								"value": "test-123",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{accounts}}/api/fetchCustomerDetails?mobileNumber=1234567890",
+							"host": [
+								"{{accounts}}"
+							],
+							"path": [
+								"api",
+								"fetchCustomerDetails"
+							],
+							"query": [
+								{
+									"key": "mobileNumber",
+									"value": "1234567890"
+								}
+							]
+						},
+						"description": "Direct call to accounts. The peoplebank-correlation-id header is required here: without it accounts returns 400 Bad Request. Through the gateway it is added for you."
+					},
+					"response": []
+				},
+				{
 					"name": "Update based on accountNumber",
 					"event": [
 						{
@@ -312,7 +343,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"name\": \"Hari Om\",\n    \"email\": \"test2@gmail.com\",\n    \"mobileNumber\": \"7488014863\",\n    \"accountDTO\": {\n        \"accountNumber\": 232669939,\n        \"accountType\": \"Current\",\n        \"branchAddress\": \"123 Main Street, New York\"\n    }\n}",
+							"raw": "{\n    \"name\": \"Hari Om\",\n    \"email\": \"test2@gmail.com\",\n    \"mobileNumber\": \"1234567890\",\n    \"accountDTO\": {\n        \"accountNumber\": 232669939,\n        \"accountType\": \"Current\",\n        \"branchAddress\": \"123 Main Street, New York\"\n    }\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -339,7 +370,7 @@
 								"header": [],
 								"body": {
 									"mode": "raw",
-									"raw": "{\n    \"name\": \"Hari Om\",\n    \"email\": \"test2@gmail.com\",\n    \"mobileNumber\": \"7488014863\",\n    \"accountDTO\": {\n        \"accountNumber\": 555305288,\n        \"accountType\": \"Current\",\n        \"branchAddress\": \"123 Main Street, New York\"\n    }\n}",
+									"raw": "{\n    \"name\": \"Hari Om\",\n    \"email\": \"test2@gmail.com\",\n    \"mobileNumber\": \"1234567890\",\n    \"accountDTO\": {\n        \"accountNumber\": 555305288,\n        \"accountType\": \"Current\",\n        \"branchAddress\": \"123 Main Street, New York\"\n    }\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -347,9 +378,9 @@
 									}
 								},
 								"url": {
-									"raw": "{{url}}/update",
+									"raw": "{{accounts}}/update",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"update"
@@ -416,7 +447,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{accounts}}/api/delete?mobileNumber=7488014861",
+							"raw": "{{accounts}}/api/delete?mobileNumber=1234567890",
 							"host": [
 								"{{accounts}}"
 							],
@@ -427,7 +458,7 @@
 							"query": [
 								{
 									"key": "mobileNumber",
-									"value": "7488014861"
+									"value": "1234567890"
 								}
 							]
 						},
@@ -449,9 +480,9 @@
 									}
 								},
 								"url": {
-									"raw": "{{url}}/delete?mobileNumber=7488014861",
+									"raw": "{{accounts}}/delete?mobileNumber=1234567890",
 									"host": [
-										"{{url}}"
+										"{{accounts}}"
 									],
 									"path": [
 										"delete"
@@ -459,7 +490,7 @@
 									"query": [
 										{
 											"key": "mobileNumber",
-											"value": "7488014861"
+											"value": "1234567890"
 										}
 									]
 								}
@@ -514,9 +545,9 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{peoplebank-accounts}}/api/build-info",
+							"raw": "{{accounts}}/api/build-info",
 							"host": [
-								"{{peoplebank-accounts}}"
+								"{{accounts}}"
 							],
 							"path": [
 								"api",
@@ -547,9 +578,9 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{peoplebank-accounts}}/api/contact-info",
+							"raw": "{{accounts}}/api/contact-info",
 							"host": [
-								"{{peoplebank-accounts}}"
+								"{{accounts}}"
 							],
 							"path": [
 								"api",
@@ -580,9 +611,9 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{peoplebank-accounts}}/api/java-version",
+							"raw": "{{accounts}}/api/java-version",
 							"host": [
-								"{{peoplebank-accounts}}"
+								"{{accounts}}"
 							],
 							"path": [
 								"api",
@@ -740,32 +771,8 @@
 					]
 				},
 				{
-					"name": "Bus-refresh",
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [],
-						"url": {
-							"raw": "{{accounts}}/actuator/busrefresh",
-							"host": [
-								"{{accounts}}"
-							],
-							"path": [
-								"actuator",
-								"busrefresh"
-							]
-						}
-					},
-					"response": []
-				},
-				{
 					"name": "Shutdown",
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "POST",
 						"header": [],
 						"url": {
@@ -778,156 +785,6 @@
 								"shutdown"
 							]
 						}
-					},
-					"response": [
-						{
-							"name": "shutdown",
-							"originalRequest": {
-								"method": "POST",
-								"header": [],
-								"url": {
-									"raw": "{{accounts}}/actuator/shutdown",
-									"host": [
-										"{{accounts}}"
-									],
-									"path": [
-										"actuator",
-										"shutdown"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "Content-Type",
-									"value": "application/vnd.spring-boot.actuator.v3+json"
-								},
-								{
-									"key": "Transfer-Encoding",
-									"value": "chunked"
-								},
-								{
-									"key": "Date",
-									"value": "Sat, 05 Apr 2025 02:56:22 GMT"
-								},
-								{
-									"key": "Keep-Alive",
-									"value": "timeout=60"
-								},
-								{
-									"key": "Connection",
-									"value": "keep-alive"
-								}
-							],
-							"cookie": [],
-							"body": "{\n    \"message\": \"Shutting down, bye...\"\n}"
-						}
-					]
-				},
-				{
-					"name": "Get Customer All Details",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () {",
-									"    pm.response.to.have.status(200);",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{peoplebank-accounts}}/api/fetchCustomerDetails?mobileNumber=1234567890",
-							"host": [
-								"{{peoplebank-accounts}}"
-							],
-							"path": [
-								"api",
-								"fetchCustomerDetails"
-							],
-							"query": [
-								{
-									"key": "mobileNumber",
-									"value": "1234567890"
-								}
-							]
-						},
-						"description": "This is a GET request and it is used to \"get\" data from an endpoint. There is no request body for a GET request, but you can use query parameters to help specify the resource you want data on (e.g., in this request, we have `id=1`).\n\nA successful GET response will have a `200 OK` status, and should include some kind of response body - for example, HTML web content or JSON data."
-					},
-					"response": []
-				},
-				{
-					"name": "CircuitBreaker",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () {",
-									"    pm.response.to.have.status(200);",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{peoplebank-accounts}}/actuator/circuitbreakers",
-							"host": [
-								"{{peoplebank-accounts}}"
-							],
-							"path": [
-								"actuator",
-								"circuitbreakers"
-							]
-						},
-						"description": "This is a GET request and it is used to \"get\" data from an endpoint. There is no request body for a GET request, but you can use query parameters to help specify the resource you want data on (e.g., in this request, we have `id=1`).\n\nA successful GET response will have a `200 OK` status, and should include some kind of response body - for example, HTML web content or JSON data."
-					},
-					"response": []
-				},
-				{
-					"name": "CircuitBreaker Events",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () {",
-									"    pm.response.to.have.status(200);",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{peoplebank-accounts}}/actuator/circuitbreakerevents",
-							"host": [
-								"{{peoplebank-accounts}}"
-							],
-							"path": [
-								"actuator",
-								"circuitbreakerevents"
-							]
-						},
-						"description": "This is a GET request and it is used to \"get\" data from an endpoint. There is no request body for a GET request, but you can use query parameters to help specify the resource you want data on (e.g., in this request, we have `id=1`).\n\nA successful GET response will have a `200 OK` status, and should include some kind of response body - for example, HTML web content or JSON data."
 					},
 					"response": []
 				}
@@ -966,9 +823,9 @@
 							}
 						},
 						"url": {
-							"raw": "{{peoplebank-loans}}/api/create?mobileNumber=1234567890",
+							"raw": "{{loans}}/api/create?mobileNumber=1234567890",
 							"host": [
-								"{{peoplebank-loans}}"
+								"{{loans}}"
 							],
 							"path": [
 								"api",
@@ -1137,7 +994,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{loans}}/fetch?mobileNumber=7488014861",
+									"raw": "{{loans}}/fetch?mobileNumber=1234567890",
 									"host": [
 										"{{loans}}"
 									],
@@ -1147,7 +1004,7 @@
 									"query": [
 										{
 											"key": "mobileNumber",
-											"value": "7488014861"
+											"value": "1234567890"
 										}
 									]
 								}
@@ -1178,7 +1035,7 @@
 								}
 							],
 							"cookie": [],
-							"body": "{\n    \"apiPath\": \"uri=/api/fetch\",\n    \"errorCode\": \"NOT_FOUND\",\n    \"errorMessage\": \"Loan not found with given input data mobileNumber : '7488014861'\",\n    \"errorTime\": \"2025-03-23T12:20:44.8916943\"\n}"
+							"body": "{\n    \"apiPath\": \"uri=/api/fetch\",\n    \"errorCode\": \"NOT_FOUND\",\n    \"errorMessage\": \"Loan not found with given input data mobileNumber : '1234567890'\",\n    \"errorTime\": \"2025-03-23T12:20:44.8916943\"\n}"
 						}
 					]
 				},
@@ -1451,9 +1308,9 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{peoplebank-loans}}/api/contact-info",
+							"raw": "{{loans}}/api/contact-info",
 							"host": [
-								"{{peoplebank-loans}}"
+								"{{loans}}"
 							],
 							"path": [
 								"api",
@@ -1500,9 +1357,6 @@
 				{
 					"name": "Shutdown",
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "POST",
 						"header": [],
 						"url": {
@@ -1553,9 +1407,9 @@
 							}
 						},
 						"url": {
-							"raw": "{{peoplebank-cards}}/api/create?mobileNumber=1234567890",
+							"raw": "{{cards}}/api/create?mobileNumber=1234567890",
 							"host": [
-								"{{peoplebank-cards}}"
+								"{{cards}}"
 							],
 							"path": [
 								"api",
@@ -1724,7 +1578,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{cards}}/fetch?mobileNumber=7488014861",
+									"raw": "{{cards}}/fetch?mobileNumber=1234567890",
 									"host": [
 										"{{cards}}"
 									],
@@ -1734,7 +1588,7 @@
 									"query": [
 										{
 											"key": "mobileNumber",
-											"value": "7488014861"
+											"value": "1234567890"
 										}
 									]
 								}
@@ -1765,7 +1619,7 @@
 								}
 							],
 							"cookie": [],
-							"body": "{\n    \"apiPath\": \"uri=/api/fetch\",\n    \"errorCode\": \"NOT_FOUND\",\n    \"errorMessage\": \"Card not found with given input data mobileNumber : '7488014861'\",\n    \"errorTime\": \"2025-03-23T13:24:41.7213695\"\n}"
+							"body": "{\n    \"apiPath\": \"uri=/api/fetch\",\n    \"errorCode\": \"NOT_FOUND\",\n    \"errorMessage\": \"Card not found with given input data mobileNumber : '1234567890'\",\n    \"errorTime\": \"2025-03-23T13:24:41.7213695\"\n}"
 						}
 					]
 				},
@@ -2136,9 +1990,9 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{peoplebank-cards}}/api/contact-info",
+							"raw": "{{cards}}/api/contact-info",
 							"host": [
-								"{{peoplebank-cards}}"
+								"{{cards}}"
 							],
 							"path": [
 								"api",
@@ -2185,9 +2039,6 @@
 				{
 					"name": "Shutdown",
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "POST",
 						"header": [],
 						"url": {
@@ -2272,81 +2123,18 @@
 					]
 				},
 				{
-					"name": "EurekaServer - Default",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{config-server}}/eurekaserver/default",
-							"host": [
-								"{{config-server}}"
-							],
-							"path": [
-								"eurekaserver",
-								"default"
-							]
-						}
-					},
-					"response": [
-						{
-							"name": "New Request",
-							"originalRequest": {
-								"method": "GET",
-								"header": [],
-								"url": {
-									"raw": "{{config-server}}/accounts/default",
-									"host": [
-										"{{config-server}}"
-									],
-									"path": [
-										"accounts",
-										"default"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "Content-Type",
-									"value": "application/json"
-								},
-								{
-									"key": "Transfer-Encoding",
-									"value": "chunked"
-								},
-								{
-									"key": "Date",
-									"value": "Fri, 28 Mar 2025 02:28:15 GMT"
-								},
-								{
-									"key": "Keep-Alive",
-									"value": "timeout=60"
-								},
-								{
-									"key": "Connection",
-									"value": "keep-alive"
-								}
-							],
-							"cookie": [],
-							"body": "{\n    \"name\": \"accounts\",\n    \"profiles\": [\n        \"default\"\n    ],\n    \"label\": null,\n    \"version\": \"cae6454b7c4c93193256197382461fc8c808f747\",\n    \"state\": \"\",\n    \"propertySources\": [\n        {\n            \"name\": \"https://github.com/vikas9-dev/peoplebank-config.git/accounts.yml\",\n            \"source\": {\n                \"build.version\": \"3.0\",\n                \"accounts.message\": \"Accounts Microservice - Local\",\n                \"accounts.contactDetails.name\": \"Accounts Microservice - Developer\",\n                \"accounts.contactDetails.email\": \"0V7ZD@example.com\",\n                \"accounts.onCallSupport[0]\": \"(555) 555-5555\",\n                \"accounts.onCallSupport[1]\": \"(555) 555-5556\"\n            }\n        }\n    ]\n}"
-						}
-					]
-				},
-				{
 					"name": "Accounts - Prod",
 					"request": {
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{config-server}}/accounts/default",
+							"raw": "{{config-server}}/accounts/prod",
 							"host": [
 								"{{config-server}}"
 							],
 							"path": [
 								"accounts",
-								"default"
+								"prod"
 							]
 						}
 					},
@@ -2403,13 +2191,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{config-server}}/accounts/default",
+							"raw": "{{config-server}}/accounts/qa",
 							"host": [
 								"{{config-server}}"
 							],
 							"path": [
 								"accounts",
-								"default"
+								"qa"
 							]
 						}
 					},
@@ -2459,6 +2247,24 @@
 							"body": "{\n    \"name\": \"accounts\",\n    \"profiles\": [\n        \"qa\"\n    ],\n    \"label\": null,\n    \"version\": \"cae6454b7c4c93193256197382461fc8c808f747\",\n    \"state\": \"\",\n    \"propertySources\": [\n        {\n            \"name\": \"https://github.com/vikas9-dev/peoplebank-config.git/accounts-qa.yml\",\n            \"source\": {\n                \"build.version\": \"2.0\",\n                \"accounts.message\": \"Accounts Microservice - QA\",\n                \"accounts.contactDetails.name\": \"Accounts Microservice - Developer\",\n                \"accounts.contactDetails.email\": \"0V7ZD@example.com\",\n                \"accounts.onCallSupport[0]\": \"(555) 555-5555\",\n                \"accounts.onCallSupport[1]\": \"(555) 555-5556\"\n            }\n        },\n        {\n            \"name\": \"https://github.com/vikas9-dev/peoplebank-config.git/accounts.yml\",\n            \"source\": {\n                \"build.version\": \"3.0\",\n                \"accounts.message\": \"Accounts Microservice - Local\",\n                \"accounts.contactDetails.name\": \"Accounts Microservice - Developer\",\n                \"accounts.contactDetails.email\": \"0V7ZD@example.com\",\n                \"accounts.onCallSupport[0]\": \"(555) 555-5555\",\n                \"accounts.onCallSupport[1]\": \"(555) 555-5556\"\n            }\n        }\n    ]\n}"
 						}
 					]
+				},
+				{
+					"name": "Gatewayserver - Default",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{config-server}}/gatewayserver/default",
+							"host": [
+								"{{config-server}}"
+							],
+							"path": [
+								"gatewayserver",
+								"default"
+							]
+						}
+					},
+					"response": []
 				},
 				{
 					"name": "Health",
@@ -2817,14 +2623,20 @@
 			"name": "Eureka Server",
 			"item": [
 				{
-					"name": "Apps",
+					"name": "All Applications (JSON)",
 					"request": {
 						"method": "GET",
-						"header": [],
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
 						"url": {
-							"raw": "{{eurekaserver}}/eureka/apps",
+							"raw": "{{eureka-server}}/eureka/apps",
 							"host": [
-								"{{eurekaserver}}"
+								"{{eureka-server}}"
 							],
 							"path": [
 								"eureka",
@@ -2832,196 +2644,1453 @@
 							]
 						}
 					},
-					"response": [
+					"response": []
+				},
+				{
+					"name": "All Applications (XML)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{eureka-server}}/eureka/apps",
+							"host": [
+								"{{eureka-server}}"
+							],
+							"path": [
+								"eureka",
+								"apps"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Accounts Instances",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{eureka-server}}/eureka/apps/accounts",
+							"host": [
+								"{{eureka-server}}"
+							],
+							"path": [
+								"eureka",
+								"apps",
+								"accounts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Loans Instances",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{eureka-server}}/eureka/apps/loans",
+							"host": [
+								"{{eureka-server}}"
+							],
+							"path": [
+								"eureka",
+								"apps",
+								"loans"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cards Instances",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{eureka-server}}/eureka/apps/cards",
+							"host": [
+								"{{eureka-server}}"
+							],
+							"path": [
+								"eureka",
+								"apps",
+								"cards"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Gatewayserver Instances",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{eureka-server}}/eureka/apps/gatewayserver",
+							"host": [
+								"{{eureka-server}}"
+							],
+							"path": [
+								"eureka",
+								"apps",
+								"gatewayserver"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{eureka-server}}/actuator/health",
+							"host": [
+								"{{eureka-server}}"
+							],
+							"path": [
+								"actuator",
+								"health"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Parts 05-13 only. Part 14 removes Eureka: on Kubernetes the Spring Cloud Kubernetes discovery server replaces it, and it has no dashboard or host port, so these requests do not work there."
+		},
+		{
+			"name": "Gateway Server",
+			"item": [
+				{
+					"name": "Actuator",
+					"item": [
 						{
-							"name": "New Request",
-							"originalRequest": {
+							"name": "Actuator EndPoints",
+							"request": {
 								"method": "GET",
-								"header": [
-									{
-										"key": "Accept",
-										"value": "application/json",
-										"type": "text"
-									}
-								],
+								"header": [],
 								"url": {
-									"raw": "{{eurekaserver}}/eureka/apps",
+									"raw": "{{gateway-server}}/actuator",
 									"host": [
-										"{{eurekaserver}}"
+										"{{gateway-server}}"
 									],
 									"path": [
-										"eureka",
-										"apps"
+										"actuator"
 									]
 								}
 							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "Content-Encoding",
-									"value": "gzip"
+							"response": []
+						},
+						{
+							"name": "Routes",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/actuator/gateway/routes",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"actuator",
+										"gateway",
+										"routes"
+									]
 								},
-								{
-									"key": "Content-Type",
-									"value": "application/json"
-								},
-								{
-									"key": "Content-Length",
-									"value": "688"
-								},
-								{
-									"key": "Date",
-									"value": "Sat, 05 Apr 2025 02:42:36 GMT"
-								},
-								{
-									"key": "Keep-Alive",
-									"value": "timeout=60"
-								},
-								{
-									"key": "Connection",
-									"value": "keep-alive"
+								"description": "Lists every route the gateway has. With discovery.locator.enabled: true you see one default route per Eureka app. With it off, only the three /peoplebank/... routes."
+							},
+							"response": []
+						},
+						{
+							"name": "Health",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/actuator/health",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"actuator",
+										"health"
+									]
 								}
-							],
-							"cookie": [],
-							"body": "{\n    \"applications\": {\n        \"versions__delta\": \"1\",\n        \"apps__hashcode\": \"UP_3_\",\n        \"application\": [\n            {\n                \"name\": \"LOANS\",\n                \"instance\": [\n                    {\n                        \"instanceId\": \"192.168.1.9:loans:8090\",\n                        \"hostName\": \"192.168.1.9\",\n                        \"app\": \"LOANS\",\n                        \"ipAddr\": \"192.168.1.9\",\n                        \"status\": \"UP\",\n                        \"overriddenStatus\": \"UNKNOWN\",\n                        \"port\": {\n                            \"$\": 8090,\n                            \"@enabled\": \"true\"\n                        },\n                        \"securePort\": {\n                            \"$\": 443,\n                            \"@enabled\": \"false\"\n                        },\n                        \"countryId\": 1,\n                        \"dataCenterInfo\": {\n                            \"@class\": \"com.netflix.appinfo.InstanceInfo$DefaultDataCenterInfo\",\n                            \"name\": \"MyOwn\"\n                        },\n                        \"leaseInfo\": {\n                            \"renewalIntervalInSecs\": 30,\n                            \"durationInSecs\": 90,\n                            \"registrationTimestamp\": 1743820479102,\n                            \"lastRenewalTimestamp\": 1743820929380,\n                            \"evictionTimestamp\": 0,\n                            \"serviceUpTimestamp\": 1743820479102\n                        },\n                        \"metadata\": {\n                            \"management.port\": \"8090\"\n                        },\n                        \"homePageUrl\": \"http://192.168.1.9:8090/\",\n                        \"statusPageUrl\": \"http://192.168.1.9:8090/actuator/info\",\n                        \"healthCheckUrl\": \"http://192.168.1.9:8090/actuator/health\",\n                        \"vipAddress\": \"loans\",\n                        \"secureVipAddress\": \"loans\",\n                        \"isCoordinatingDiscoveryServer\": \"false\",\n                        \"lastUpdatedTimestamp\": \"1743820479102\",\n                        \"lastDirtyTimestamp\": \"1743820478996\",\n                        \"actionType\": \"ADDED\"\n                    }\n                ]\n            },\n            {\n                \"name\": \"ACCOUNTS\",\n                \"instance\": [\n                    {\n                        \"instanceId\": \"192.168.1.9:accounts:8080\",\n                        \"hostName\": \"192.168.1.9\",\n                        \"app\": \"ACCOUNTS\",\n                        \"ipAddr\": \"192.168.1.9\",\n                        \"status\": \"UP\",\n                        \"overriddenStatus\": \"UNKNOWN\",\n                        \"port\": {\n                            \"$\": 8080,\n                            \"@enabled\": \"true\"\n                        },\n                        \"securePort\": {\n                            \"$\": 443,\n                            \"@enabled\": \"false\"\n                        },\n                        \"countryId\": 1,\n                        \"dataCenterInfo\": {\n                            \"@class\": \"com.netflix.appinfo.InstanceInfo$DefaultDataCenterInfo\",\n                            \"name\": \"MyOwn\"\n                        },\n                        \"leaseInfo\": {\n                            \"renewalIntervalInSecs\": 30,\n                            \"durationInSecs\": 90,\n                            \"registrationTimestamp\": 1743819804429,\n                            \"lastRenewalTimestamp\": 1743820945505,\n                            \"evictionTimestamp\": 0,\n                            \"serviceUpTimestamp\": 1743819804430\n                        },\n                        \"metadata\": {\n                            \"management.port\": \"8080\"\n                        },\n                        \"homePageUrl\": \"http://192.168.1.9:8080/\",\n                        \"statusPageUrl\": \"http://192.168.1.9:8080/actuator/info\",\n                        \"healthCheckUrl\": \"http://192.168.1.9:8080/actuator/health\",\n                        \"vipAddress\": \"accounts\",\n                        \"secureVipAddress\": \"accounts\",\n                        \"isCoordinatingDiscoveryServer\": \"false\",\n                        \"lastUpdatedTimestamp\": \"1743819804430\",\n                        \"lastDirtyTimestamp\": \"1743819804268\",\n                        \"actionType\": \"ADDED\"\n                    }\n                ]\n            },\n            {\n                \"name\": \"CARDS\",\n                \"instance\": [\n                    {\n                        \"instanceId\": \"192.168.1.9:cards:9000\",\n                        \"hostName\": \"192.168.1.9\",\n                        \"app\": \"CARDS\",\n                        \"ipAddr\": \"192.168.1.9\",\n                        \"status\": \"UP\",\n                        \"overriddenStatus\": \"UNKNOWN\",\n                        \"port\": {\n                            \"$\": 9000,\n                            \"@enabled\": \"true\"\n                        },\n                        \"securePort\": {\n                            \"$\": 443,\n                            \"@enabled\": \"false\"\n                        },\n                        \"countryId\": 1,\n                        \"dataCenterInfo\": {\n                            \"@class\": \"com.netflix.appinfo.InstanceInfo$DefaultDataCenterInfo\",\n                            \"name\": \"MyOwn\"\n                        },\n                        \"leaseInfo\": {\n                            \"renewalIntervalInSecs\": 30,\n                            \"durationInSecs\": 90,\n                            \"registrationTimestamp\": 1743820474306,\n                            \"lastRenewalTimestamp\": 1743820924525,\n                            \"evictionTimestamp\": 0,\n                            \"serviceUpTimestamp\": 1743820474306\n                        },\n                        \"metadata\": {\n                            \"management.port\": \"9000\"\n                        },\n                        \"homePageUrl\": \"http://192.168.1.9:9000/\",\n                        \"statusPageUrl\": \"http://192.168.1.9:9000/actuator/info\",\n                        \"healthCheckUrl\": \"http://192.168.1.9:9000/actuator/health\",\n                        \"vipAddress\": \"cards\",\n                        \"secureVipAddress\": \"cards\",\n                        \"isCoordinatingDiscoveryServer\": \"false\",\n                        \"lastUpdatedTimestamp\": \"1743820474306\",\n                        \"lastDirtyTimestamp\": \"1743820474177\",\n                        \"actionType\": \"ADDED\"\n                    }\n                ]\n            }\n        ]\n    }\n}"
+							},
+							"response": []
+						},
+						{
+							"name": "Info",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/actuator/info",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"actuator",
+										"info"
+									]
+								}
+							},
+							"response": []
 						}
 					]
 				},
 				{
-					"name": "Accounts",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{eurekaserver}}/eureka/apps",
-							"host": [
-								"{{eurekaserver}}"
-							],
-							"path": [
-								"eureka",
-								"apps"
-							]
-						}
-					},
-					"response": [
+					"name": "Default Routes (upper case)",
+					"description": "Routes made from Eureka when discovery.locator.enabled is true and lowerCaseServiceId is off. Note 02, Steps 1-3.",
+					"item": [
 						{
-							"name": "Accounts",
-							"originalRequest": {
+							"name": "Accounts - Create Customer",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 201\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([201]);",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/ACCOUNTS/api/create",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"ACCOUNTS",
+										"api",
+										"create"
+									]
+								},
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"Test User\",\n    \"email\": \"test.user@example.com\",\n    \"mobileNumber\": \"1234567890\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Accounts - Get Customer",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/ACCOUNTS/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"ACCOUNTS",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Loans - Get data",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/LOANS/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"LOANS",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Cards - Get data",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/CARDS/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"CARDS",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Default Routes (lower case)",
+					"description": "Same default routes with lowerCaseServiceId: true. The upper-case URLs stop working. Note 02, section on lower-case service IDs.",
+					"item": [
+						{
+							"name": "Accounts - Create Customer",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 201\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([201]);",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/accounts/api/create",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"accounts",
+										"api",
+										"create"
+									]
+								},
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"Test User\",\n    \"email\": \"test.user@example.com\",\n    \"mobileNumber\": \"1234567890\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Accounts - Get Customer",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/accounts/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"accounts",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Loans - Get data",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/loans/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"loans",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Cards - Get data",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/cards/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"cards",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Custom Routes (peoplebank)",
+					"description": "The /peoplebank/<service>/** routes from GatewayserverApplication. Notes 03, 04 and 05. Run the three creates first, then Customer Details.",
+					"item": [
+						{
+							"name": "Accounts - Create Customer",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 201\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([201]);",
+											"});",
+											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
+											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/accounts/api/create",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"accounts",
+										"api",
+										"create"
+									]
+								},
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"Hari Om\",\n    \"email\": \"test1@gmail.com\",\n    \"mobileNumber\": \"1234567890\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Accounts - Get Customer",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"});",
+											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
+											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/accounts/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"accounts",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Loans - Create",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 201\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([201]);",
+											"});",
+											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
+											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/loans/api/create?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"loans",
+										"api",
+										"create"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Loans - Get data",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"});",
+											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
+											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/loans/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"loans",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Cards - Create",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 201\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([201]);",
+											"});",
+											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
+											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/cards/api/create?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"cards",
+										"api",
+										"create"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Cards - Get data",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"});",
+											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
+											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/cards/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"cards",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Accounts - Customer Details",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"});",
+											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
+											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/accounts/api/fetchCustomerDetails?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"accounts",
+										"api",
+										"fetchCustomerDetails"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								},
+								"description": "Goes gateway -> accounts -> loans and cards. The gateway creates a peoplebank-correlation-id. Find the same ID in the logs of all four apps."
+							},
+							"response": []
+						},
+						{
+							"name": "Accounts - Customer Details (own ID)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"});",
+											"pm.test(\"Gateway keeps our ID\", function () {",
+											"    pm.response.to.have.header(\"peoplebank-correlation-id\", \"test-123\");",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
 								"method": "GET",
 								"header": [
 									{
-										"key": "Accept",
-										"value": "application/json",
+										"key": "peoplebank-correlation-id",
+										"value": "test-123",
 										"type": "text"
 									}
 								],
 								"url": {
-									"raw": "{{eurekaserver}}/eureka/apps/accounts",
+									"raw": "{{gateway-server}}/peoplebank/accounts/api/fetchCustomerDetails?mobileNumber=1234567890",
 									"host": [
-										"{{eurekaserver}}"
+										"{{gateway-server}}"
 									],
 									"path": [
-										"eureka",
-										"apps",
-										"accounts"
+										"peoplebank",
+										"accounts",
+										"api",
+										"fetchCustomerDetails"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
 									]
-								}
+								},
+								"description": "Sends our own correlation ID. The gateway does not make a new one (the 'found' branch of RequestTraceFilter)."
 							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "Content-Type",
-									"value": "application/json"
-								},
-								{
-									"key": "Content-Length",
-									"value": "969"
-								},
-								{
-									"key": "Date",
-									"value": "Sat, 05 Apr 2025 02:44:58 GMT"
-								},
-								{
-									"key": "Keep-Alive",
-									"value": "timeout=60"
-								},
-								{
-									"key": "Connection",
-									"value": "keep-alive"
-								}
-							],
-							"cookie": [],
-							"body": "{\n    \"application\": {\n        \"name\": \"ACCOUNTS\",\n        \"instance\": [\n            {\n                \"instanceId\": \"192.168.1.9:accounts:8080\",\n                \"hostName\": \"192.168.1.9\",\n                \"app\": \"ACCOUNTS\",\n                \"ipAddr\": \"192.168.1.9\",\n                \"status\": \"UP\",\n                \"overriddenStatus\": \"UNKNOWN\",\n                \"port\": {\n                    \"$\": 8080,\n                    \"@enabled\": \"true\"\n                },\n                \"securePort\": {\n                    \"$\": 443,\n                    \"@enabled\": \"false\"\n                },\n                \"countryId\": 1,\n                \"dataCenterInfo\": {\n                    \"@class\": \"com.netflix.appinfo.InstanceInfo$DefaultDataCenterInfo\",\n                    \"name\": \"MyOwn\"\n                },\n                \"leaseInfo\": {\n                    \"renewalIntervalInSecs\": 30,\n                    \"durationInSecs\": 90,\n                    \"registrationTimestamp\": 1743819804429,\n                    \"lastRenewalTimestamp\": 1743821185753,\n                    \"evictionTimestamp\": 0,\n                    \"serviceUpTimestamp\": 1743819804430\n                },\n                \"metadata\": {\n                    \"management.port\": \"8080\"\n                },\n                \"homePageUrl\": \"http://192.168.1.9:8080/\",\n                \"statusPageUrl\": \"http://192.168.1.9:8080/actuator/info\",\n                \"healthCheckUrl\": \"http://192.168.1.9:8080/actuator/health\",\n                \"vipAddress\": \"accounts\",\n                \"secureVipAddress\": \"accounts\",\n                \"isCoordinatingDiscoveryServer\": \"false\",\n                \"lastUpdatedTimestamp\": \"1743819804430\",\n                \"lastDirtyTimestamp\": \"1743819804268\",\n                \"actionType\": \"ADDED\"\n            }\n        ]\n    }\n}"
+							"response": []
 						}
 					]
 				}
 			]
 		},
 		{
-			"name": "Gateway",
+			"name": "Keycloak",
+			"description": "Part 09: get an access token from Keycloak by hand. Paste the client secret of `peoplebank-callcenter-cc` (Keycloak → Clients → Credentials) into the collection variable `cc-client-secret` first.",
 			"item": [
 				{
-					"name": "Routes",
+					"name": "Client Credentials - Access Token",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "grant_type",
+									"value": "client_credentials",
+									"type": "text"
+								},
+								{
+									"key": "client_id",
+									"value": "{{cc-client-id}}",
+									"type": "text"
+								},
+								{
+									"key": "client_secret",
+									"value": "{{cc-client-secret}}",
+									"type": "text"
+								},
+								{
+									"key": "scope",
+									"value": "openid email profile",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{keycloak}}/realms/master/protocol/openid-connect/token",
+							"host": [
+								"{{keycloak}}"
+							],
+							"path": [
+								"realms",
+								"master",
+								"protocol",
+								"openid-connect",
+								"token"
+							]
+						},
+						"description": "Returns a JSON body with `access_token` (a JWT), `expires_in` and `token_type: Bearer`."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Gateway Server - Security",
+			"description": "Part 09: the gateway is an OAuth2 resource server. GET calls are open. POST/PUT/DELETE need a JWT with the role ACCOUNTS, CARDS or LOANS. The Client Credentials and Authorization Code requests use the OAuth 2.0 auth tab: click \"Get New Access Token\", then \"Use Token\".",
+			"item": [
+				{
+					"name": "Accounts contact-info - GET is open",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"GET works without a token\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
 					"request": {
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{gateway}}/actuator/gateway/routes",
+							"raw": "{{gateway-server}}/peoplebank/accounts/api/contact-info",
 							"host": [
-								"{{gateway}}"
+								"{{gateway-server}}"
 							],
 							"path": [
-								"actuator",
-								"gateway",
-								"routes"
+								"peoplebank",
+								"accounts",
+								"api",
+								"contact-info"
 							]
 						}
 					},
 					"response": []
 				},
 				{
-					"name": "Circuitbreakers",
+					"name": "Accounts create - no token (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"No token gives 401 Unauthorized\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
 					"request": {
-						"method": "GET",
+						"method": "POST",
 						"header": [],
 						"url": {
-							"raw": "{{gateway}}/actuator/circuitbreakers",
+							"raw": "{{gateway-server}}/peoplebank/accounts/api/create",
 							"host": [
-								"{{gateway}}"
+								"{{gateway-server}}"
 							],
 							"path": [
-								"actuator",
-								"circuitbreakers"
+								"peoplebank",
+								"accounts",
+								"api",
+								"create"
 							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Hari Om\",\n    \"email\": \"hari@example.com\",\n    \"mobileNumber\": \"1234567890\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						}
 					},
 					"response": []
 				},
 				{
-					"name": "Circuitbreakers Events",
+					"name": "Accounts create - Client Credentials",
 					"request": {
-						"method": "GET",
+						"auth": {
+							"type": "oauth2",
+							"oauth2": [
+								{
+									"key": "grant_type",
+									"value": "client_credentials",
+									"type": "string"
+								},
+								{
+									"key": "accessTokenUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/token",
+									"type": "string"
+								},
+								{
+									"key": "clientId",
+									"value": "{{cc-client-id}}",
+									"type": "string"
+								},
+								{
+									"key": "clientSecret",
+									"value": "{{cc-client-secret}}",
+									"type": "string"
+								},
+								{
+									"key": "scope",
+									"value": "openid email profile",
+									"type": "string"
+								},
+								{
+									"key": "client_authentication",
+									"value": "body",
+									"type": "string"
+								},
+								{
+									"key": "tokenName",
+									"value": "client_credentials_token",
+									"type": "string"
+								},
+								{
+									"key": "addTokenTo",
+									"value": "header",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
 						"header": [],
 						"url": {
-							"raw": "{{gateway}}/actuator/circuitbreakerevents?name=accountCircuitBreaker",
+							"raw": "{{gateway-server}}/peoplebank/accounts/api/create",
 							"host": [
-								"{{gateway}}"
+								"{{gateway-server}}"
 							],
 							"path": [
-								"actuator",
-								"circuitbreakerevents"
+								"peoplebank",
+								"accounts",
+								"api",
+								"create"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Hari Om\",\n    \"email\": \"hari@example.com\",\n    \"mobileNumber\": \"1234567890\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"description": "Needs the realm role ACCOUNTS on the client peoplebank-callcenter-cc (Service account roles). Without it: 403 Forbidden."
+					},
+					"response": []
+				},
+				{
+					"name": "Cards create - Client Credentials",
+					"request": {
+						"auth": {
+							"type": "oauth2",
+							"oauth2": [
+								{
+									"key": "grant_type",
+									"value": "client_credentials",
+									"type": "string"
+								},
+								{
+									"key": "accessTokenUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/token",
+									"type": "string"
+								},
+								{
+									"key": "clientId",
+									"value": "{{cc-client-id}}",
+									"type": "string"
+								},
+								{
+									"key": "clientSecret",
+									"value": "{{cc-client-secret}}",
+									"type": "string"
+								},
+								{
+									"key": "scope",
+									"value": "openid email profile",
+									"type": "string"
+								},
+								{
+									"key": "client_authentication",
+									"value": "body",
+									"type": "string"
+								},
+								{
+									"key": "tokenName",
+									"value": "client_credentials_token",
+									"type": "string"
+								},
+								{
+									"key": "addTokenTo",
+									"value": "header",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{gateway-server}}/peoplebank/cards/api/create?mobileNumber=1234567890",
+							"host": [
+								"{{gateway-server}}"
+							],
+							"path": [
+								"peoplebank",
+								"cards",
+								"api",
+								"create"
 							],
 							"query": [
 								{
-									"key": "name",
-									"value": "accountCircuitBreaker"
+									"key": "mobileNumber",
+									"value": "1234567890"
 								}
 							]
-						}
+						},
+						"description": "Needs the realm role CARDS on the client."
+					},
+					"response": []
+				},
+				{
+					"name": "Loans create - Client Credentials",
+					"request": {
+						"auth": {
+							"type": "oauth2",
+							"oauth2": [
+								{
+									"key": "grant_type",
+									"value": "client_credentials",
+									"type": "string"
+								},
+								{
+									"key": "accessTokenUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/token",
+									"type": "string"
+								},
+								{
+									"key": "clientId",
+									"value": "{{cc-client-id}}",
+									"type": "string"
+								},
+								{
+									"key": "clientSecret",
+									"value": "{{cc-client-secret}}",
+									"type": "string"
+								},
+								{
+									"key": "scope",
+									"value": "openid email profile",
+									"type": "string"
+								},
+								{
+									"key": "client_authentication",
+									"value": "body",
+									"type": "string"
+								},
+								{
+									"key": "tokenName",
+									"value": "client_credentials_token",
+									"type": "string"
+								},
+								{
+									"key": "addTokenTo",
+									"value": "header",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{gateway-server}}/peoplebank/loans/api/create?mobileNumber=1234567890",
+							"host": [
+								"{{gateway-server}}"
+							],
+							"path": [
+								"peoplebank",
+								"loans",
+								"api",
+								"create"
+							],
+							"query": [
+								{
+									"key": "mobileNumber",
+									"value": "1234567890"
+								}
+							]
+						},
+						"description": "Needs the realm role LOANS on the client."
+					},
+					"response": []
+				},
+				{
+					"name": "Accounts create - Authorization Code",
+					"request": {
+						"auth": {
+							"type": "oauth2",
+							"oauth2": [
+								{
+									"key": "grant_type",
+									"value": "authorization_code",
+									"type": "string"
+								},
+								{
+									"key": "useBrowser",
+									"value": true,
+									"type": "boolean"
+								},
+								{
+									"key": "authUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/auth",
+									"type": "string"
+								},
+								{
+									"key": "accessTokenUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/token",
+									"type": "string"
+								},
+								{
+									"key": "clientId",
+									"value": "{{ac-client-id}}",
+									"type": "string"
+								},
+								{
+									"key": "clientSecret",
+									"value": "{{ac-client-secret}}",
+									"type": "string"
+								},
+								{
+									"key": "scope",
+									"value": "openid email profile",
+									"type": "string"
+								},
+								{
+									"key": "state",
+									"value": "peoplebank-state-123",
+									"type": "string"
+								},
+								{
+									"key": "client_authentication",
+									"value": "body",
+									"type": "string"
+								},
+								{
+									"key": "tokenName",
+									"value": "authorization_code_token",
+									"type": "string"
+								},
+								{
+									"key": "addTokenTo",
+									"value": "header",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{gateway-server}}/peoplebank/accounts/api/create",
+							"host": [
+								"{{gateway-server}}"
+							],
+							"path": [
+								"peoplebank",
+								"accounts",
+								"api",
+								"create"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Hari Om\",\n    \"email\": \"hari@example.com\",\n    \"mobileNumber\": \"1234567890\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"description": "\"Get New Access Token\" opens the Keycloak login page in your browser (Authorize using browser). Log in as the end user; the user needs the realm role ACCOUNTS. Valid redirect URI in Keycloak: https://oauth.pstmn.io/v1/callback"
+					},
+					"response": []
+				},
+				{
+					"name": "Cards create - Authorization Code",
+					"request": {
+						"auth": {
+							"type": "oauth2",
+							"oauth2": [
+								{
+									"key": "grant_type",
+									"value": "authorization_code",
+									"type": "string"
+								},
+								{
+									"key": "useBrowser",
+									"value": true,
+									"type": "boolean"
+								},
+								{
+									"key": "authUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/auth",
+									"type": "string"
+								},
+								{
+									"key": "accessTokenUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/token",
+									"type": "string"
+								},
+								{
+									"key": "clientId",
+									"value": "{{ac-client-id}}",
+									"type": "string"
+								},
+								{
+									"key": "clientSecret",
+									"value": "{{ac-client-secret}}",
+									"type": "string"
+								},
+								{
+									"key": "scope",
+									"value": "openid email profile",
+									"type": "string"
+								},
+								{
+									"key": "state",
+									"value": "peoplebank-state-123",
+									"type": "string"
+								},
+								{
+									"key": "client_authentication",
+									"value": "body",
+									"type": "string"
+								},
+								{
+									"key": "tokenName",
+									"value": "authorization_code_token",
+									"type": "string"
+								},
+								{
+									"key": "addTokenTo",
+									"value": "header",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{gateway-server}}/peoplebank/cards/api/create?mobileNumber=1234567890",
+							"host": [
+								"{{gateway-server}}"
+							],
+							"path": [
+								"peoplebank",
+								"cards",
+								"api",
+								"create"
+							],
+							"query": [
+								{
+									"key": "mobileNumber",
+									"value": "1234567890"
+								}
+							]
+						},
+						"description": "The end user needs the realm role CARDS."
+					},
+					"response": []
+				},
+				{
+					"name": "Loans create - Authorization Code",
+					"request": {
+						"auth": {
+							"type": "oauth2",
+							"oauth2": [
+								{
+									"key": "grant_type",
+									"value": "authorization_code",
+									"type": "string"
+								},
+								{
+									"key": "useBrowser",
+									"value": true,
+									"type": "boolean"
+								},
+								{
+									"key": "authUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/auth",
+									"type": "string"
+								},
+								{
+									"key": "accessTokenUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/token",
+									"type": "string"
+								},
+								{
+									"key": "clientId",
+									"value": "{{ac-client-id}}",
+									"type": "string"
+								},
+								{
+									"key": "clientSecret",
+									"value": "{{ac-client-secret}}",
+									"type": "string"
+								},
+								{
+									"key": "scope",
+									"value": "openid email profile",
+									"type": "string"
+								},
+								{
+									"key": "state",
+									"value": "peoplebank-state-123",
+									"type": "string"
+								},
+								{
+									"key": "client_authentication",
+									"value": "body",
+									"type": "string"
+								},
+								{
+									"key": "tokenName",
+									"value": "authorization_code_token",
+									"type": "string"
+								},
+								{
+									"key": "addTokenTo",
+									"value": "header",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{gateway-server}}/peoplebank/loans/api/create?mobileNumber=1234567890",
+							"host": [
+								"{{gateway-server}}"
+							],
+							"path": [
+								"peoplebank",
+								"loans",
+								"api",
+								"create"
+							],
+							"query": [
+								{
+									"key": "mobileNumber",
+									"value": "1234567890"
+								}
+							]
+						},
+						"description": "The end user needs the realm role LOANS."
 					},
 					"response": []
 				}
@@ -3048,6 +4117,63 @@
 					""
 				]
 			}
+		}
+	],
+	"variable": [
+		{
+			"key": "accounts",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "loans",
+			"value": "http://localhost:8090",
+			"type": "string"
+		},
+		{
+			"key": "cards",
+			"value": "http://localhost:9000",
+			"type": "string"
+		},
+		{
+			"key": "config-server",
+			"value": "http://localhost:8071",
+			"type": "string"
+		},
+		{
+			"key": "eureka-server",
+			"value": "http://localhost:8070",
+			"type": "string"
+		},
+		{
+			"key": "gateway-server",
+			"value": "http://localhost:8072",
+			"type": "string"
+		},
+		{
+			"key": "keycloak",
+			"value": "http://localhost:7080",
+			"type": "string"
+		},
+		{
+			"key": "cc-client-id",
+			"value": "peoplebank-callcenter-cc",
+			"type": "string"
+		},
+		{
+			"key": "cc-client-secret",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "ac-client-id",
+			"value": "peoplebank-callcenter-ac",
+			"type": "string"
+		},
+		{
+			"key": "ac-client-secret",
+			"value": "",
+			"type": "string"
 		}
 	]
 }

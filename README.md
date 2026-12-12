@@ -1,8 +1,10 @@
-1. Introduction to Microservices [`microservices`](https://github.com/vikas9dev/microservices/tree/microservices)
-2. Handle Deployment, Portability & Scalability of Microservices using Docker [`docker`](https://github.com/vikas9dev/microservices/tree/docker)
-3. Spring Profiles [`spring-profiles`](https://github.com/vikas9dev/microservices/tree/spring-profiles)
-4. Configurations Management in Microservices [`spring-cloud-cfg`](https://github.com/vikas9dev/microservices/tree/spring-cloud-cfg)
-5. Using MySQL in Microservices [`mysql`](https://github.com/vikas9dev/microservices/tree/mysql)
-6. Service Discovery & Registration in Microservices [`service_discovery`](https://github.com/vikas9dev/microservices/tree/service_discovery)
-7. API Gateway [`api-gateway`](https://github.com/vikas9dev/microservices/tree/api-gateway)
-8. Resilient [`resilient`](https://github.com/vikas9dev/microservices/tree/resilient)
+| # | Part | Branch | What it covers |
+|---|---|---|---|
+| 1 | **Introduction to Microservices** | [`01_introduction`](https://github.com/vikas9dev/microservices/tree/01_introduction) | Monolith vs SOA vs microservices, building the accounts, loans and cards services with Spring Boot, and right-sizing microservices. |
+| 2 | **Containers and Cloud Native** | [`02_containers_and_cloud_native`](https://github.com/vikas9dev/microservices/tree/02_containers_and_cloud_native) | Docker images with a Dockerfile, Buildpacks and Jib, Docker Hub, Docker Compose, cloud native apps and the 15-factor methodology. |
+| 3 | **Configuration** | [`03_configuration`](https://github.com/vikas9dev/microservices/tree/03_configuration) | Spring profiles, configuration management with Spring Cloud Config, refreshing config at runtime, and running the config server with Docker Compose. |
+| 4 | **MySQL Database** | [`04_mysql_database`](https://github.com/vikas9dev/microservices/tree/04_mysql_database) | Moving accounts, loans and cards from H2 to MySQL: one database container per service, volumes, and Docker Compose. |
+| 5 | **Service Communication** | [`05_service_communication`](https://github.com/vikas9dev/microservices/tree/05_service_communication) | Service discovery and registration with Eureka, client-side load balancing, and calling loans and cards from accounts with HTTP service clients. |
+| 6 | **API Gateway and Routing** | [`06_api_gateway_and_routing`](https://github.com/vikas9dev/microservices/tree/06_api_gateway_and_routing) | Spring Cloud Gateway: custom routes, global filters with a correlation ID, and the gateway in Docker Compose. |
+| 7 | **Resilience** | [`07_resilience`](https://github.com/vikas9dev/microservices/tree/07_resilience) | Resilience4j patterns: circuit breaker, retry, rate limiter (with Redis in the gateway) and bulkhead. |
+| 8 | **Observability and Monitoring** | [`08_observability_and_monitoring`](https://github.com/vikas9dev/microservices/tree/08_observability_and_monitoring) | Logs, metrics and traces with OpenTelemetry and the Grafana LGTM stack, one trace ID across services, business metrics, dashboards and alerts. |

@@ -1,0 +1,45 @@
+# Defaults for this chart. peoplebank-platform can override any of them under the
+# chart's name (for example "accounts: {replicaCount: 2}"). The chart also needs
+# .Values.global from peoplebank-platform: installed on its own, it stops with a clear error.
+
+deploymentName: configserver-deployment
+serviceName: configserver
+appLabel: configserver
+
+replicaCount: 1
+
+image:
+  repository: vikas9dev/configserver
+  tag: s17
+  # The s17 tag is rebuilt under the same name, so check Docker Hub for a newer image on every
+  # start. Images built only on your machine (no --push) need IfNotPresent instead.
+  pullPolicy: Always
+
+containerPort: 8071
+
+service:
+  type: LoadBalancer
+  port: 8071
+  targetPort: 8071
+
+# Which shared ConfigMap values this service gets as environment variables.
+profileEnabled: false
+configImportEnabled: false
+discoveryEnabled: false
+jwkEnabled: false
+redisEnabled: false
+kafkaEnabled: false
+otelEnabled: true
+
+# Same memory limit as Docker Compose (700m).
+resources:
+  requests:
+    cpu: 250m
+    memory: 384Mi
+  limits:
+    cpu: 500m
+    memory: 700Mi
+
+startupProbe:
+  failureThreshold: 30
+  periodSeconds: 5

@@ -1,8 +1,10 @@
 package com.knowprogram.accounts.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Schema(name = "Account", description = "Schema to Hold Account Information")
@@ -10,8 +12,9 @@ import lombok.Data;
 public class AccountDTO {
 
     @Schema(description = "Account Number", example = "1234567890")
-    @NotEmpty(message = "Account Number should not be null or empty")
-    @Pattern(regexp = "(^$|[0-9]{10})", message = "Account Number must be 10 digits")
+    @NotNull(message = "Account Number should not be null")
+    @Min(value = 1_000_000_000L, message = "Account Number must be 10 digits")
+    @Max(value = 9_999_999_999L, message = "Account Number must be 10 digits")
     private Long accountNumber;
 
     @Schema(description = "Account Type", example = "Savings")

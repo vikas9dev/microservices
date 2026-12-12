@@ -1,0 +1,80 @@
+# Keycloak: the OAuth2 / OpenID Connect server that issues the JWT access tokens the gateway
+# checks. start-dev keeps its data in a local H2 store with no volume, so clients, roles and
+# users are lost when the pod restarts.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak-deployment
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "peoplebank.labels" (dict "ctx" $ "name" "keycloak") | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: keycloak
+  template:
+    metadata:
+      labels:
+        {{- include "peoplebank.podLabels" (dict "ctx" $ "name" "keycloak") | nindent 8 }}
+    spec:
+      containers:
+        - name: keycloak
+          image: {{ .Values.keycloak.image | quote }}
+          args: ["start-dev"]
+          env:
+            - name: KC_BOOTSTRAP_ADMIN_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: peoplebank-secrets
+                  key: KC_BOOTSTRAP_ADMIN_USERNAME
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: peoplebank-secrets
+                  key: KC_BOOTSTRAP_ADMIN_PASSWORD
+            # Turns on /health/* on the management port 9000, for the probes below.
+            - name: KC_HEALTH_ENABLED
+              value: "true"
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: management
+              containerPort: 9000
+          resources:
+            {{- toYaml .Values.keycloak.resources | nindent 12 }}
+          startupProbe:
+            httpGet:
+              path: /health/started
+              port: management
+            failureThreshold: {{ .Values.keycloak.startupProbe.failureThreshold }}
+            periodSeconds: {{ .Values.keycloak.startupProbe.periodSeconds }}
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: management
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: management
+            periodSeconds: 15
+---
+# Port 7080, like the "7080:8080" mapping in Docker Compose. Postman gets its tokens from
+# http://localhost:7080, and the gateway reads the keys from keycloak:7080.
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "peoplebank.labels" (dict "ctx" $ "name" "keycloak") | nindent 4 }}
+spec:
+  selector:
+    app: keycloak
+  type: {{ .Values.keycloak.service.type }}
+  ports:
+    - name: http
+      protocol: TCP
+      port: 7080
+      targetPort: 8080

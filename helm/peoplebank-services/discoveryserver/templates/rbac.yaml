@@ -1,0 +1,43 @@
+{{- /*
+By default a pod may not read other objects from the Kubernetes API (the discovery server
+would get 403 Forbidden). So the discovery server pod runs under its own ServiceAccount,
+with a read-only Role (get, list, watch) on pods, services and endpoints in this namespace.
+*/}}
+{{- if not .Values.global }}
+{{- fail (printf "%s: .Values.global is not set. Install this chart through peoplebank-platform, not on its own. See helm/README.md." .Chart.Name) }}
+{{- end }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ .Values.serviceAccountName }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "peoplebank.labels" (dict "ctx" . "name" .Values.appLabel) | nindent 4 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: namespace-reader
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "peoplebank.labels" (dict "ctx" . "name" .Values.appLabel) | nindent 4 }}
+rules:
+  - apiGroups: ["", "extensions", "apps"]
+    resources: ["pods", "services", "endpoints"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ .Values.serviceAccountName }}:view
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "peoplebank.labels" (dict "ctx" . "name" .Values.appLabel) | nindent 4 }}
+roleRef:
+  kind: Role
+  apiGroup: rbac.authorization.k8s.io
+  name: namespace-reader
+subjects:
+  - kind: ServiceAccount
+    name: {{ .Values.serviceAccountName }}
+    namespace: {{ .Values.global.namespace }}

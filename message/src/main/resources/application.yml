@@ -1,0 +1,85 @@
+server:
+  port: 9010
+spring:
+  application:
+    name: message
+  cloud:
+    function:
+      # Compose the two functions: the output of email() becomes the input of sms().
+      definition: email|sms
+    stream:
+      bindings:
+        # Binding names follow <function>-in-<index> / <function>-out-<index>.
+        emailsms-in-0:
+          destination: send-communication   # topic accounts publishes to
+          group: ${spring.application.name} # consumer group "message"
+        emailsms-out-0:
+          destination: communication-sent   # topic accounts listens to
+      # Spring Cloud Stream's Kafka binder. Only this block and the binder dependency changed
+      # from RabbitMQ (part 10): the functions, bindings and destinations stay the same.
+      kafka:
+        binder:
+          brokers:
+            - localhost:9092
+          # Put the trace context into the Kafka record headers and read it back, so one trace
+          # covers accounts -> Kafka -> message -> Kafka -> accounts (off by default for Kafka).
+          enable-observation: true
+
+management:
+  # Observability: send traces, logs and metrics to the OTLP endpoint (grafana-lgtm, port 4318).
+  opentelemetry:
+    resource-attributes:
+      service.name: ${spring.application.name}
+      deployment.environment: "development"
+    logging:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/logs
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
+  tracing:
+    sampling:
+      probability: 1.0   # trace every request (fine for learning, too much for prod)
+  otlp:
+    metrics:
+      export:
+        url: http://localhost:4318/v1/metrics
+        step: 10s
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  health:
+    readiness-state:
+      enabled: true
+    liveness-state:
+      enabled: true
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+    shutdown:
+      access: unrestricted
+  info:
+    env:
+      enabled: true
+
+logging:
+  pattern:
+    console: ${CONSOLE_LOG_PATTERN:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) %magenta([traceId=%X{traceId:-},spanId=%X{spanId:-}]) - %cyan(%msg%n)}
+  level:
+    com:
+      knowprogram:
+        message: DEBUG
+
+info:
+  app:
+    name: message
+    description: PeopleBank Message Application
+    version: 1.0.0

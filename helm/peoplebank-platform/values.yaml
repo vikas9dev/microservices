@@ -1,0 +1,103 @@
+# Default values for the whole stack: namespace `peoplebank`, Spring profile `default`.
+#
+# Helm passes `global.*` down to every dependency chart (peoplebank-common and every
+# peoplebank-services/* chart). It is the one place for these values; no chart repeats them.
+# Everything outside `global` configures objects of this chart: the namespace, the Secret
+# and the infrastructure (Redis, Grafana LGTM, Kafka, Keycloak).
+#
+# To change one service's own defaults (image tag, replicaCount, resources, probe timing,
+# Service type), put the value under that service's name, for example
+# `accounts: {replicaCount: 2}`, as values/values-prod.yaml does. Anything you do not set
+# here comes from that service chart's own values.yaml.
+
+global:
+  namespace: peoplebank
+  # Value of the app.kubernetes.io/part-of label on every object.
+  partOf: peoplebank
+  configMapName: peoplebank-configmap
+  # Picks the config files that each service loads from the config server. `default` loads
+  # the base files (accounts.yml, ...). values/values-qa.yaml sets qa, values-prod.yaml prod.
+  springProfilesActive: default
+  springConfigImport: "configserver:http://configserver:8071/"
+  # Spring Cloud Kubernetes discovery server (replaces Eureka from part 14). Services with
+  # discoveryEnabled: true get it as spring.cloud.kubernetes.discovery.discovery-server-url.
+  # Host = the discoveryserver chart's serviceName, port = its Service port (80).
+  discoveryServerUrl: "http://spring-cloud-kubernetes-discoveryserver:80"
+  # The keycloak Service listens on 7080 (and sends it to the pod's 8080), so inside the
+  # cluster the gateway uses keycloak:7080. In Docker Compose it was keycloak:8080.
+  jwkSetUri: "http://keycloak:7080/realms/master/protocol/openid-connect/certs"
+  # One listener only: pods reach the broker at kafka:9092 (Compose used kafka:29092).
+  kafkaBroker: "kafka:9092"
+  redisHost: "redis"
+  redisPort: "6379"
+  redisConnectTimeout: "2s"
+  redisTimeout: "1s"
+  otlpTracesEndpoint: "http://grafana-lgtm:4318/v1/traces"
+  otlpLogsEndpoint: "http://grafana-lgtm:4318/v1/logs"
+  otlpMetricsEndpoint: "http://grafana-lgtm:4318/v1/metrics"
+
+# Create the namespace from this chart. Set it to false if the namespace already exists
+# and is managed outside this chart.
+namespace:
+  create: true
+
+# Keycloak admin login: the same DEV-ONLY defaults as the Docker Compose file (parts 09-13).
+# Override them on the command line (--set secrets.keycloakAdminPassword=...) for anything real.
+secrets:
+  keycloakAdminUsername: admin
+  keycloakAdminPassword: admin
+
+redis:
+  image: "redis:8"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+grafanaLgtm:
+  image: "grafana/otel-lgtm:0.43.0"
+  # Type of the grafana-lgtm Service (UI on 3000, OTLP on 4317 and 4318).
+  service:
+    type: LoadBalancer
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1536Mi
+  startupProbe:
+    failureThreshold: 30
+    periodSeconds: 5
+
+kafka:
+  image: "apache/kafka:4.3.1"
+  clusterId: "MkU3OEVBNTcwNTJENDM2Qk"
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  startupProbe:
+    failureThreshold: 30
+    periodSeconds: 5
+
+keycloak:
+  image: "quay.io/keycloak/keycloak:26.7.3"
+  service:
+    type: LoadBalancer
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  startupProbe:
+    failureThreshold: 30
+    periodSeconds: 5
