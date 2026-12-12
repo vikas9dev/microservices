@@ -59,14 +59,10 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
-		<!-- Event-driven messaging: Spring Cloud Stream binds the email|sms functions to RabbitMQ. -->
+		<!-- Event-driven messaging: Spring Cloud Stream binds the email|sms functions to Apache Kafka. -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-amqp</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.amqp</groupId>
-			<artifactId>spring-rabbit-stream</artifactId>
+			<artifactId>spring-boot-starter-kafka</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
@@ -74,7 +70,7 @@
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
-			<artifactId>spring-cloud-stream-binder-rabbit</artifactId>
+			<artifactId>spring-cloud-stream-binder-kafka</artifactId>
 		</dependency>
 
 		<dependency>
@@ -108,7 +104,7 @@
 				<version>3.5.2</version>
 				<configuration>
 					<to>
-						<image>vikas9dev/${project.artifactId}:s13</image>
+						<image>vikas9dev/${project.artifactId}:s14</image>
 					</to>
 				</configuration>
 			</plugin>

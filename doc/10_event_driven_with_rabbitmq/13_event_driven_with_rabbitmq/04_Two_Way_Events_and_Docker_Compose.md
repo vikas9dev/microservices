@@ -3,7 +3,7 @@
 > [!NOTE]
 > 📖 **PROCESS** — step-by-step, hands-on.  
 > ⬅️ Previous: [Spring Cloud Stream and Async Communication](03_Spring_Cloud_Stream_and_Async_Communication.md)  
-> ➡️ Next: Part 11 Event-Driven Microservices with Kafka (coming soon)
+> ➡️ Next: [Apache Kafka vs RabbitMQ and Kafka Basics](../../11_event_driven_with_kafka/14_event_driven_with_kafka/01_Apache_Kafka_vs_RabbitMQ_and_Kafka_Basics.md)
 
 > 💡 **The repo has all this code.** The message side is in `message/src/main/resources/application.yml` and `message/.../functions/MessageFunctions.java`. The accounts side is in `accounts/.../functions/AccountsFunctions.java`, `entity/Account.java`, `service/AccountService.java`, `schema.sql` and `application.yml`. Docker is in `docker-compose/compose.yml`, the three `.env` files and `build-scripts/`.
 

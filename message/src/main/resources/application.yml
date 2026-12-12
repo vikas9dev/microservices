@@ -11,16 +11,19 @@ spring:
       bindings:
         # Binding names follow <function>-in-<index> / <function>-out-<index>.
         emailsms-in-0:
-          destination: send-communication   # exchange accounts publishes to
-          group: ${spring.application.name} # durable queue "send-communication.message"
+          destination: send-communication   # topic accounts publishes to
+          group: ${spring.application.name} # consumer group "message"
         emailsms-out-0:
-          destination: communication-sent   # exchange accounts listens to
-  rabbitmq:
-    host: localhost
-    port: 5672
-    username: guest
-    password: guest
-    connection-timeout: 10s
+          destination: communication-sent   # topic accounts listens to
+      # Spring Cloud Stream's Kafka binder. Only this block and the binder dependency changed
+      # from RabbitMQ (part 10): the functions, bindings and destinations stay the same.
+      kafka:
+        binder:
+          brokers:
+            - localhost:9092
+          # Put the trace context into the Kafka record headers and read it back, so one trace
+          # covers accounts -> Kafka -> message -> Kafka -> accounts (off by default for Kafka).
+          enable-observation: true
 
 management:
   # Observability: send traces, logs and metrics to the OTLP endpoint (grafana-lgtm, port 4318).
