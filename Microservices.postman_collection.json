@@ -2708,7 +2708,8 @@
 					},
 					"response": []
 				}
-			]
+			],
+			"description": "Parts 05-13 only. Part 14 removes Eureka: on Kubernetes the Spring Cloud Kubernetes discovery server replaces it, and it has no dashboard or host port, so these requests do not work there."
 		},
 		{
 			"name": "Keycloak",

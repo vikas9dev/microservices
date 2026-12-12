@@ -7,12 +7,14 @@ serviceName: accounts
 appLabel: accounts
 springApplicationName: accounts
 
-replicaCount: 1
+# Two pods (part 14, like the course) to show that the Kubernetes Service spreads the calls.
+# Each pod has its own in-memory H2 database, so data created on one pod is not on the other.
+replicaCount: 2
 
 image:
   repository: vikas9dev/accounts
-  tag: s14
-  # The s14 tag is rebuilt under the same name, so check Docker Hub for a newer image on every
+  tag: s17
+  # The s17 tag is rebuilt under the same name, so check Docker Hub for a newer image on every
   # start. Images built only on your machine (no --push) need IfNotPresent instead.
   pullPolicy: Always
 
@@ -25,7 +27,7 @@ service:
 # Which shared ConfigMap values this service gets as environment variables.
 profileEnabled: true
 configImportEnabled: true
-eurekaEnabled: true
+discoveryEnabled: true
 jwkEnabled: false
 redisEnabled: false
 kafkaEnabled: true
@@ -40,7 +42,7 @@ resources:
     cpu: 500m
     memory: 700Mi
 
-# accounts gets more start-up time (up to 300 s), the same as kubernetes/09_accounts.yml.
+# accounts gets more start-up time (up to 300 s), the same as the part 12 manifest.
 startupProbe:
   failureThreshold: 60
   periodSeconds: 5

@@ -24,7 +24,8 @@ spring:
     import: "optional:configserver:http://localhost:8071/"
 
   # HTTP service clients: one group per called service. lb:// asks Spring Cloud LoadBalancer
-  # to pick an instance from Eureka, so no host or port is written here.
+  # to pick an instance from the discovery client, so no host or port is written here.
+  # The group names (loans, cards) must match the Kubernetes Service names.
   http:
     serviceclient:
       loans:
@@ -34,6 +35,12 @@ spring:
 
   # Event-driven messaging with Spring Cloud Stream on Apache Kafka.
   cloud:
+    # Service discovery on Kubernetes (part 14). The Spring Cloud Kubernetes discovery client asks
+    # the discovery server for the Kubernetes Services, so the app no longer registers anywhere.
+    # all-namespaces: also find services in other namespaces.
+    kubernetes:
+      discovery:
+        all-namespaces: true
     function:
       # The consumer bean that Spring Cloud Stream binds to an input (see AccountsFunctions).
       definition: updateCommunication
@@ -101,14 +108,6 @@ management:
     env:
       enabled: true
 
-eureka:
-  instance:
-    preferIpAddress: true
-  client:
-    fetchRegistry: true
-    registerWithEureka: true
-    serviceUrl:
-      defaultZone: http://localhost:8070/eureka/
 
 logging:
   pattern:
