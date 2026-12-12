@@ -17,28 +17,37 @@ services:
             file: common-config.yml
             service: network-deploy-service
 
-    # RabbitMQ: the message broker for event-driven messaging. accounts publishes a new-account event,
-    # message sends the email and SMS and publishes the account number back. Port 5672 is AMQP;
-    # the management UI is http://localhost:15672 (login guest / guest by default).
-    rabbitmq:
-        image: rabbitmq:4-management
-        container_name: rabbitmq
+    # Apache Kafka (KRaft mode, no ZooKeeper): the event broker. accounts publishes a new-account event,
+    # message sends the email and SMS and publishes the account number back.
+    # Two listeners: containers use kafka:29092, programs on your machine (IDE, CLI) use localhost:9092.
+    kafka:
+        image: apache/kafka:4.3.1
+        hostname: kafka
+        container_name: kafka
         ports:
-            - "5672:5672"
-            - "15672:15672"
+            - "9092:9092"
         healthcheck:
-            test: rabbitmq-diagnostics check_port_connectivity
+            test: ["CMD-SHELL", "nc -z localhost 9092 || exit 1"]
             interval: 10s
             timeout: 5s
             retries: 10
-            start_period: 5s
+            start_period: 10s
         environment:
-            RABBITMQ_DEFAULT_USER: "${RABBITMQ_DEFAULT_USER:-guest}"
-            RABBITMQ_DEFAULT_PASS: "${RABBITMQ_DEFAULT_PASS:-guest}"
-        deploy:
-            resources:
-                limits:
-                    memory: 512m
+            KAFKA_NODE_ID: 1
+            KAFKA_PROCESS_ROLES: broker,controller
+            KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+            KAFKA_LISTENERS: PLAINTEXT://:29092,CONTROLLER://:29093,PLAINTEXT_HOST://:9092
+            KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+            KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+            KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+            KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+            # One broker only, so every internal topic can have just one copy.
+            KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+            KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+            KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+            KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+            KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+            CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
         extends:
             file: common-config.yml
             service: network-deploy-service
@@ -76,7 +85,7 @@ services:
             service: network-deploy-service
 
     configserver:
-        image: "vikas9dev/configserver:${IMAGE_TAG:-s13}"
+        image: "vikas9dev/configserver:${IMAGE_TAG:-s14}"
         container_name: configserver-ms
         ports:
             - "8071:8071"
@@ -92,7 +101,7 @@ services:
             service: microservice-base-config
 
     eurekaserver:
-        image: "vikas9dev/eurekaserver:${IMAGE_TAG:-s13}"
+        image: "vikas9dev/eurekaserver:${IMAGE_TAG:-s14}"
         container_name: eurekaserver-ms
         ports:
             - "8070:8070"
@@ -113,7 +122,7 @@ services:
             service: microservice-configserver-config
 
     accounts:
-        image: "vikas9dev/accounts:${IMAGE_TAG:-s13}"
+        image: "vikas9dev/accounts:${IMAGE_TAG:-s14}"
         container_name: accounts-ms
         # No host port from part 09 on: clients must go through the secured gateway (8072).
         healthcheck:
@@ -128,20 +137,18 @@ services:
                 condition: service_healthy
             eurekaserver:
                 condition: service_healthy
-            rabbitmq:
+            kafka:
                 condition: service_healthy
         environment:
             SPRING_APPLICATION_NAME: "accounts"
-            # Inside the Docker network RabbitMQ is rabbitmq:5672, not localhost:5672.
-            SPRING_RABBITMQ_HOST: "rabbitmq"
-            SPRING_RABBITMQ_USERNAME: "${RABBITMQ_DEFAULT_USER:-guest}"
-            SPRING_RABBITMQ_PASSWORD: "${RABBITMQ_DEFAULT_PASS:-guest}"
+            # Inside the Docker network Kafka is kafka:29092, not localhost:9092.
+            SPRING_CLOUD_STREAM_KAFKA_BINDER_BROKERS: "kafka:29092"
         extends:
             file: common-config.yml
             service: microservice-eureka-config
 
     loans:
-        image: "vikas9dev/loans:${IMAGE_TAG:-s13}"
+        image: "vikas9dev/loans:${IMAGE_TAG:-s14}"
         container_name: loans-ms
         healthcheck:
             # The Java 25 base image (eclipse-temurin) has no curl or wget, so bash sends the HTTP request itself.
@@ -162,7 +169,7 @@ services:
             service: microservice-eureka-config
 
 #    loans1:
-#      image: "vikas9dev/loans:${IMAGE_TAG:-s13}"
+#      image: "vikas9dev/loans:${IMAGE_TAG:-s14}"
 #      container_name: loans-ms1
 #      ports:
 #        - "8091:8090"
@@ -178,7 +185,7 @@ services:
 #        service: microservice-eureka-config
 
     cards:
-        image: "vikas9dev/cards:${IMAGE_TAG:-s13}"
+        image: "vikas9dev/cards:${IMAGE_TAG:-s14}"
         container_name: cards-ms
         healthcheck:
             # The Java 25 base image (eclipse-temurin) has no curl or wget, so bash sends the HTTP request itself.
@@ -199,7 +206,7 @@ services:
             service: microservice-eureka-config
 
     gatewayserver:
-        image: "vikas9dev/gatewayserver:${IMAGE_TAG:-s13}"
+        image: "vikas9dev/gatewayserver:${IMAGE_TAG:-s14}"
         container_name: gatewayserver-ms
         ports:
             - "8072:8072"
@@ -224,11 +231,11 @@ services:
             file: common-config.yml
             service: microservice-eureka-config
 
-    # Message service: reads the new-account events from RabbitMQ, "sends" the email and SMS (it only
-    # logs them), then publishes the account number back to accounts. It talks only to RabbitMQ:
+    # Message service: reads the new-account events from Kafka, "sends" the email and SMS (it only
+    # logs them), then publishes the account number back to accounts. It talks only to Kafka:
     # no config server, no Eureka and no host port, so it extends microservice-base-config (OTLP only).
     message:
-        image: "vikas9dev/message:${IMAGE_TAG:-s13}"
+        image: "vikas9dev/message:${IMAGE_TAG:-s14}"
         container_name: message-ms
         healthcheck:
             # The Java 25 base image (eclipse-temurin) has no curl or wget, so bash sends the HTTP request itself.
@@ -238,13 +245,11 @@ services:
             retries: 10
             start_period: 10s
         depends_on:
-            rabbitmq:
+            kafka:
                 condition: service_healthy
         environment:
             SPRING_APPLICATION_NAME: "message"
-            SPRING_RABBITMQ_HOST: "rabbitmq"
-            SPRING_RABBITMQ_USERNAME: "${RABBITMQ_DEFAULT_USER:-guest}"
-            SPRING_RABBITMQ_PASSWORD: "${RABBITMQ_DEFAULT_PASS:-guest}"
+            SPRING_CLOUD_STREAM_KAFKA_BINDER_BROKERS: "kafka:29092"
         extends:
             file: common-config.yml
             service: microservice-base-config

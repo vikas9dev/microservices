@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 import java.util.function.Function;
 
 // Plain Java functions. Spring Cloud Function composes them as "email|sms" (see application.yml),
-// and Spring Cloud Stream binds the composed function to RabbitMQ. No messaging code is needed here.
+// and Spring Cloud Stream binds the composed function to the broker (RabbitMQ in part 10, Kafka from part 11 on). No messaging code is needed here.
 @Configuration
 public class MessageFunctions {
 

@@ -32,7 +32,7 @@ spring:
       cards:
         base-url: lb://cards
 
-  # Event-driven messaging with Spring Cloud Stream on RabbitMQ.
+  # Event-driven messaging with Spring Cloud Stream on Apache Kafka.
   cloud:
     function:
       # The consumer bean that Spring Cloud Stream binds to an input (see AccountsFunctions).
@@ -42,16 +42,19 @@ spring:
         # Input: the message service publishes the account number here after it sends the email and SMS.
         updateCommunication-in-0:
           destination: communication-sent
-          group: ${spring.application.name}  # durable queue "communication-sent.accounts"
+          group: ${spring.application.name}  # consumer group "accounts" on topic "communication-sent"
         # Output: AccountService publishes a new-account event here with StreamBridge.
         sendCommunication-out-0:
           destination: send-communication
-  rabbitmq:
-    host: localhost
-    port: 5672
-    username: guest
-    password: guest
-    connection-timeout: 10s
+      # Spring Cloud Stream's Kafka binder. Only this block and the binder dependency changed
+      # from RabbitMQ (part 10): the functions, bindings and destinations stay the same.
+      kafka:
+        binder:
+          brokers:
+            - localhost:9092
+          # Put the trace context into the Kafka record headers and read it back, so one trace
+          # covers accounts -> Kafka -> message -> Kafka -> accounts (off by default for Kafka).
+          enable-observation: true
 
 management:
   # Observability: send traces, logs and metrics to the OTLP endpoint (grafana-lgtm, port 4318).
