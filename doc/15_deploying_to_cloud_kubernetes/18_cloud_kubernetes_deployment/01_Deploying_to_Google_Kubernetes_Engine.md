@@ -397,7 +397,7 @@ The lecture edits the URL in each request and the token URL in each Authorizatio
 >
 > | Collection variable | Local value | Cloud value |
 > |---|---|---|
-> | `gateway` | `http://localhost:8072` | `http://<GATEWAY-EXTERNAL-IP>:8072` |
+> | `gateway-server` | `http://localhost:8072` | `http://<GATEWAY-EXTERNAL-IP>:8072` |
 > | `keycloak` | `http://localhost:7080` | `http://<KEYCLOAK-EXTERNAL-IP>:7080` |
 >
 > The token URL is `{{keycloak}}/realms/master/protocol/openid-connect/token`, so it follows too.
@@ -517,7 +517,7 @@ flowchart LR
 | Discovery | Spring Cloud Kubernetes discovery server | The same (part 14) |
 | LoadBalancer Services | gatewayserver, keycloak, grafana | Also configserver (8071) |
 | accounts pods | 2 | 2 (`replicaCount: 2`) |
-| Postman | Edits the URL in each request | Change the `gateway` and `keycloak` collection variables once |
+| Postman | Edits the URL in each request | Change the `gateway-server` and `keycloak` collection variables once |
 | `e2-standard-8` | "Four cores, 32 GB" | 8 vCPUs (4 cores, 2 threads each), 32 GB |
 | Run status | Shown working in the lecture | Not run on a cloud for this repo |
 
