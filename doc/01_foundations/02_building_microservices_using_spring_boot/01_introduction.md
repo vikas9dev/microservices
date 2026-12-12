@@ -11,7 +11,7 @@ The build work comes in **pairs**: a **task** document says *what* to build, and
 | [03_Accounts_Microservices_Creation.md](03_Accounts_Microservices_Creation.md) | 🛠️ **Process** | How to build the **Accounts** microservice, step by step |
 | [04_Loans_and_Cards_Microservices_Task.md](04_Loans_and_Cards_Microservices_Task.md) | 📝 **Task** | What to build for the **Loans** and **Cards** microservices |
 | [05_Cards_and_Loans_Microservices.md](05_Cards_and_Loans_Microservices.md) | 🛠️ **Process** | How the **Loans** and **Cards** microservices are built |
-| [01_Building_MS_QnA.md](../../12_Q%26A/01_Building_MS_QnA.md) | Revision | Important questions and answers from this section |
+| [01_Building_MS_QnA.md](../../13_Q%26A/01_Building_MS_QnA.md) | Revision | Important questions and answers from this section |
 
 > 💡 Suggested order: read the task file (02 or 04), try to build it yourself, then compare with the process file (03 or 05).
 

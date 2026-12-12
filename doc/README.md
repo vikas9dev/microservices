@@ -1,6 +1,6 @@
 # Microservices with Spring Boot, Docker and Kubernetes — Notes
 
-The course has 21 chapters. These notes group them into **11 parts**, after a short **00 Prerequisites** setup part. Each part solves one kind of problem.
+The course has 21 chapters. These notes group them into **12 parts**, after a short **00 Prerequisites** setup part. Each part solves one kind of problem.
 
 | Part | Chapters | Lectures | Theme |
 |---|---|---|---|
@@ -14,11 +14,12 @@ The course has 21 chapters. These notes group them into **11 parts**, after a sh
 | [07 Resilience](07_resilience/) | [10 Resilience](07_resilience/10_resilience/) | 19 | Surviving failures |
 | [08 Observability & Monitoring](08_observability_and_monitoring/) | [11 Observability & monitoring](08_observability_and_monitoring/11_observability_and_monitoring/) | 14 | Seeing what happens inside the services |
 | [09 Security](09_security/) | [12 Microservices security](09_security/12_microservices_security/) | 20 | OAuth2, securing the gateway and the services |
-| [10 Event-Driven Microservices](10_event_driven_microservices/) | [13 RabbitMQ](10_event_driven_microservices/13_event_driven_with_rabbitmq/) · [14 Kafka](10_event_driven_microservices/14_event_driven_with_kafka/) | 20 | Asynchronous communication |
-| [11 Kubernetes & Production](11_kubernetes_and_production/) | [15 Kubernetes](11_kubernetes_and_production/15_kubernetes/) · [16 Helm](11_kubernetes_and_production/16_helm/) · [17 K8s service discovery](11_kubernetes_and_production/17_kubernetes_service_discovery/) · [18 Cloud K8s deployment](11_kubernetes_and_production/18_cloud_kubernetes_deployment/) · [19 Gateway API, Istio & mTLS](11_kubernetes_and_production/19_gateway_api_service_mesh_istio/) · [20 Developer tips](11_kubernetes_and_production/20_developer_tips/) | 48 | Orchestration and deployment to the cloud |
+| [10 Event-Driven with RabbitMQ](10_event_driven_with_rabbitmq/) | [13 RabbitMQ](10_event_driven_with_rabbitmq/13_event_driven_with_rabbitmq/) | 14 | Asynchronous communication with RabbitMQ |
+| [11 Event-Driven with Kafka](11_event_driven_with_kafka/) | [14 Kafka](11_event_driven_with_kafka/14_event_driven_with_kafka/) | 6 | Asynchronous communication with Kafka |
+| [12 Kubernetes & Production](12_kubernetes_and_production/) | [15 Kubernetes](12_kubernetes_and_production/15_kubernetes/) · [16 Helm](12_kubernetes_and_production/16_helm/) · [17 K8s service discovery](12_kubernetes_and_production/17_kubernetes_service_discovery/) · [18 Cloud K8s deployment](12_kubernetes_and_production/18_cloud_kubernetes_deployment/) · [19 Gateway API, Istio & mTLS](12_kubernetes_and_production/19_gateway_api_service_mesh_istio/) · [20 Developer tips](12_kubernetes_and_production/20_developer_tips/) | 48 | Orchestration and deployment to the cloud |
 
-Chapter folders keep the course chapter number (`01`–`20`), so they match the course and the caption files. Chapter 21 ("Thank You", 1 lecture) has no content, so it has no folder. Its lecture is counted in Part 11 (48 = 47 + 1).
+Chapter folders keep the course chapter number (`01`–`20`), so they match the course and the caption files. Chapter 21 ("Thank You", 1 lecture) has no content, so it has no folder. Its lecture is counted in Part 12 (48 = 47 + 1).
 
 ## Q&A
 
-[12 Q&A](12_Q%26A/) holds questions and answers for interview revision.
+[13 Q&A](13_Q%26A/) holds questions and answers for interview revision.
