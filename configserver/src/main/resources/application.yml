@@ -1,0 +1,52 @@
+server:
+  port: 8071
+
+spring:
+  application:
+    name: configserver # same name should be used in client applications
+    # Name should not have hypens. Example: `config-server` is invalid.
+
+  profiles:
+#     active: native # classpath or filesystem
+    active: git
+
+  cloud:
+    config:
+      server:
+#         native:
+#           search-locations: classpath:/config
+          # search-locations: file:///C:/workspace/microservices/configserver/src/main/resources/config
+        git:
+          uri: https://github.com/vikas9dev/peoplebank-config.git
+          default-label: main
+          timeout: 5
+          clone-on-start: true
+          force-pull: true
+        monitor:
+          # Spring Cloud Config 5.x checks the GitHub webhook signature on /monitor and returns 403 without it.
+          # Turned off for local testing, like the course. In production, keep it on and set
+          # spring.cloud.config.server.monitor.github.webhook-secret (same secret as in the GitHub webhook).
+          validation-filter-enabled: false
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
+encrypt:
+  key: BXwrwO4bzJIrAcmD0VzGEe0lPdT2mi4h
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  health:
+    readiness-state:
+      enabled: true
+    liveness-state:
+      enabled: true
+  endpoint:
+    health:
+      probes:
+        enabled: true

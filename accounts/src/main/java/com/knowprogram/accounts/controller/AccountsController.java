@@ -1,6 +1,7 @@
 package com.knowprogram.accounts.controller;
 
 import com.knowprogram.accounts.constants.AccountConstants;
+import com.knowprogram.accounts.dto.AccountsContactDto;
 import com.knowprogram.accounts.dto.CustomerDTO;
 import com.knowprogram.accounts.dto.ErrorResponseDTO;
 import com.knowprogram.accounts.dto.ResponseDTO;
@@ -13,6 +14,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -27,9 +30,17 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api")
 @Validated
 @RequiredArgsConstructor
+@EnableConfigurationProperties(AccountsContactDto.class)
 public class AccountsController {
 
     private final AccountService accountService;
+    private final Environment environment;
+    private final AccountsContactDto contactDto;
+
+    // Old code: a @Value field is set once, at startup. /actuator/refresh does not update it,
+    // so /api/build-info kept the old value. getBuildVersion() now reads Environment on each call.
+    // @Value("${build.version:unknown}")
+    // private String buildVersion;
 
     @Operation(
         summary = "Create Account REST API",
@@ -124,5 +135,48 @@ public class AccountsController {
         return ResponseEntity
             .status(HttpStatus.INTERNAL_SERVER_ERROR)
             .body(new ResponseDTO(AccountConstants.STATUS_500, AccountConstants.MESSAGE_500_DELETE));
+    }
+
+    @Operation(
+        summary = "Get Build Version REST API",
+        description = "REST API to get the build version from the config server"
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "HTTP Status 200 - OK")
+    })
+    @GetMapping("/build-info")
+    public ResponseEntity<String> getBuildVersion() {
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            // Old code: .body(buildVersion);
+            .body(environment.getProperty("build.version", "unknown"));
+    }
+
+    @Operation(
+        summary = "Get Java Version REST API",
+        description = "REST API to get the JAVA_HOME environment variable"
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "HTTP Status 200 - OK")
+    })
+    @GetMapping("/java-version")
+    public ResponseEntity<String> getJavaVersion() {
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body(environment.getProperty("JAVA_HOME"));
+    }
+
+    @Operation(
+        summary = "Get Contact Info REST API",
+        description = "REST API to get the contact details from the config server"
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "HTTP Status 200 - OK")
+    })
+    @GetMapping("/contact-info")
+    public ResponseEntity<AccountsContactDto> getContactInfo() {
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body(contactDto);
     }
 }

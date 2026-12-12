@@ -11,6 +11,9 @@ The course's own code is at <https://github.com/eazybytes/microservices>. Check 
 | Path | What it holds |
 |---|---|
 | `accounts/`, `loans/`, `cards/` | Three Spring Boot microservices (one Maven project each) |
+| `configserver/` | Spring Cloud Config Server (from part 03 on) |
+| `docker-compose/` | One `compose.yml` + `common-config.yml`; env files pick the profile: `.env` (default), `qa.env`, `prod.env` (from part 03 on) |
+| `build-scripts/` | `build-images.sh` / `.cmd`: build (and push) all Jib images in one command (from part 03 on) |
 | `doc/` | Course notes, one folder per course part (`01_foundations/`, `02_containers_and_cloud_native/`, …) |
 | `doc/17_Q&A/` | Interview Q&A, one file per course section. Follow [`doc/17_Q&A/CLAUDE.md`](doc/17_Q%26A/CLAUDE.md) |
 | `.github/workflows/` | CI — currently the forward-merge workflow (see §3) |
@@ -74,7 +77,7 @@ Rules for forward PRs:
 
 - **Java 25**, Spring Boot 4.2.0, Maven. There is no Maven wrapper (`mvnw`) yet — use a local `mvn`. Setup guides: [`doc/00_prerequisites/`](doc/00_prerequisites/).
 - Make sure `JAVA_HOME` points to a JDK 25 before building.
-- Base package: `com.knowprogram`. Ports: accounts **8080**, loans **8090**, cards **9000**.
+- Base package: `com.knowprogram`. Ports: accounts **8080**, loans **8090**, cards **9000**, configserver **8071** (from part 03 on).
 
 ```bash
 cd accounts
@@ -83,7 +86,7 @@ mvn spring-boot:run      # run locally
 mvn test                 # tests
 ```
 
-- Docker images (from part 02 on): accounts uses a `Dockerfile`, loans uses Buildpacks (`mvn spring-boot:build-image`), cards uses Jib (`mvn compile jib:dockerBuild`). Image names: `vikas9dev/<service>:s4`.
+- Docker images (from part 02 on): accounts uses a `Dockerfile`, loans uses Buildpacks (`mvn spring-boot:build-image`), cards uses Jib (`mvn compile jib:dockerBuild`). Image names: `vikas9dev/<service>:s4`. From part 03 on, all four services build with Jib as `vikas9dev/<service>:s6`, and `docker-compose/compose.yml` runs them (`docker compose --env-file qa.env up -d` for QA) with RabbitMQ. `./build-scripts/build-images.sh` builds all four (`-p` parallel, `--push` push).
 - Code style: `.editorconfig` (4 spaces, 120 columns, one call per line in long builder chains). Keep method bodies multi-line.
 - Check your change: the service builds, `mvn test` passes, and the endpoint you touched works (Postman collection: `Microservices.postman_collection.json`).
 
