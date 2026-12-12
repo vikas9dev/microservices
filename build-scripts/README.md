@@ -8,6 +8,10 @@ Build (and optionally push) the Docker images for all microservices (`configserv
 From part 14 on there is no `eurekaserver`: the Spring Cloud Kubernetes discovery server is a
 ready-made image (`springcloud/spring-cloud-kubernetes-discoveryserver`), so there is nothing to build.
 
+From part 16 on, every service has `peoplebank-bom` as its Maven parent, and accounts, loans and
+cards use its shared `common` library. So both scripts first run `mvn clean install` in
+`peoplebank-bom/`, then build the images. If that install fails, no image is built.
+
 ## Contents
 
 | File               | Platform      | Purpose                                   |
@@ -64,6 +68,8 @@ build-scripts\build-images.cmd -p --push cards
 
 ## Behavior
 
+- **First step, always**: installs `peoplebank-bom` (the parent POM and the `common` jar) into
+  the local Maven repository (`~/.m2`), even when you name only some services.
 - **No arguments**: builds all six services, `configserver accounts loans cards gatewayserver message`.
 - **Service names as arguments**: builds only the services listed, in the order given.
 - **`--parallel` / `-p`**: builds the selected services concurrently instead of one at a time.
@@ -73,7 +79,8 @@ build-scripts\build-images.cmd -p --push cards
   `jib:dockerBuild` step as always), runs `docker push` for that image before moving on —
   the same two steps you'd run by hand, just chained together and never pushing a build that
   failed. The image ref is read straight out of each service's `pom.xml` (`<to><image>`,
-  currently `vikas9dev/<service>:s17` on Docker Hub) rather than hardcoded here, so it can't
+  `vikas9dev/${project.artifactId}:${image.tag}`), with the tag taken from `<image.tag>` in
+  `peoplebank-bom/pom.xml` (currently `s20`), rather than hardcoded here, so it can't
   drift out of sync if the tag changes later. Combine freely with `--parallel`/`-p` and
   specific service names.
 - **Exit code**: non-zero if any service fails to build (or push). In sequential mode the script

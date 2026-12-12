@@ -3,7 +3,7 @@ name: gatewayserver
 description: "Spring Cloud Gateway: the only way in from outside"
 type: application
 version: 0.1.0
-appVersion: "s17"
+appVersion: "s20"
 
 dependencies:
   - name: peoplebank-common

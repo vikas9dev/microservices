@@ -1,6 +1,6 @@
 package com.knowprogram.loans.exception;
 
-import com.knowprogram.loans.dto.ErrorResponseDto;
+import com.knowprogram.common.dto.ErrorResponseDto;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpHeaders;

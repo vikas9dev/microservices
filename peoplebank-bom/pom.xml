@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<!-- The Spring Boot version lives here, in one place for every service.
+	     The Boot parent also brings its plugin setup (compiler -parameters, resource filtering, plugin versions). -->
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.2.0</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.knowprogram</groupId>
+	<artifactId>peoplebank-bom</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<!-- A BOM (bill of materials) holds no code: packaging must be pom. -->
+	<packaging>pom</packaging>
+	<name>peoplebank-bom</name>
+	<description>Common BOM and parent POM for the PeopleBank microservices</description>
+	<scm>
+		<url>https://github.com/vikas9dev/microservices</url>
+	</scm>
+
+	<!-- Every version the services share. Change a version here, and all services get it. -->
+	<properties>
+		<java.version>25</java.version>
+		<spring-cloud.version>2026.0.0</spring-cloud.version>
+		<opentelemetry-instrumentation.version>2.34.0-alpha</opentelemetry-instrumentation.version>
+		<springdoc.version>3.2.1</springdoc.version>
+		<jib.version>3.5.2</jib.version>
+		<!-- Docker image tag for all services (s20 = course section 20). -->
+		<image.tag>s20</image.tag>
+		<!-- Version of the shared library in common/. Keep it equal to the <version> in common/pom.xml. -->
+		<common-lib.version>1.0.0</common-lib.version>
+	</properties>
+
+	<!-- Shared libraries, one module per topic. Add more modules (for example security) here. -->
+	<modules>
+		<module>common</module>
+	</modules>
+
+	<!-- Dependencies that every service really uses. Each child gets them without declaring them. -->
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<!-- Versions only. A child still declares the dependency it needs, but without a version. -->
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.springframework.cloud</groupId>
+				<artifactId>spring-cloud-dependencies</artifactId>
+				<version>${spring-cloud.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<!-- Logback appender that also sends every log line to the OTLP endpoint (Loki). -->
+			<dependency>
+				<groupId>io.opentelemetry.instrumentation</groupId>
+				<artifactId>opentelemetry-logback-appender-1.0</artifactId>
+				<version>${opentelemetry-instrumentation.version}</version>
+			</dependency>
+			<!-- Needed by the appender. Boot does not manage it, so tie it to Boot's OpenTelemetry version. -->
+			<dependency>
+				<groupId>io.opentelemetry</groupId>
+				<artifactId>opentelemetry-api-incubator</artifactId>
+				<version>${opentelemetry.version}-alpha</version>
+			</dependency>
+			<dependency>
+				<groupId>org.springdoc</groupId>
+				<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+				<version>${springdoc.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.knowprogram</groupId>
+				<artifactId>common</artifactId>
+				<version>${common-lib.version}</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+</project>

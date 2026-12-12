@@ -4,4 +4,4 @@ description: Shared Deployment, Service, ConfigMap and label templates for the P
 # A library chart only holds named templates. It renders nothing by itself and cannot be installed.
 type: library
 version: 0.1.0
-appVersion: "s17"
+appVersion: "s20"

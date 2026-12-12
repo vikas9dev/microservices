@@ -3,7 +3,7 @@
 > [!NOTE]
 > 📖 **PROCESS** — step-by-step, hands-on.  
 > ⬅️ Previous: [Helm Changes and Demo](../../14_server_side_service_discovery_and_load_balancing/17_kubernetes_service_discovery/02_Helm_Changes_and_Demo.md)  
-> ➡️ Next: Part 16 Kubernetes Gateway API, Service Mesh and Developer Tips (coming soon)
+> ➡️ Next: [Kubernetes Gateway API](../../16_kubernetes_gateway_api_and_tips/19_gateway_api_service_mesh_istio/01_Kubernetes_Gateway_API.md)
 
 > 💡 **No file in the repo changes in this part.** It installs the same Helm charts from part 14 (`helm/`). Only the target cluster changes: a cloud cluster instead of Docker Desktop.
 

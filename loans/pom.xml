@@ -2,11 +2,12 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
+	<!-- Part 16: the shared BOM is the parent. It holds the Spring Boot, Spring Cloud, Java and library versions. -->
 	<parent>
-		<groupId>org.springframework.boot</groupId>
-		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.2.0</version>
-		<relativePath/> <!-- lookup parent from repository -->
+		<groupId>com.knowprogram</groupId>
+		<artifactId>peoplebank-bom</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+		<relativePath>../peoplebank-bom/pom.xml</relativePath>
 	</parent>
 	<groupId>com.knowprogram</groupId>
 	<artifactId>loans</artifactId>
@@ -26,12 +27,12 @@
 		<tag/>
 		<url/>
 	</scm>
-	<properties>
-		<java.version>25</java.version>
-		<opentelemetry-instrumentation.version>2.34.0-alpha</opentelemetry-instrumentation.version>
-		<spring-cloud.version>2026.0.0</spring-cloud.version>
-	</properties>
 	<dependencies>
+		<!-- Shared library from peoplebank-bom/common (ErrorResponseDto). The BOM sets its version. -->
+		<dependency>
+			<groupId>com.knowprogram</groupId>
+			<artifactId>common</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
@@ -45,13 +46,11 @@
 		<dependency>
 			<groupId>io.opentelemetry.instrumentation</groupId>
 			<artifactId>opentelemetry-logback-appender-1.0</artifactId>
-			<version>${opentelemetry-instrumentation.version}</version>
 		</dependency>
 		<!-- Needed by the appender. Boot does not manage it, so tie it to Boot's OpenTelemetry version. -->
 		<dependency>
 			<groupId>io.opentelemetry</groupId>
 			<artifactId>opentelemetry-api-incubator</artifactId>
-			<version>${opentelemetry.version}-alpha</version>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -97,12 +96,6 @@
 		<dependency>
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-			<version>3.2.1</version>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-actuator-test</artifactId>
-			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -119,19 +112,8 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- spring-boot-starter-actuator-test comes from peoplebank-bom for every service. -->
 	</dependencies>
-
-	<dependencyManagement>
-		<dependencies>
-			<dependency>
-				<groupId>org.springframework.cloud</groupId>
-				<artifactId>spring-cloud-dependencies</artifactId>
-				<version>${spring-cloud.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
 
 	<build>
 		<plugins>
@@ -162,10 +144,10 @@
 			<plugin>
 				<groupId>com.google.cloud.tools</groupId>
 				<artifactId>jib-maven-plugin</artifactId>
-				<version>3.5.2</version>
+				<version>${jib.version}</version>
 				<configuration>
 					<to>
-						<image>vikas9dev/${project.artifactId}:s17</image>
+						<image>vikas9dev/${project.artifactId}:${image.tag}</image>
 					</to>
 				</configuration>
 			</plugin>
