@@ -11,6 +11,9 @@ import com.knowprogram.accounts.mapper.AccountMapper;
 import com.knowprogram.accounts.mapper.CustomerMapper;
 import com.knowprogram.accounts.repository.AccountRepository;
 import com.knowprogram.accounts.repository.CustomerRepository;
+import io.micrometer.core.instrument.MeterRegistry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -22,9 +25,15 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AccountService {
 
+    private static final Logger logger = LoggerFactory.getLogger(AccountService.class);
+
     private final AccountRepository accountRepository;
 
     private final CustomerRepository customerRepository;
+
+    // Business metric: counter "accounts.operations" with tag operation=created/updated/deleted.
+    // It goes to Prometheus (Mimir) over OTLP, so Grafana can chart how many accounts change.
+    private final MeterRegistry meterRegistry;
 
     /**
      * @param customerDTO
@@ -33,11 +42,15 @@ public class AccountService {
         Customer customer = CustomerMapper.mapToCustomer(customerDTO, new Customer());
         Optional<Customer> optionalCustomer = customerRepository.findByMobileNumber(customer.getMobileNumber());
         if (optionalCustomer.isPresent()) {
+            logger.warn("Customer already registered with mobileNumber: {}", customer.getMobileNumber());
             throw new CustomerAlreadyExistsException(
                 "Customer already exists with mobile number " + customer.getMobileNumber());
         }
         Customer savedCustomer = customerRepository.save(customer);
-        accountRepository.save(createNewAccount(savedCustomer));
+        Account newAccount = accountRepository.save(createNewAccount(savedCustomer));
+        logger.debug("Created new account with accountNumber: {} for customerId: {}",
+            newAccount.getAccountNumber(), savedCustomer.getCustomerId());
+        meterRegistry.counter("accounts.operations", "operation", "created").increment();
     }
 
     private Account createNewAccount(Customer customer) {
@@ -73,6 +86,7 @@ public class AccountService {
         boolean isUpdated = false;
         AccountDTO accountDTO = customerDTO.getAccountDTO();
         if (accountDTO != null) {
+            logger.debug("Updating account with accountNumber: {}", accountDTO.getAccountNumber());
             Account account = accountRepository.findById(accountDTO.getAccountNumber())
                 .orElseThrow(() -> new ResourceNotFoundException("Account",
                     "accountNumber",
@@ -86,6 +100,8 @@ public class AccountService {
             CustomerMapper.mapToCustomer(customerDTO, customer);
             customerRepository.save(customer);
             isUpdated = true;
+            // The course counts every update call; here only a real update is counted.
+            meterRegistry.counter("accounts.operations", "operation", "updated").increment();
         }
         return isUpdated;
     }
@@ -95,6 +111,8 @@ public class AccountService {
             .orElseThrow(() -> new ResourceNotFoundException("Customer", "mobileNumber", mobileNumber));
         accountRepository.deleteByCustomerId(customer.getCustomerId());
         customerRepository.deleteById(customer.getCustomerId());
+        logger.debug("Deleted account and customer records for customerId: {}", customer.getCustomerId());
+        meterRegistry.counter("accounts.operations", "operation", "deleted").increment();
         return true;
     }
 }

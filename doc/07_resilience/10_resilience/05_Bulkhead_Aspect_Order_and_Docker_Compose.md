@@ -3,7 +3,7 @@
 > [!NOTE]  
 > 📖 **CONCEPT + PROCESS** — the bulkhead pattern, the order of Resilience4j annotations on one method, then the steps to run the whole chapter in Docker Compose.  
 > ⬅️ Previous: [Rate Limiter Pattern](04_Rate_Limiter_Pattern.md)  
-> ➡️ Next: Part 08 Observability and Monitoring (coming soon)
+> ➡️ Next: [Observability: Logs, Metrics and Traces](../../08_observability_and_monitoring/11_observability_and_monitoring/01_Observability_Logs_Metrics_and_Traces.md)
 
 > 💡 **What the repo has.** Like the course's final code, the repo has `@Bulkhead` on the cards build-info API (section 3). Sections 5–8 show the real files: the image tag `s10`, the `redis` service and the gateway changes in `docker-compose/compose.yml`.
 

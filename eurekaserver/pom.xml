@@ -28,12 +28,30 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
+		<opentelemetry-instrumentation.version>2.34.0-alpha</opentelemetry-instrumentation.version>
 		<spring-cloud.version>2026.0.0</spring-cloud.version>
 	</properties>
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<!-- Observability: Micrometer + OpenTelemetry send traces, metrics and logs over OTLP. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-opentelemetry</artifactId>
+		</dependency>
+		<!-- Logback appender that also sends every log line to the OTLP endpoint (Loki). -->
+		<dependency>
+			<groupId>io.opentelemetry.instrumentation</groupId>
+			<artifactId>opentelemetry-logback-appender-1.0</artifactId>
+			<version>${opentelemetry-instrumentation.version}</version>
+		</dependency>
+		<!-- Needed by the appender. Boot does not manage it, so tie it to Boot's OpenTelemetry version. -->
+		<dependency>
+			<groupId>io.opentelemetry</groupId>
+			<artifactId>opentelemetry-api-incubator</artifactId>
+			<version>${opentelemetry.version}-alpha</version>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
@@ -74,7 +92,7 @@
 				<version>3.5.2</version>
 				<configuration>
 					<to>
-						<image>vikas9dev/${project.artifactId}:s10</image>
+						<image>vikas9dev/${project.artifactId}:s11</image>
 					</to>
 				</configuration>
 			</plugin>

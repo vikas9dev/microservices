@@ -62,7 +62,9 @@ public class AccountsController {
     })
     @PostMapping("/create")
     public ResponseEntity<ResponseDTO> createAccount(@Valid @RequestBody CustomerDTO customerDTO) {
+        logger.info("Creating account for mobileNumber: {}", customerDTO.getMobileNumber());
         accountService.createAccount(customerDTO);
+        logger.info("Successfully created account for mobileNumber: {}", customerDTO.getMobileNumber());
         return ResponseEntity
             .status(HttpStatus.CREATED)
             .body(new ResponseDTO(AccountConstants.STATUS_201, AccountConstants.MESSAGE_201));
@@ -85,6 +87,7 @@ public class AccountsController {
         @RequestParam
         @Pattern(regexp = "(^$|[0-9]{10})", message = "Mobile Number must be 10 digits")
         String mobileNumber) {
+        logger.info("Fetching account details for mobileNumber: {}", mobileNumber);
         return ResponseEntity
             .status(HttpStatus.OK)
             .body(accountService.fetchAccount(mobileNumber));
@@ -104,6 +107,7 @@ public class AccountsController {
     })
     @PutMapping("/update")
     public ResponseEntity<ResponseDTO> updateAccount(@Valid @RequestBody CustomerDTO customerDTO) {
+        logger.info("Updating account details for mobileNumber: {}", customerDTO.getMobileNumber());
         boolean isUpdated = accountService.updateAccount(customerDTO);
         if (isUpdated) {
             return ResponseEntity
@@ -132,6 +136,7 @@ public class AccountsController {
         @RequestParam
         @Pattern(regexp = "(^$|[0-9]{10})", message = "Mobile Number must be 10 digits")
         String mobileNumber) {
+        logger.info("Deleting account details for mobileNumber: {}", mobileNumber);
         boolean isDeleted = accountService.deleteAccount(mobileNumber);
         if (isDeleted) {
             return ResponseEntity

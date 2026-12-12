@@ -85,11 +85,10 @@ public class CardsController {
     })
     @GetMapping("/fetch")
     public ResponseEntity<CardsDto> fetchCardDetails(
-        @RequestHeader("peoplebank-correlation-id") String correlationId,
         @RequestParam
         @Pattern(regexp = "(^$|[0-9]{10})", message = "Mobile number must be 10 digits")
         String mobileNumber) {
-        logger.debug("peoplebank-correlation-id found: {}", correlationId);
+        logger.info("Fetching card details for mobileNumber: {}", mobileNumber);
         CardsDto cardsDto = cardsService.fetchCard(mobileNumber);
         return ResponseEntity
             .status(HttpStatus.OK)

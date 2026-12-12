@@ -6,6 +6,9 @@ import com.knowprogram.cards.exception.CardAlreadyExistsException;
 import com.knowprogram.cards.exception.ResourceNotFoundException;
 import com.knowprogram.cards.mapper.CardsMapper;
 import com.knowprogram.cards.repository.CardsRepository;
+import io.micrometer.core.instrument.MeterRegistry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import com.knowprogram.cards.constants.CardsConstants;
 
@@ -18,7 +21,12 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class CardsService {
 
+    private static final Logger logger = LoggerFactory.getLogger(CardsService.class);
+
     private final CardsRepository cardsRepository;
+
+    // Business metric: counter "cards.operations" with tag operation=created/updated/deleted.
+    private final MeterRegistry meterRegistry;
 
     /**
      * @param mobileNumber - Mobile Number of the Customer
@@ -26,9 +34,13 @@ public class CardsService {
     public void createCard(String mobileNumber) {
         Optional<Cards> optionalCards = cardsRepository.findByMobileNumber(mobileNumber);
         if (optionalCards.isPresent()) {
+            logger.warn("Card already registered with mobileNumber: {}", mobileNumber);
             throw new CardAlreadyExistsException("Card already registered with given mobileNumber " + mobileNumber);
         }
-        cardsRepository.save(createNewCard(mobileNumber));
+        Cards newCard = cardsRepository.save(createNewCard(mobileNumber));
+        logger.debug("Created new card with cardNumber: {} for mobileNumber: {}",
+            newCard.getCardNumber(), mobileNumber);
+        meterRegistry.counter("cards.operations", "operation", "created").increment();
     }
 
     /**
@@ -69,6 +81,8 @@ public class CardsService {
             () -> new ResourceNotFoundException("Card", "CardNumber", cardsDto.getCardNumber()));
         CardsMapper.mapToCards(cardsDto, cards);
         cardsRepository.save(cards);
+        logger.debug("Updated card with cardNumber: {}", cardsDto.getCardNumber());
+        meterRegistry.counter("cards.operations", "operation", "updated").increment();
         return true;
     }
 
@@ -81,6 +95,8 @@ public class CardsService {
             () -> new ResourceNotFoundException("Card", "mobileNumber", mobileNumber)
         );
         cardsRepository.deleteById(cards.getCardId());
+        logger.debug("Deleted card with cardNumber: {}", cards.getCardNumber());
+        meterRegistry.counter("cards.operations", "operation", "deleted").increment();
         return true;
     }
 
