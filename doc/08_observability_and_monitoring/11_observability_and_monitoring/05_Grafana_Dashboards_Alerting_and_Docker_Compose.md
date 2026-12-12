@@ -3,7 +3,7 @@
 > [!NOTE]  
 > 📖 **PROCESS + DEMO** — build a Grafana dashboard by hand, import the repo's ready-made dashboard, send alerts when a service goes down, then run all services and Grafana LGTM in Docker Compose.  
 > ⬅️ Previous: [Business Metrics and Debugging with Traces](04_Business_Metrics_and_Debugging_with_Traces.md)  
-> ➡️ Next: Part 09 Security (coming soon)
+> ➡️ Next: [Microservices Security and OAuth2 Basics](../../09_security/12_microservices_security/01_Microservices_Security_and_OAuth2_Basics.md)
 
 > 💡 **What the repo has.** The dashboard JSON is in `grafana/dashboards/peoplebank-microservices-dashboard.json`. The Compose files (`docker-compose/compose.yml` and `common-config.yml`) have the `grafana-lgtm` service (LGTM = Loki, Grafana, Tempo, Mimir) and the OTLP (OpenTelemetry Protocol) endpoints. The hand-built dashboard and the alerts (sections 2, 5 and 6) live only inside Grafana. They are not files in the repo.
 
