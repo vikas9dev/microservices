@@ -57,7 +57,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/): `type: short s
 The course is incremental. Each part branch builds on the previous one:
 
 ```
-01_introduction ──► 02_containers_and_cloud_native ──► 03_… ──► … ──► 15_deploying_to_cloud_kubernetes ──► main
+01_introduction ──► 02_containers_and_cloud_native ──► 03_configuration ──► 04_mysql_database ──► … ──► 15_deploying_to_cloud_kubernetes ──► main
 ```
 
 **`main` is the final part.** It holds everything from the last `NN_*` branch plus part 16 (Gateway API, service mesh, BOM and shared library). There is no `16_*` branch: part 16 work goes into `main` by PR.
@@ -80,7 +80,7 @@ Rules for forward PRs:
 
 - **Java 25**, Spring Boot 4.2.0, Maven. There is no Maven wrapper (`mvnw`) yet — use a local `mvn`. Setup guides: [`doc/00_prerequisites/`](doc/00_prerequisites/).
 - Make sure `JAVA_HOME` points to a JDK 25 before building.
-- Base package: `com.knowprogram`. Ports: accounts **8080**, loans **8090**, cards **9000**, configserver **8071** (from part 03 on).
+- Base package: `com.knowprogram`. Ports: accounts **8080**, loans **8090**, cards **9000**, configserver **8071** (from part 03 on). Part 04 adds one MySQL database per service: accountsdb **3306**, loansdb **3307**, cardsdb **3308** on the host (all 3306 inside the Docker network).
 
 ```bash
 cd accounts
@@ -89,7 +89,8 @@ mvn spring-boot:run      # run locally
 mvn test                 # tests
 ```
 
-- Docker images (from part 02 on): accounts uses a `Dockerfile`, loans uses Buildpacks (`mvn spring-boot:build-image`), cards uses Jib (`mvn compile jib:dockerBuild`). Image names: `vikas9dev/<service>:s4`. From part 03 on, all four services build with Jib as `vikas9dev/<service>:s6`, and `docker-compose/compose.yml` runs them (`docker compose --env-file qa.env up -d` for QA) with RabbitMQ. `./build-scripts/build-images.sh` builds all four (`-p` parallel, `--push` push).
+- Docker images (from part 02 on): accounts uses a `Dockerfile`, loans uses Buildpacks (`mvn spring-boot:build-image`), cards uses Jib (`mvn compile jib:dockerBuild`). Image names: `vikas9dev/<service>:s4`. From part 03 on, all four services build with Jib as `vikas9dev/<service>:s6`, and `docker-compose/compose.yml` runs them (`docker compose --env-file qa.env up -d` for QA) with RabbitMQ. Part 04 drops RabbitMQ, Spring Cloud Bus and Config Monitor, moves the three services from H2 to MySQL (`mysql:8.4` containers with named volumes) and tags the images `s7`. `./build-scripts/build-images.sh` builds all four (`-p` parallel, `--push` push).
+- MySQL in part 04: `mvn test` still needs no database. H2 stays at `test` scope, and `@AutoConfigureTestDatabase` swaps it in. To run a service from the IDE, start its MySQL container first (or the whole stack: `cd docker-compose && docker compose up -d`).
 - Code style: `.editorconfig` (4 spaces, 120 columns, one call per line in long builder chains). Keep method bodies multi-line.
 - Check your change: the service builds, `mvn test` passes, and the endpoint you touched works (Postman collection: `Microservices.postman_collection.json`).
 
