@@ -3,7 +3,7 @@
 > [!NOTE]
 > 📖 **PROCESS** — theory first, then hands-on.  
 > ⬅️ Previous: [Gateway as OAuth2 Resource Server](04_Gateway_as_OAuth2_Resource_Server.md)  
-> ➡️ Next: Part 10 Event-Driven Microservices with RabbitMQ (coming soon)
+> ➡️ Next: [Event-Driven Microservices and RabbitMQ](../../10_event_driven_with_rabbitmq/13_event_driven_with_rabbitmq/01_Event_Driven_Microservices_and_RabbitMQ.md)
 
 > 💡 **The repo has all this code.** The gateway security code from the previous note does not change. The new parts are in `docker-compose/compose.yml` (the `keycloak` service, the gateway's JWK set URI, no host ports for accounts, loans and cards), the image tag `s12` in all six `pom.xml` files and in `.env`, `qa.env`, `prod.env`, and the Postman folder **"Gateway Server - Security"** (the three "Authorization Code" requests).
 
