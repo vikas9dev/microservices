@@ -1,0 +1,8 @@
+# Files that `helm package` and `helm dependency build` leave out of the chart.
+.git/
+.gitignore
+*.swp
+*.bak
+*.tmp
+*.orig
+.DS_Store
