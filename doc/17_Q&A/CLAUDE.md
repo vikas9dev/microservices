@@ -9,7 +9,10 @@ This folder holds the **interview Q&A for every section of the microservices cou
 | `03_Docker_QnA.md` | 04 Docker |
 | `04_Cloud_Native_QnA.md` | 05 Cloud-native & 15-factor |
 | `05_Config_Management_QnA.md` | 06 Configuration management |
-| `06_…_QnA.md` onwards | The next sections, in course order |
+| `06_…_QnA.md` | 07 MySQL database (not written yet; the number is kept free) |
+| `07_Service_Discovery_QnA.md` | 08 Service discovery & registration |
+| `08_API_Gateway_QnA.md` | 09 Gateway, routing & cross-cutting concerns |
+| `09_…_QnA.md` onwards | The next sections, in course order |
 
 ## 1. Follow the Java repo's Q&A standard
 

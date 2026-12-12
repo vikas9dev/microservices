@@ -3,24 +3,6 @@ services:
     networks:
       - peoplebank
 
-  microservice-db-config:
-    extends:
-      service: network-deploy-service
-    image: mysql:8.4
-    restart: unless-stopped
-    deploy:
-      resources:
-        limits:
-          memory: 350m
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 10s
-    environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
-
   microservice-base-config:
     extends:
       service: network-deploy-service
@@ -35,5 +17,9 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-default}
       SPRING_CONFIG_IMPORT: configserver:http://configserver:8071/
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-root}
+
+  microservice-eureka-config:
+    extends:
+      service: microservice-configserver-config
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
