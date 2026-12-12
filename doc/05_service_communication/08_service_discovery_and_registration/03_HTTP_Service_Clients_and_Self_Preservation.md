@@ -116,6 +116,11 @@ No version is needed. The Spring Boot parent (`4.2.0`) and the Spring Cloud BOM 
 
 ### Step 2 — Register the clients
 
+```java
+@ImportHttpServices(group = "loans", types = LoansClient.class)
+@ImportHttpServices(group = "cards", types = CardsClient.class)
+```
+
 Add one `@ImportHttpServices` per **group** to `AccountsApplication`. Spring then creates a bean for each listed interface.
 
 ```java
