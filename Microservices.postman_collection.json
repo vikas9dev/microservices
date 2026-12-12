@@ -310,7 +310,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"name\": \"Hari Om\",\n    \"email\": \"test2@gmail.com\",\n    \"mobileNumber\": \"7488014863\",\n    \"accountDTO\": {\n        \"accountNumber\": 232669939,\n        \"accountType\": \"Current\",\n        \"branchAddress\": \"123 Main Street, New York\"\n    }\n}",
+							"raw": "{\n    \"name\": \"Hari Om\",\n    \"email\": \"test2@gmail.com\",\n    \"mobileNumber\": \"1234567890\",\n    \"accountDTO\": {\n        \"accountNumber\": 232669939,\n        \"accountType\": \"Current\",\n        \"branchAddress\": \"123 Main Street, New York\"\n    }\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -336,7 +336,7 @@
 								"header": [],
 								"body": {
 									"mode": "raw",
-									"raw": "{\n    \"name\": \"Hari Om\",\n    \"email\": \"test2@gmail.com\",\n    \"mobileNumber\": \"7488014863\",\n    \"accountDTO\": {\n        \"accountNumber\": 555305288,\n        \"accountType\": \"Current\",\n        \"branchAddress\": \"123 Main Street, New York\"\n    }\n}",
+									"raw": "{\n    \"name\": \"Hari Om\",\n    \"email\": \"test2@gmail.com\",\n    \"mobileNumber\": \"1234567890\",\n    \"accountDTO\": {\n        \"accountNumber\": 555305288,\n        \"accountType\": \"Current\",\n        \"branchAddress\": \"123 Main Street, New York\"\n    }\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -413,7 +413,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{accounts}}/delete?mobileNumber=7488014861",
+							"raw": "{{accounts}}/delete?mobileNumber=1234567890",
 							"host": [
 								"{{accounts}}"
 							],
@@ -423,7 +423,7 @@
 							"query": [
 								{
 									"key": "mobileNumber",
-									"value": "7488014861"
+									"value": "1234567890"
 								}
 							]
 						},
@@ -445,7 +445,7 @@
 									}
 								},
 								"url": {
-									"raw": "{{accounts}}/delete?mobileNumber=7488014861",
+									"raw": "{{accounts}}/delete?mobileNumber=1234567890",
 									"host": [
 										"{{accounts}}"
 									],
@@ -455,7 +455,7 @@
 									"query": [
 										{
 											"key": "mobileNumber",
-											"value": "7488014861"
+											"value": "1234567890"
 										}
 									]
 								}
@@ -694,7 +694,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{loans}}/fetch?mobileNumber=7488014861",
+									"raw": "{{loans}}/fetch?mobileNumber=1234567890",
 									"host": [
 										"{{loans}}"
 									],
@@ -704,7 +704,7 @@
 									"query": [
 										{
 											"key": "mobileNumber",
-											"value": "7488014861"
+											"value": "1234567890"
 										}
 									]
 								}
@@ -735,7 +735,7 @@
 								}
 							],
 							"cookie": [],
-							"body": "{\n    \"apiPath\": \"uri=/api/fetch\",\n    \"errorCode\": \"NOT_FOUND\",\n    \"errorMessage\": \"Loan not found with given input data mobileNumber : '7488014861'\",\n    \"errorTime\": \"2025-03-23T12:20:44.8916943\"\n}"
+							"body": "{\n    \"apiPath\": \"uri=/api/fetch\",\n    \"errorCode\": \"NOT_FOUND\",\n    \"errorMessage\": \"Loan not found with given input data mobileNumber : '1234567890'\",\n    \"errorTime\": \"2025-03-23T12:20:44.8916943\"\n}"
 						}
 					]
 				},
@@ -1157,7 +1157,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{cards}}/fetch?mobileNumber=7488014861",
+									"raw": "{{cards}}/fetch?mobileNumber=1234567890",
 									"host": [
 										"{{cards}}"
 									],
@@ -1167,7 +1167,7 @@
 									"query": [
 										{
 											"key": "mobileNumber",
-											"value": "7488014861"
+											"value": "1234567890"
 										}
 									]
 								}
@@ -1198,7 +1198,7 @@
 								}
 							],
 							"cookie": [],
-							"body": "{\n    \"apiPath\": \"uri=/api/fetch\",\n    \"errorCode\": \"NOT_FOUND\",\n    \"errorMessage\": \"Card not found with given input data mobileNumber : '7488014861'\",\n    \"errorTime\": \"2025-03-23T13:24:41.7213695\"\n}"
+							"body": "{\n    \"apiPath\": \"uri=/api/fetch\",\n    \"errorCode\": \"NOT_FOUND\",\n    \"errorMessage\": \"Card not found with given input data mobileNumber : '1234567890'\",\n    \"errorTime\": \"2025-03-23T13:24:41.7213695\"\n}"
 						}
 					]
 				},
