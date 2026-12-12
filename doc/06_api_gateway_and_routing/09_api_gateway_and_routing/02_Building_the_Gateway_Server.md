@@ -5,7 +5,7 @@
 > ⬅️ Previous: [API Gateway and Spring Cloud Gateway](01_API_Gateway_and_Spring_Cloud_Gateway.md)  
 > ➡️ Next: [Custom Routing and Filters](03_Custom_Routing_and_Filters.md)
 
-> 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](../../10_Q%26A/08_API_Gateway_QnA.md)
+> 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](../../17_Q%26A/08_API_Gateway_QnA.md)
 
 > ⚠️ **The gateway code is not in this repo yet.** This branch has no `gatewayserver/` folder. The snippets below show how to build it, with the repo's names and versions. Only `gatewayserver.yml` in the config repo exists today.
 

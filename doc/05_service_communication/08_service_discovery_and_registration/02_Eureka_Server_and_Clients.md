@@ -5,7 +5,7 @@
 > ⬅️ Previous: [Service Discovery Concepts](01_Service_Discovery_Concepts.md)  
 > ➡️ Next: [HTTP Service Clients and Self-Preservation](03_HTTP_Service_Clients_and_Self_Preservation.md)
 
-> 📝 Revision questions for this chapter: [07_Service_Discovery_QnA.md](../../10_Q%26A/07_Service_Discovery_QnA.md)
+> 📝 Revision questions for this chapter: [07_Service_Discovery_QnA.md](../../17_Q%26A/07_Service_Discovery_QnA.md)
 
 ## Contents
 

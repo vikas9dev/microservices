@@ -5,7 +5,7 @@
 > ⬅️ Previous: [Custom Routing and Filters](03_Custom_Routing_and_Filters.md)  
 > ➡️ Next: [Gateway Patterns and Docker Compose](05_Gateway_Patterns_and_Docker_Compose.md)
 
-> 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](../../10_Q%26A/08_API_Gateway_QnA.md)
+> 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](../../17_Q%26A/08_API_Gateway_QnA.md)
 
 > ⚠️ **No gateway code in this repo yet.** This branch has no `gatewayserver/` folder. The accounts, loans and cards changes in sections 7 and 8 are **not** in this branch either. They come together with the gateway. Read the code here as the plan for that change.
 

@@ -5,7 +5,7 @@
 > ⬅️ Previous: [MySQL with Docker Compose](../../04_mysql_database/07_mysql_database/02_MySQL_with_Docker_Compose.md)  
 > ➡️ Next: [Eureka Server and Clients](02_Eureka_Server_and_Clients.md)
 
-> 📝 Revision questions for this chapter: [07_Service_Discovery_QnA.md](../../10_Q%26A/07_Service_Discovery_QnA.md)
+> 📝 Revision questions for this chapter: [07_Service_Discovery_QnA.md](../../17_Q%26A/07_Service_Discovery_QnA.md)
 
 ## Contents
 

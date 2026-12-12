@@ -5,7 +5,7 @@
 > ⬅️ Previous: [Cross-Cutting Concerns: Tracing](04_Cross_Cutting_Concerns_Tracing.md)  
 > ➡️ Next: Part 06 Resilience & Observability (coming soon)
 
-> 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](../../10_Q%26A/08_API_Gateway_QnA.md)
+> 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](../../17_Q%26A/08_API_Gateway_QnA.md)
 
 > ⚠️ **What to add, not what is there.** On this branch the repo has **no** `gatewayserver` project yet. `docker-compose/compose.yml` has **no** `gatewayserver` service, and accounts, loans and cards have **no** healthchecks. Sections 8–11 show the changes to make when the gateway is added. The current files are shown as they are today.
 
