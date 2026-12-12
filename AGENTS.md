@@ -28,7 +28,7 @@ These rules are enforced on GitHub. Pushes or merges that break them are rejecte
 
 | Branch | Direct push | Force-push | Delete | Merge methods |
 |---|---|---|---|---|
-| `main` | ❌️ PR only | ❌️ | ❌️ | merge, squash, rebase |
+| `main` (the final part, after the last `NN_*` branch) | ❌️ PR only | ❌️ | ❌️ | merge, squash, rebase (use **Create a merge commit**) |
 | Part branches `NN_*` (`01_introduction`, `02_containers_and_cloud_native`, …) | ❌️ PR only | ❌️ | ❌️ | **Create a merge commit only** |
 | Any other branch (feature, `forward/…`) | ✅ | ✅ | ✅ auto-deleted after its PR merges | — |
 
@@ -60,13 +60,15 @@ Use [Conventional Commits](https://www.conventionalcommits.org/): `type: short s
 The course is incremental. Each part branch builds on the previous one:
 
 ```
-01_introduction ──► 02_containers_and_cloud_native ──► 03_configuration ──► 04_mysql_database ──► …
+01_introduction ──► 02_containers_and_cloud_native ──► 03_configuration ──► 04_mysql_database ──► … ──► 15_deploying_to_cloud_kubernetes ──► main
 ```
+
+**`main` is the final part.** It holds everything from the last `NN_*` branch plus part 16 (Gateway API, service mesh, BOM and shared library). There is no `16_*` branch: part 16 work goes into `main` by PR.
 
 **Every change to part NN must also reach every later part.** The workflow `.github/workflows/forward-merge.yml` does this:
 
 1. A PR merges into `NN_*`.
-2. The workflow opens a PR from `forward/NN_…-to-MM_…` into the next part branch `MM_*`.
+2. The workflow opens a PR from `forward/NN_…-to-MM_…` into the next part branch `MM_*`. After the last `NN_*` branch, the next branch is `main` (`forward/15_…-to-main`).
 3. **No conflict:** the workflow merges that PR itself, with a merge commit, and goes on to the next part (`MM` → the one after). One run carries a change through every later part.
 4. **Conflict:** the workflow leaves the PR open, comments on it, and stops. The run **fails** (red ❌️ in the Actions tab, with a "Forward merge conflict" error), so GitHub emails you. A person resolves it and merges it by hand. That merge runs the workflow again for the remaining parts.
 
@@ -74,7 +76,8 @@ Rules for forward PRs:
 
 - **Fix conflicts on the `forward/…` branch**, never on the source part branch. The source branch must not get code from later parts.
 - ⚠️ **"No conflict" does not mean "works".** A clean merge can still break a later part. For example, a Java upgrade in part 01 also needs a Java 25 Docker base image in part 02. After a change like that, check the later parts and fix them with a normal PR into each part branch.
-- New `NN_*` branches are picked up automatically by their number prefix.
+- New `NN_*` branches are picked up automatically by their number prefix. The chain always ends at `main`.
+- A change made only on `main` stays on `main`. Nothing flows backward into the part branches.
 
 ## 4. Building and running
 
