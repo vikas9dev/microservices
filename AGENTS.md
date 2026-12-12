@@ -31,7 +31,7 @@ What this means for you:
 1. **Never push directly to `main` or an `NN_*` branch.** Create a branch, push it, and open a pull request.
 2. **Base your branch on the part branch you change**, and open the PR into that same branch.
 3. **Merge PRs into `NN_*` branches with "Create a merge commit".** It is the only method GitHub allows there. Never try to squash or rebase them — that breaks the forward-merge history (§3).
-4. **Do not delete branches by hand after a merge.** GitHub deletes the head branch automatically. `main` and `NN_*` branches can never be deleted.
+4. **Do not delete branches by hand after a merge.** GitHub deletes the head branch automatically. It does not do this for PRs the forward-merge workflow merges itself (merges made with `GITHUB_TOKEN`), so the workflow deletes those `forward/…` branches. `main` and `NN_*` branches can never be deleted.
 5. **Commit or push only when the user asks you to.**
 
 ### Branch names
