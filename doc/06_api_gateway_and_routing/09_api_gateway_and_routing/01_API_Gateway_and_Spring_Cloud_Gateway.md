@@ -300,21 +300,41 @@ Read it like this:
 
 ```mermaid
 flowchart LR
-    CL["Client"] --> HM["Gateway<br/>Handler Mapping"]
-    HM --> PR["Predicates<br/>true / false"]
-    PR --> PRE["Pre-filters"]
-    PRE --> SVC["Microservice<br/>accounts / loans / cards"]
-    SVC --> POST["Post-filters"]
-    POST --> CL
+    CL["Client<br/>mobile app / website"]
+
+    subgraph GW["Spring Cloud Gateway"]
+        HM["Gateway Handler Mapping<br/>uses the route config"]
+        PR{"Predicates<br/>does a route match?"}
+        PRE["Pre-filters<br/>1 → 2 → 3"]
+        POST["Post-filters<br/>3 → 2 → 1"]
+    end
+
+    SVC["Microservices<br/>accounts / loans / cards"]
+    ERR["404 Not Found"]
+
+    CL -- "1 request" --> HM
+    HM -- "2" --> PR
+    PR -- "3 yes" --> PRE
+    PR -- "no" --> ERR
+    PRE -- "4 request" --> SVC
+    SVC -- "5 response" --> POST
+    POST -- "6" --> HM
+    HM -- "7 response" --> CL
 
     classDef client fill:#7C3AED,stroke:#7C3AED,color:#fff
-    classDef gw fill:#DC2626,stroke:#DC2626,color:#fff
-    classDef filter fill:#D97706,stroke:#D97706,color:#fff
+    classDef gw fill:#2563EB,stroke:#2563EB,color:#fff
+    classDef check fill:#D97706,stroke:#D97706,color:#fff
+    classDef pre fill:#DC2626,stroke:#DC2626,color:#fff
+    classDef post fill:#0891B2,stroke:#0891B2,color:#fff
     classDef svc fill:#059669,stroke:#059669,color:#fff
+    classDef err fill:#BE123C,stroke:#BE123C,color:#fff
     class CL client
-    class HM,PR gw
-    class PRE,POST filter
+    class HM gw
+    class PR check
+    class PRE pre
+    class POST post
     class SVC svc
+    class ERR err
 ```
 
 | Step | Component | What happens |
@@ -358,6 +378,8 @@ Spring Cloud Gateway ships with ready-made **route predicate factories** and **g
 | `Query` | A query parameter is present, or has a given value |
 | `RemoteAddr` | The caller's IP address is in a given range |
 
+Full list with YAML examples: [Route Predicate Factories](https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway-server-webflux/request-predicates-factories.html) (official docs).
+
 ### Gateway filter factories (examples)
 
 | Filter | What it does |
@@ -371,6 +393,8 @@ Spring Cloud Gateway ships with ready-made **route predicate factories** and **g
 | `TokenRelay` | Passes the user's OAuth2 access token from the gateway on to the service |
 | `Retry` | Sends the request again when the service fails |
 | `CircuitBreaker` | Stops calling a failing service and returns a fallback answer |
+
+Full list with YAML examples: [GatewayFilter Factories](https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway-server-webflux/gatewayfilter-factories.html) (official docs). Filters that run on **every** route are listed under [Global Filters](https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway-server-webflux/global-filters.html).
 
 When the built-in ones are not enough, you write your **own** filter. A later note in this chapter does that for tracing.
 
