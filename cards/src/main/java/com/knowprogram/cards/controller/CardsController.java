@@ -21,6 +21,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Tag(
     name = "CRUD REST APIs for Cards",
@@ -32,6 +34,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @EnableConfigurationProperties(ContactDto.class)
 public class CardsController {
+
+    private static final Logger logger = LoggerFactory.getLogger(CardsController.class);
 
     private final CardsService cardsService;
     private final Environment environment;
@@ -80,9 +84,11 @@ public class CardsController {
     })
     @GetMapping("/fetch")
     public ResponseEntity<CardsDto> fetchCardDetails(
+        @RequestHeader("peoplebank-correlation-id") String correlationId,
         @RequestParam
         @Pattern(regexp = "(^$|[0-9]{10})", message = "Mobile number must be 10 digits")
         String mobileNumber) {
+        logger.debug("peoplebank-correlation-id found: {}", correlationId);
         CardsDto cardsDto = cardsService.fetchCard(mobileNumber);
         return ResponseEntity
             .status(HttpStatus.OK)

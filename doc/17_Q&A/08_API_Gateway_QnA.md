@@ -403,7 +403,7 @@ Why Spring Cloud Gateway wins:
 
 **Answer:**
 
-In the notes the app is `gatewayserver`, package `com.knowprogram.gatewayserver`, port **8072**, on Spring Boot 3.5.16 and Spring Cloud 2025.0.3. (The gateway code is not in this repo yet. The notes show how to build it.)
+In this repo the app is `gatewayserver/`, package `com.knowprogram.gatewayserver`, port **8072**, on Spring Boot 4.2.0 and Spring Cloud 2026.0.0.
 
 **Dependencies:**
 
@@ -995,7 +995,7 @@ public class ResponseTraceFilter {
 
 **Answer:**
 
-Each service must **read** the header, **log** it, and **pass it on**. The notes change only `GET /api/fetchCustomerDetails`, because it is the one call that goes through all three services. (These service changes are not in this branch yet. They come with the gateway.)
+Each service must **read** the header, **log** it, and **pass it on**. The notes change only `GET /api/fetchCustomerDetails`, because it is the one call that goes through all three services.
 
 | Step | Where | What happens |
 |---|---|---|
@@ -1243,7 +1243,7 @@ An arrow means "must be healthy before". The steps:
 
 ```yaml
     gatewayserver:
-        image: "vikas9dev/gatewayserver:${IMAGE_TAG:-s8}"
+        image: "vikas9dev/gatewayserver:${IMAGE_TAG:-s9}"
         container_name: gatewayserver-ms
         ports:
             - "8072:8072"
@@ -1263,7 +1263,7 @@ An arrow means "must be healthy before". The steps:
 
 - 🔗 No `configserver` or `eurekaserver` in `depends_on`. accounts, loans and cards already wait for both.
 - 🚫 No healthcheck on the gateway. Nothing waits for it.
-- 🏷️ The tag `s8` is today's tag. The notes say a new tag is picked when the gateway is added, and then it must be the same in all six `pom.xml` files and the `.env` files.
+- 🏷️ Part 06 tags every image `s9`. The tag must be the same in all six `pom.xml` files and the `.env` files.
 
 ⚠️ **Caution:** without `probes.enabled: true`, `/actuator/health/readiness` returns **404**. The service stays "unhealthy" and the gateway **never starts**. The same happens if you copy the healthcheck and forget to change the port.
 

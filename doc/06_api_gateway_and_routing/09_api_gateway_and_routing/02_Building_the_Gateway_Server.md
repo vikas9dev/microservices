@@ -7,7 +7,7 @@
 
 > 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](../../17_Q%26A/08_API_Gateway_QnA.md)
 
-> ⚠️ **The gateway code is not in this repo yet.** This branch has no `gatewayserver/` folder. The snippets below show how to build it, with the repo's names and versions. Only `gatewayserver.yml` in the config repo exists today.
+> 📁 **Code in this repo:** [`gatewayserver/`](../../../gatewayserver/) — [`pom.xml`](../../../gatewayserver/pom.xml), [`application.yml`](../../../gatewayserver/src/main/resources/application.yml) and [`GatewayserverApplication.java`](../../../gatewayserver/src/main/java/com/knowprogram/gatewayserver/GatewayserverApplication.java). The config file is [`gatewayserver.yml`](https://github.com/vikas9dev/peoplebank-config/blob/main/gatewayserver.yml) in `peoplebank-config`. The repo holds the **final** state, after [note 03](03_Custom_Routing_and_Filters.md). This note shows the steps on the way there.
 
 ## Contents
 
@@ -78,7 +78,12 @@ Use [Spring Initializr](https://start.spring.io/) with the same values as `eurek
 | Packaging | Jar |
 | Configuration | YAML |
 | Java | 25 |
-| Spring Boot | 3.5.16 |
+| Spring Boot | 4.2.0 |
+
+Click **Generate**. Unzip the project next to `accounts`, `loans` and the other apps. Then open the parent folder in your IDE:
+
+1. If the IDE shows a **Load Maven project** pop-up, click it.
+2. Open the **Maven** tool window. Check that `gatewayserver` is listed with the other projects.
 
 ### Step 2 — Pick the dependencies
 
@@ -96,13 +101,13 @@ Use [Spring Initializr](https://start.spring.io/) with the same values as `eurek
 
 ### Step 3 — The `pom.xml`
 
-This mirrors `eurekaserver/pom.xml`. Spring Cloud comes from the **2025.0.3** BOM:
+This mirrors `eurekaserver/pom.xml`. Spring Cloud comes from the **2026.0.0** BOM. This is the real `gatewayserver/pom.xml` (the empty `url`, `licenses`, `developers` and `scm` tags from Initializr are left out):
 
 ```xml
 <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>3.5.16</version>
+    <version>4.2.0</version>
     <relativePath/>
 </parent>
 <groupId>com.knowprogram</groupId>
@@ -113,7 +118,7 @@ This mirrors `eurekaserver/pom.xml`. Spring Cloud comes from the **2025.0.3** BO
 
 <properties>
     <java.version>25</java.version>
-    <spring-cloud.version>2025.0.3</spring-cloud.version>
+    <spring-cloud.version>2026.0.0</spring-cloud.version>
 </properties>
 
 <dependencies>
@@ -141,7 +146,7 @@ This mirrors `eurekaserver/pom.xml`. Spring Cloud comes from the **2025.0.3** BO
     </dependency>
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-test</artifactId>
+        <artifactId>spring-boot-starter-actuator-test</artifactId>
         <scope>test</scope>
     </dependency>
 </dependencies>
@@ -176,8 +181,7 @@ Every other service builds its image with Jib **3.5.2**. Add the same plugin nex
             <version>3.5.2</version>
             <configuration>
                 <to>
-                    <!-- TAG: set when the gateway is added to Docker Compose -->
-                    <image>vikas9dev/${project.artifactId}:TAG</image>
+                    <image>vikas9dev/${project.artifactId}:s9</image>
                 </to>
             </configuration>
         </plugin>
@@ -185,7 +189,7 @@ Every other service builds its image with Jib **3.5.2**. Add the same plugin nex
 </build>
 ```
 
-> ⚠️ The other images on this branch use the tag `s8`. The course moves every service to a new tag when it adds the gateway. This repo sets the gateway's tag when the gateway is added to Docker Compose. Use the same tag for all services then.
+> ⚠️ The image tag moves from `s8` to **`s9`** in this part. Update it in **every** service's `pom.xml`, not only the gateway's: accounts, loans, cards, configserver, eurekaserver and gatewayserver all use `s9` now.
 
 ### Step 5 — The main class
 
@@ -206,6 +210,8 @@ public class GatewayserverApplication {
 
 }
 ```
+
+> 📁 The repo's final `GatewayserverApplication.java` also has a `RouteLocator` bean with the custom `/peoplebank/...` routes. [Note 03](03_Custom_Routing_and_Filters.md) adds it.
 
 ---
 
@@ -333,6 +339,8 @@ With `enabled: true`, the gateway does this for every service in Eureka:
 
 The old (pre-2025.0) key was `spring.cloud.gateway.discovery.locator.enabled`. It still works, with a deprecation warning.
 
+> 📁 The repo's final `application.yml` has `enabled: false`. Note 03 sets it.
+
 > ⚠️ This is a **temporary** setting to see the default behaviour. In [Custom Routing and Filters](03_Custom_Routing_and_Filters.md) we write our own routes and set it back to `false`. The course's config repo already has `false`. If you copy from there, change it to `true` for this demo.
 
 > 💡 The `peoplebank-config` copy of `gatewayserver.yml` does not have the locator properties. They live in the gateway's own `application.yml` in this note.
@@ -363,6 +371,8 @@ Open `http://localhost:8070`. You should see four apps: `ACCOUNTS`, `LOANS`, `CA
 ## 7. 🔍 Read the Routes with Actuator
 
 Open `http://localhost:8072/actuator`. The list has a `gateway` link. Add `/routes` to it:
+
+> 💡 A JSON viewer extension in the browser makes these responses easier to read. It is optional.
 
 ```
 GET http://localhost:8072/actuator/gateway/routes
@@ -412,6 +422,15 @@ The prefix only tells the gateway **which service** gets the request. The servic
 
 > 💡 There is also a route for `GATEWAYSERVER` itself. The gateway is an app registered in Eureka too. A path that starts with `/GATEWAYSERVER/` goes back to the gateway on port 8072.
 
+### If the routes are not what you expect
+
+| What you see | Likely cause | Fix |
+|---|---|---|
+| No `gateway` link under `/actuator` | `management.endpoint.gateway.access` is missing, or you wrote `endpoints` (plural) | Add `management.endpoint.gateway.access: unrestricted` (§3) |
+| `/actuator/gateway/routes` returns `[]` | `discovery.locator.enabled` is `false`. This happens if you copied the course's final config | Set it to `true` (§5) |
+| A service is missing from the list | The gateway started before that service registered | Wait about 30 seconds for the gateway's registry cache to refresh, or restart the gateway |
+| Only `GATEWAYSERVER` is listed | accounts, loans and cards are not running, or they use a different Eureka URL | Start them and check `http://localhost:8070` |
+
 ---
 
 ## 8. 📬 Default Routing Demo
@@ -431,7 +450,7 @@ Content-Type: application/json
 {
   "name": "Test User",
   "email": "test.user@example.com",
-  "mobileNumber": "9876543210"
+  "mobileNumber": "1234567890"
 }
 ```
 
@@ -448,7 +467,7 @@ The response is `201` with `Account created successfully`.
 ### Step 2 — Fetch the account
 
 ```
-GET http://localhost:8072/ACCOUNTS/api/fetch?mobileNumber=9876543210
+GET http://localhost:8072/ACCOUNTS/api/fetch?mobileNumber=1234567890
 ```
 
 You get the customer and account you just created.
@@ -456,8 +475,8 @@ You get the customer and account you just created.
 ### Step 3 — Try loans and cards
 
 ```
-GET http://localhost:8072/LOANS/api/fetch?mobileNumber=9876543210
-GET http://localhost:8072/CARDS/api/fetch?mobileNumber=9876543210
+GET http://localhost:8072/LOANS/api/fetch?mobileNumber=1234567890
+GET http://localhost:8072/CARDS/api/fetch?mobileNumber=1234567890
 ```
 
 Both return **404 Not Found**, because no loan or card exists for this number. That is fine. The 404 comes from loans and cards, so the routing itself works.
@@ -473,7 +492,7 @@ Both return **404 Not Found**, because no loan or card exists for this number. T
 Send the same request with a lower-case prefix:
 
 ```
-GET http://localhost:8072/accounts/api/fetch?mobileNumber=9876543210
+GET http://localhost:8072/accounts/api/fetch?mobileNumber=1234567890
 ```
 
 It fails. No route matches, because the default routes use the Eureka ID in capitals (`/ACCOUNTS/**`).
@@ -496,9 +515,9 @@ spring:
               lower-case-service-id: true
 ```
 
-The full key is `spring.cloud.gateway.server.webflux.discovery.locator.lower-case-service-id`. The camelCase form `lowerCaseServiceId` also works (Spring's relaxed binding).
+The full key is `spring.cloud.gateway.server.webflux.discovery.locator.lower-case-service-id`. The camelCase form `lowerCaseServiceId` also works (Spring's relaxed binding). The repo's `application.yml` uses the camelCase form.
 
-Rebuild and restart the gateway. Then test:
+Rebuild the gateway. With DevTools on the classpath, a build in the IDE restarts the app by itself. Without DevTools, restart it by hand. Then test:
 
 | Request | Result |
 |---|---|
@@ -526,8 +545,8 @@ http://localhost:8072/cards/api/...
 
 | Topic | Key point |
 |---|---|
-| Repo status | No `gatewayserver/` code on this branch yet. Only `gatewayserver.yml` exists in `peoplebank-config` |
-| Project | `com.knowprogram:gatewayserver`, Java 25, Boot 3.5.16, Spring Cloud 2025.0.3, Jib 3.5.2 |
+| Repo code | `gatewayserver/` (pom, `application.yml`, main class) + `gatewayserver.yml` in `peoplebank-config`. The repo shows the final state, after note 03 |
+| Project | `com.knowprogram:gatewayserver`, Java 25, Boot 4.2.0, Spring Cloud 2026.0.0, Jib 3.5.2, image tag `s9` |
 | Dependencies | Reactive Gateway, Eureka Discovery Client, Config Client, Actuator |
 | New names (2025.0) | Starter `spring-cloud-starter-gateway-server-webflux`. Properties under `spring.cloud.gateway.server.webflux.*`. Old `spring.cloud.gateway.*` keys log a deprecation warning |
 | No annotation | The gateway needs no `@Enable...` annotation |
@@ -539,6 +558,6 @@ http://localhost:8072/cards/api/...
 | `lb://` | Spring Cloud LoadBalancer picks one instance from Eureka |
 | Start order | configserver → eurekaserver → services → **gateway last** |
 | Lower case | `lower-case-service-id: true` → `/accounts/**`. Upper case then stops working |
-| Repo vs course | Like the course, the repo goes back to H2 in part 05 to save RAM. Image tag is set when the gateway joins Docker Compose |
+| Repo vs course | Like the course, the repo goes back to H2 in part 05 to save RAM. All services move to image tag `s9` |
 
 > 🎯 **Interview Tip:** "My gateway is a Spring Cloud Gateway app on WebFlux. It loads its config from the Config Server and reads the service list from Eureka. Clients call one URL, like `/accounts/api/fetch`. The gateway strips the prefix and load-balances the call to a live accounts instance."

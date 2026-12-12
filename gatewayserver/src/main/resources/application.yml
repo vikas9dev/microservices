@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: "gatewayserver"
+  config:
+    import: "optional:configserver:http://localhost:8071/"
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              # false: no default /<service>/** routes from Eureka. Only the custom
+              # /peoplebank/<service>/** routes in GatewayserverApplication stay.
+              enabled: false
+              lowerCaseServiceId: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    gateway:
+      access: unrestricted
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: "gatewayserver"
+    description: "PeopleBank Gateway Server Application"
+    version: "1.0.0"
+
+logging:
+  level:
+    com:
+      knowprogram:
+        gatewayserver: DEBUG

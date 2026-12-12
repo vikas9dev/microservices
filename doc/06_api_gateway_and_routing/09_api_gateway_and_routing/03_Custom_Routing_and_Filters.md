@@ -7,7 +7,7 @@
 
 > 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](../../17_Q%26A/08_API_Gateway_QnA.md)
 
-> ⚠️ **The gateway code is not in this repo yet.** This branch has no `gatewayserver` project. The code below shows what the course builds, with this repo's names: project `gatewayserver`, package `com.knowprogram.gatewayserver`, port **8072**, and the route prefix `/peoplebank/...`.
+> 💡 **The code for this note is in this repo.** The routes are in `gatewayserver/src/main/java/com/knowprogram/gatewayserver/GatewayserverApplication.java`, and the discovery setting is in `gatewayserver/src/main/resources/application.yml`. The gateway runs on port **8072** and uses the route prefix `/peoplebank/...`.
 
 ## Contents
 
@@ -88,6 +88,8 @@ The accounts service never sees `/peoplebank/accounts`. It only gets `/api/fetch
 ## 3. 🛠️ Step 1 — Create the RouteLocator Bean
 
 Open the main class `GatewayserverApplication` in `com.knowprogram.gatewayserver`. Add one method that returns a `RouteLocator` bean.
+
+The code below is Step 1 only. The final file in the repo also has the `addResponseHeader` filter from Step 4.
 
 ```java
 package com.knowprogram.gatewayserver;
@@ -208,7 +210,7 @@ The gateway asks Eureka for all the instances of `ACCOUNTS`. Spring Cloud LoadBa
 
 ## 6. 🚫 Step 2 — Turn Off the Default Routes
 
-Build and restart the gateway after Step 1. Then open:
+Build and restart the gateway after Step 1. Only the gateway changed, so you restart only the gateway. Then open:
 
 ```text
 http://localhost:8072/actuator/gateway/routes
@@ -221,7 +223,7 @@ You see **both** kinds of route:
 
 So `/accounts/api/fetch` **and** `/peoplebank/accounts/api/fetch` both work. Two styles for the same API confuse clients. Keep one style only.
 
-Turn off the default routes in the gateway's `application.yml`:
+The default routes come from a class called `DiscoveryClientRouteDefinitionLocator`. It turns each Eureka service into a route. The previous note switched it on with `enabled: true`. Now change that value to `false` in the gateway's `application.yml`:
 
 ```yaml
 spring:
@@ -266,7 +268,7 @@ POST http://localhost:8072/peoplebank/accounts/api/create
 {
     "name": "Ram",
     "email": "ram@example.com",
-    "mobileNumber": "9876543210"
+    "mobileNumber": "1234567890"
 }
 ```
 
@@ -275,7 +277,7 @@ Expected: **201 Created**. The gateway removed `/peoplebank/accounts` and accoun
 ### Positive test — fetch the account
 
 ```text
-GET http://localhost:8072/peoplebank/accounts/api/fetch?mobileNumber=9876543210
+GET http://localhost:8072/peoplebank/accounts/api/fetch?mobileNumber=1234567890
 ```
 
 Expected: **200 OK** with the customer and account details.
@@ -351,7 +353,12 @@ public RouteLocator peopleBankRouteConfig(RouteLocatorBuilder builder) {
 1. Build and restart the gateway.
 2. Send `POST /peoplebank/accounts/api/create` with a new mobile number.
 3. In Postman, open the **Headers** tab of the response.
-4. You see `X-Response-Time` with a date-time value.
+4. You see `X-Response-Time` with a date-time value, for example:
+
+   ```text
+   X-Response-Time: 2026-12-12T10:15:30.123456
+   ```
+
 5. Send `GET /peoplebank/accounts/api/fetch?...`. The header is there too.
 
 > ⚠️ **A trap in this demo.** `LocalDateTime.now().toString()` runs **once**, when Spring builds the `RouteLocator` bean at startup. The filter stores that one string. So every response gets the **same** time: the gateway's start time, not the response time. For a real per-response time, write a custom filter that reads the clock on each request. The next note shows how to write custom filters.
@@ -412,6 +419,11 @@ Spring Cloud Gateway ships many ready-made filters. Check them before you write 
 | `FallbackHeaders` | Adds error details as headers when a fallback runs |
 | `JsonToGrpc` | Converts a JSON request to gRPC |
 | `ModifyRequestBody` / `ModifyResponseBody` | Changes the body before or after forwarding |
+| `RedirectTo` | Sends the client a redirect (a 3xx status and a `Location` header) |
+| `Retry` | Sends the request again when the service fails |
+| `RequestRateLimiter` | Limits how many requests a client can send |
+
+The full list is in the [Spring Cloud Gateway reference](https://docs.spring.io/spring-cloud-gateway/reference/), under **Spring Cloud Gateway Server WebFlux → GatewayFilter Factories**.
 
 The built-in filters cover most needs. When none fits your business rule, you write a **custom filter**. That is the topic of the next note.
 
@@ -432,6 +444,6 @@ The built-in filters cover most needs. When none fits your business rule, you wr
 | `addResponseHeader` | Adds `X-Response-Time` to every response. Chain it after `rewritePath` |
 | Trap | `LocalDateTime.now()` in the bean runs once at startup, so the header value never changes |
 | Java vs YAML | Both work. Java is preferred for complex routes. YAML needs `$\{segment}` |
-| This repo | No `gatewayserver` code on this branch yet. Like the course, the repo goes back to H2 in part 05 to save RAM |
+| This repo | Routes: `gatewayserver/.../GatewayserverApplication.java`. Discovery setting: `gatewayserver/src/main/resources/application.yml`. Like the course, the services use H2 (from part 05) to save RAM |
 
 > 🎯 **Interview Tip:** "A gateway route has a predicate, filters and a URI. I define routes in a `RouteLocator` bean. A path predicate matches `/peoplebank/accounts/**`, `rewritePath` removes the prefix, and `lb://ACCOUNTS` lets Spring Cloud LoadBalancer pick an instance from Eureka. I turn off the discovery-locator routes so clients see only one path style."

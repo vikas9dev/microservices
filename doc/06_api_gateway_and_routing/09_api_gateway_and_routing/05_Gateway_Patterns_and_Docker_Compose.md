@@ -7,7 +7,7 @@
 
 > 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](../../17_Q%26A/08_API_Gateway_QnA.md)
 
-> ⚠️ **What to add, not what is there.** On this branch the repo has **no** `gatewayserver` project yet. `docker-compose/compose.yml` has **no** `gatewayserver` service, and accounts, loans and cards have **no** healthchecks. Sections 8–11 show the changes to make when the gateway is added. The current files are shown as they are today.
+> 💡 **The repo has all these changes.** Sections 8–11 show the real files: the health probes in accounts, loans and cards, the `gatewayserver` image (tag `s9`), and the healthchecks and the `gatewayserver` service in `docker-compose/compose.yml`.
 
 ## Contents
 
@@ -72,6 +72,23 @@ The gateway finds the real address of each service in Eureka. So our gateway fol
 
 **Gateway Offloading** means: the gateway takes over **cross-cutting concerns** from the services. Each service then keeps only its own business logic.
 
+The name comes from this: the gateway **offloads** (takes away) common work from each service.
+
+```mermaid
+flowchart LR
+    C["Client"] --> G["Gateway<br/>security, rate limiting,<br/>tracing, logging, SSL"]
+    G --> A["accounts<br/>business logic only"]
+    G --> L["loans<br/>business logic only"]
+    G --> K["cards<br/>business logic only"]
+
+    classDef client fill:#7C3AED,stroke:#7C3AED,color:#fff
+    classDef gw fill:#D97706,stroke:#D97706,color:#fff
+    classDef svc fill:#0891B2,stroke:#0891B2,color:#fff
+    class C client
+    class G gw
+    class A,L,K svc
+```
+
 | Can move to the gateway | Must stay in the service |
 |---|---|
 | Security (authentication, token checks) | Business rules of accounts, loans, cards |
@@ -100,7 +117,33 @@ There are three ways to build this:
 | 2. One service calls the others | The client calls accounts. Accounts calls loans and cards, and joins the data | Accounts now depends on loans and cards |
 | 3. The gateway calls the services | The client calls one gateway API. The gateway calls the 3 services and joins the data | More logic in the gateway |
 
+Way 1 is not a good choice: it sends three times the traffic over the client network.
+
 Way 3 is the **Gateway Aggregation** pattern. Another name is **Gateway Composition**. The client makes **one** call. The gateway makes many calls on the inside and returns one combined response.
+
+```mermaid
+flowchart LR
+    C["Client"] -->|"1 call<br/>GET /fetchSummary"| G["Gateway<br/>joins the data"]
+    G --> A["accounts"]
+    G --> L["loans"]
+    G --> K["cards"]
+
+    classDef client fill:#7C3AED,stroke:#7C3AED,color:#fff
+    classDef gw fill:#D97706,stroke:#D97706,color:#fff
+    classDef svc fill:#0891B2,stroke:#0891B2,color:#fff
+    class C client
+    class G gw
+    class A,L,K svc
+```
+
+The steps:
+
+1. The client calls one gateway API, for example `/fetchSummary`.
+2. The gateway calls accounts, loans and cards.
+3. The gateway joins the three responses into one.
+4. The gateway returns the combined response to the client.
+
+> 💡 `/fetchSummary` is only an example name. Our `gatewayserver` has no such API.
 
 > 💡 This repo uses way 2 today. `GET /api/fetchCustomerDetails` in accounts calls loans and cards through the HTTP service clients `LoansClient` and `CardsClient`. The aggregation lives in a service, not in the gateway.
 
@@ -138,6 +181,7 @@ flowchart LR
 |---|---|
 | Web | A full response: transaction list, images, all details. The screen is large |
 | Mobile | A small response: a summary and the transactions, no images. Maybe a compressed body. The screen is small and the network may be slow |
+| Tablet | Like mobile: a compressed body, because a tablet is also a light client |
 
 The services return the **same** response to every gateway. Each BFF changes the response for its own client: it removes fields, adds a summary, or compresses it.
 
@@ -204,7 +248,7 @@ The steps:
 
 The Compose healthcheck asks each service for `GET /actuator/health/readiness`. That URL exists only when the health probes are on.
 
-configserver and eurekaserver already have them. This is today's `eurekaserver/src/main/resources/application.yml`:
+configserver and eurekaserver had them before this step. This is the `management` block of `eurekaserver/src/main/resources/application.yml`:
 
 ```yaml
 management:
@@ -223,9 +267,9 @@ management:
         enabled: true
 ```
 
-accounts, loans and cards do **not** have them yet. Their `management` block today has `endpoint.health.show-details` and `endpoint.shutdown`, but no probes.
+Before this step, accounts, loans and cards had `endpoint.health.show-details` and `endpoint.shutdown`, but no probes. So we copy the probe keys into them.
 
-### What to add — in each of the three `application.yml` files
+### The `management` block in each of the three `application.yml` files
 
 ```yaml
 management:
@@ -250,7 +294,7 @@ management:
       enabled: true
 ```
 
-The new keys are `health.readiness-state`, `health.liveness-state` and `endpoint.health.probes.enabled`. Keep all the old keys.
+The block is the same in `accounts`, `loans` and `cards`. The new keys are `health.readiness-state`, `health.liveness-state` and `endpoint.health.probes.enabled`. All the old keys stay.
 
 > ⚠️ Without `probes.enabled: true`, `/actuator/health/readiness` returns **404**. The healthcheck never sees `UP`, the service stays "unhealthy", and the gateway never starts.
 
@@ -262,31 +306,25 @@ The new keys are `health.readiness-state`, `health.liveness-state` and `endpoint
 
 ### Step 1 — Jib in the gateway `pom.xml`
 
-The gateway builds with Jib (plugin 3.5.2), like the other five services. The image name follows the same pattern:
+The gateway builds with Jib (plugin 3.5.2), like the other five services. The image name follows the same pattern. This is from `gatewayserver/pom.xml`:
 
 ```xml
 <to>
-    <image>vikas9dev/${project.artifactId}:TAG</image>
+    <image>vikas9dev/${project.artifactId}:s9</image>
 </to>
 ```
 
-> ⚠️ **About the tag.** Today every service builds `s8`, and the `.env` files set `IMAGE_TAG=s8`. The course moves to a new tag for this step. The repo will choose the tag when the gateway is added. Then use the **same** tag in all six `pom.xml` files and in `.env`, `qa.env` and `prod.env`.
+> ⚠️ **About the tag.** This step moves every service from `s8` to `s9`. The **same** tag is in all six `pom.xml` files and in `IMAGE_TAG=s9` in `.env`, `qa.env` and `prod.env`. If one place keeps `s8`, Compose runs an old image without the new changes, or cannot find the image at all.
 
 ### Step 2 — Add gatewayserver to the build scripts
 
-`build-scripts/build-images.sh` has a fixed list of services. Today it is:
-
-```bash
-DEFAULT_SERVICES=(configserver eurekaserver accounts loans cards)
-```
-
-**What to add** — put `gatewayserver` at the end:
+`build-scripts/build-images.sh` has a fixed list of services. Before this step it ended at `cards`. Now `gatewayserver` is at the end:
 
 ```bash
 DEFAULT_SERVICES=(configserver eurekaserver accounts loans cards gatewayserver)
 ```
 
-Do the same in `build-scripts/build-images.cmd` (Windows):
+`build-scripts/build-images.cmd` (Windows) has the same list:
 
 ```bat
 set "SERVICES=configserver eurekaserver accounts loans cards gatewayserver"
@@ -317,7 +355,7 @@ All changes are in `docker-compose/compose.yml`. `common-config.yml` needs no ch
 
 ### Step 1 — A healthcheck on accounts, loans and cards
 
-Copy the healthcheck of `eurekaserver` and change only the port. This is the eurekaserver one today:
+The healthcheck is a copy of the one on `eurekaserver`. Only the port changes. This is the eurekaserver one:
 
 ```yaml
         healthcheck:
@@ -337,11 +375,11 @@ How the `test` line works:
 | `printf "GET /actuator/health/readiness ..." >&3` | Sends a plain HTTP request on that connection |
 | `grep -q UP <&3` | Reads the response. Exit code 0 (healthy) only if it contains `UP` |
 
-**What to add** under `accounts` (port 8080):
+This is the `accounts` service in `compose.yml` (port 8080):
 
 ```yaml
     accounts:
-        image: "vikas9dev/accounts:${IMAGE_TAG:-s8}"
+        image: "vikas9dev/accounts:${IMAGE_TAG:-s9}"
         container_name: accounts-ms
         ports:
             - "8080:8080"
@@ -353,20 +391,28 @@ How the `test` line works:
             retries: 10
             start_period: 10s
         depends_on:
-            # ... unchanged: configserver, eurekaserver
+            configserver:
+                condition: service_healthy
+            eurekaserver:
+                condition: service_healthy
+        environment:
+            SPRING_APPLICATION_NAME: "accounts"
+        extends:
+            file: common-config.yml
+            service: microservice-eureka-config
 ```
 
-Do the same for `loans` with `/dev/tcp/localhost/8090` and for `cards` with `/dev/tcp/localhost/9000`.
+`loans` has the same healthcheck with `/dev/tcp/localhost/8090`, and `cards` with `/dev/tcp/localhost/9000`.
 
 > ⚠️ Change the port in **each** copy. If loans checks port 8080, it checks a port where nothing listens inside the loans container. It stays unhealthy forever, and the gateway never starts.
 
 ### Step 2 — The new gatewayserver service
 
-**What to add** after `cards`:
+It comes after `cards` in `compose.yml`:
 
 ```yaml
     gatewayserver:
-        image: "vikas9dev/gatewayserver:${IMAGE_TAG:-s8}"
+        image: "vikas9dev/gatewayserver:${IMAGE_TAG:-s9}"
         container_name: gatewayserver-ms
         ports:
             - "8072:8072"
@@ -386,7 +432,7 @@ Do the same for `loans` with `/dev/tcp/localhost/8090` and for `cards` with `/de
 
 | Line | Why |
 |---|---|
-| `${IMAGE_TAG:-s8}` | Same pattern as the other services. The tag comes from the `.env` file. Change the default when the repo picks the new tag |
+| `${IMAGE_TAG:-s9}` | Same pattern as the other services. The tag comes from the `.env` file. `s9` is the default when `IMAGE_TAG` is not set |
 | `8072:8072` | `gatewayserver.yml` in [peoplebank-config](https://github.com/vikas9dev/peoplebank-config) sets `server.port: 8072` |
 | `depends_on` accounts, loans, cards | The gateway starts only after all three are **healthy** |
 | No configserver / eurekaserver in `depends_on` | Not needed. accounts, loans and cards already wait for both. So when they are healthy, both servers are healthy too |
@@ -396,11 +442,11 @@ Do the same for `loans` with `/dev/tcp/localhost/8090` and for `cards` with `/de
 
 ### Step 3 — The image tag
 
-When the repo picks the new tag, set it in three places:
+The tag `s9` is set in three places. Keep them the same:
 
 - the six `pom.xml` files (Jib `<to><image>`),
-- `IMAGE_TAG` in `.env`, `qa.env` and `prod.env`,
-- the `:-s8` default in every `image:` line of `compose.yml`.
+- `IMAGE_TAG=s9` in `.env`, `qa.env` and `prod.env`,
+- the `:-s9` default in every `image:` line of `compose.yml`.
 
 ---
 

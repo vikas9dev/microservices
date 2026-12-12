@@ -177,7 +177,9 @@ Keeping them as separate components also gives a team a choice:
 
 ## 5. ☁️ Spring Cloud Gateway
 
-**Spring Cloud Gateway** is the Spring Cloud project for building an API gateway. You build it like any other Spring Boot app: add a dependency, write a little configuration, and run it.
+**Spring Cloud Gateway** is the Spring Cloud project for building an API gateway. You build it like any other Spring Boot app: add a dependency, write a little configuration, and run it. It is ready for production use from the start.
+
+The project's stated goal: give a simple, effective way to **route to APIs** and to add **cross-cutting concerns** to them, such as security, monitoring and metrics, and resiliency.
 
 ### Built on the reactive stack
 
@@ -323,7 +325,9 @@ flowchart LR
 | 4 | **Pre-filters** | Run on the request: validation, logging, auditing, security, header changes. |
 | 5 | **Microservice** | accounts, loans or cards does the real work and returns a response. |
 | 6 | **Post-filters** | Run on the response: change it, check it, log it. |
-| 7 | **Client** | The response goes back through the gateway to the client. |
+| 7 | **Client** | The response goes back out through the gateway to the client. |
+
+> 💡 The official Spring docs draw one more box: the **Gateway Web Handler**. The handler mapping finds the route. Then the web handler runs the route's filter chain: the pre-filters, then the call to the service, then the post-filters. The course groups these into the steps above. The idea is the same.
 
 Remember the short version:
 
@@ -351,6 +355,8 @@ Spring Cloud Gateway ships with ready-made **route predicate factories** and **g
 | `Host` | The request is for one of a set of host names |
 | `Method` | The HTTP method is one of a given set (for example `GET`, `POST`) |
 | `Path` | The request path matches a pattern |
+| `Query` | A query parameter is present, or has a given value |
+| `RemoteAddr` | The caller's IP address is in a given range |
 
 ### Gateway filter factories (examples)
 
@@ -363,6 +369,8 @@ Spring Cloud Gateway ships with ready-made **route predicate factories** and **g
 | `ModifyResponseBody` | Changes the response body |
 | `JsonToGrpc` | Converts a JSON request into a gRPC call |
 | `TokenRelay` | Passes the user's OAuth2 access token from the gateway on to the service |
+| `Retry` | Sends the request again when the service fails |
+| `CircuitBreaker` | Stops calling a failing service and returns a fallback answer |
 
 When the built-in ones are not enough, you write your **own** filter. A later note in this chapter does that for tracing.
 
@@ -430,13 +438,17 @@ So the full port map becomes:
 | configserver | 8071 |
 | **gatewayserver** | **8072** |
 
-> 💡 The `gatewayserver` code is not in this repo yet. The next note, [Building the Gateway Server](02_Building_the_Gateway_Server.md), creates it.
+> 💡 The code is in the [`gatewayserver/`](../../../gatewayserver/) folder. At startup it reads `gatewayserver.yml` from the config server (port 8071). The next notes walk through it:
+>
+> - [Building the Gateway Server](02_Building_the_Gateway_Server.md) — creates the project.
+> - [Custom Routing and Filters](03_Custom_Routing_and_Filters.md) — adds the `/peoplebank/...` routes.
+> - [Cross-Cutting Concerns: Tracing](04_Cross_Cutting_Concerns_Tracing.md) — adds custom filters for a correlation ID.
 
 ### Version note: Spring Cloud 2025.0 renamed the gateway
 
-The repo uses Spring Cloud **2025.0.3**. In the 2025.0 release train, the gateway starters and properties got new names. Older tutorials, including parts of the course, use the old ones.
+The repo uses Spring Cloud **2026.0.0** (with Spring Boot 4.2.0). The gateway starters and properties got new names in the **2025.0** release train, and the new names still apply in 2026.0. Older tutorials, including parts of the course, use the old ones.
 
-| | Before 2025.0 | From 2025.0 (this repo) |
+| | Before 2025.0 | From 2025.0 (this repo uses 2026.0.0) |
 |---|---|---|
 | WebFlux starter | `spring-cloud-starter-gateway` | `spring-cloud-starter-gateway-server-webflux` |
 | Property prefix | `spring.cloud.gateway.*` | `spring.cloud.gateway.server.webflux.*` |
@@ -461,6 +473,6 @@ The repo uses Spring Cloud **2025.0.3**. In the 2025.0 release train, the gatewa
 | Request flow | Gateway Handler Mapping → predicates → pre-filters → service → post-filters → client |
 | Built-ins | `Path`, `Header`, `Method`, `After` … and `AddRequestHeader`, `AddResponseHeader`, `RewritePath`, `TokenRelay` … |
 | Zuul | Old, blocking, removed from Spring Cloud in 2020.0. Spring Cloud Gateway replaced it |
-| This repo | `gatewayserver`, `com.knowprogram.gatewayserver`, port 8072. Spring Cloud 2025.0 starter: `spring-cloud-starter-gateway-server-webflux` |
+| This repo | `gatewayserver`, `com.knowprogram.gatewayserver`, port 8072. Starter (Spring Cloud 2025.0 and later): `spring-cloud-starter-gateway-server-webflux` |
 
 > 🎯 **Interview Tip:** "An API gateway is the single entry point to the microservices. In Spring Cloud Gateway each route has an id, a URI, predicates and filters. The handler mapping picks the route, predicates decide if it matches, pre-filters work on the request and post-filters on the response. It is reactive, so it handles a high load with few threads."

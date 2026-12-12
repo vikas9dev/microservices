@@ -21,6 +21,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * @author Vikas
@@ -36,6 +38,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @EnableConfigurationProperties(ContactDto.class)
 public class LoansController {
+
+    private static final Logger logger = LoggerFactory.getLogger(LoansController.class);
 
     private final LoansService loansService;
     private final Environment environment;
@@ -83,9 +87,11 @@ public class LoansController {
     })
     @GetMapping("/fetch")
     public ResponseEntity<LoansDto> fetchLoanDetails(
+        @RequestHeader("peoplebank-correlation-id") String correlationId,
         @RequestParam
         @Pattern(regexp = "[0-9]{10}", message = "Mobile Number should be 10 digits")
         String mobileNumber) {
+        logger.debug("peoplebank-correlation-id found: {}", correlationId);
         return ResponseEntity
             .status(HttpStatus.OK)
             .body(loansService.fetchLoan(mobileNumber));
