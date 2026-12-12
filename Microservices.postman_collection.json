@@ -2709,6 +2709,627 @@
 					"response": []
 				}
 			]
+		},
+		{
+			"name": "Keycloak",
+			"description": "Part 09: get an access token from Keycloak by hand. Paste the client secret of `peoplebank-callcenter-cc` (Keycloak → Clients → Credentials) into the collection variable `cc-client-secret` first.",
+			"item": [
+				{
+					"name": "Client Credentials - Access Token",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "grant_type",
+									"value": "client_credentials",
+									"type": "text"
+								},
+								{
+									"key": "client_id",
+									"value": "{{cc-client-id}}",
+									"type": "text"
+								},
+								{
+									"key": "client_secret",
+									"value": "{{cc-client-secret}}",
+									"type": "text"
+								},
+								{
+									"key": "scope",
+									"value": "openid email profile",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{keycloak}}/realms/master/protocol/openid-connect/token",
+							"host": [
+								"{{keycloak}}"
+							],
+							"path": [
+								"realms",
+								"master",
+								"protocol",
+								"openid-connect",
+								"token"
+							]
+						},
+						"description": "Returns a JSON body with `access_token` (a JWT), `expires_in` and `token_type: Bearer`."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Gateway Server - Security",
+			"description": "Part 09: the gateway is an OAuth2 resource server. GET calls are open. POST/PUT/DELETE need a JWT with the role ACCOUNTS, CARDS or LOANS. The Client Credentials and Authorization Code requests use the OAuth 2.0 auth tab: click \"Get New Access Token\", then \"Use Token\".",
+			"item": [
+				{
+					"name": "Accounts contact-info - GET is open",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"GET works without a token\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{gateway}}/peoplebank/accounts/api/contact-info",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"peoplebank",
+								"accounts",
+								"api",
+								"contact-info"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Accounts create - no token (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"No token gives 401 Unauthorized\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{gateway}}/peoplebank/accounts/api/create",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"peoplebank",
+								"accounts",
+								"api",
+								"create"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Hari Om\",\n    \"email\": \"hari@example.com\",\n    \"mobileNumber\": \"1234567890\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Accounts create - Client Credentials",
+					"request": {
+						"auth": {
+							"type": "oauth2",
+							"oauth2": [
+								{
+									"key": "grant_type",
+									"value": "client_credentials",
+									"type": "string"
+								},
+								{
+									"key": "accessTokenUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/token",
+									"type": "string"
+								},
+								{
+									"key": "clientId",
+									"value": "{{cc-client-id}}",
+									"type": "string"
+								},
+								{
+									"key": "clientSecret",
+									"value": "{{cc-client-secret}}",
+									"type": "string"
+								},
+								{
+									"key": "scope",
+									"value": "openid email profile",
+									"type": "string"
+								},
+								{
+									"key": "client_authentication",
+									"value": "body",
+									"type": "string"
+								},
+								{
+									"key": "tokenName",
+									"value": "client_credentials_token",
+									"type": "string"
+								},
+								{
+									"key": "addTokenTo",
+									"value": "header",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{gateway}}/peoplebank/accounts/api/create",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"peoplebank",
+								"accounts",
+								"api",
+								"create"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Hari Om\",\n    \"email\": \"hari@example.com\",\n    \"mobileNumber\": \"1234567890\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"description": "Needs the realm role ACCOUNTS on the client peoplebank-callcenter-cc (Service account roles). Without it: 403 Forbidden."
+					},
+					"response": []
+				},
+				{
+					"name": "Cards create - Client Credentials",
+					"request": {
+						"auth": {
+							"type": "oauth2",
+							"oauth2": [
+								{
+									"key": "grant_type",
+									"value": "client_credentials",
+									"type": "string"
+								},
+								{
+									"key": "accessTokenUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/token",
+									"type": "string"
+								},
+								{
+									"key": "clientId",
+									"value": "{{cc-client-id}}",
+									"type": "string"
+								},
+								{
+									"key": "clientSecret",
+									"value": "{{cc-client-secret}}",
+									"type": "string"
+								},
+								{
+									"key": "scope",
+									"value": "openid email profile",
+									"type": "string"
+								},
+								{
+									"key": "client_authentication",
+									"value": "body",
+									"type": "string"
+								},
+								{
+									"key": "tokenName",
+									"value": "client_credentials_token",
+									"type": "string"
+								},
+								{
+									"key": "addTokenTo",
+									"value": "header",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{gateway}}/peoplebank/cards/api/create?mobileNumber=1234567890",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"peoplebank",
+								"cards",
+								"api",
+								"create"
+							],
+							"query": [
+								{
+									"key": "mobileNumber",
+									"value": "1234567890"
+								}
+							]
+						},
+						"description": "Needs the realm role CARDS on the client."
+					},
+					"response": []
+				},
+				{
+					"name": "Loans create - Client Credentials",
+					"request": {
+						"auth": {
+							"type": "oauth2",
+							"oauth2": [
+								{
+									"key": "grant_type",
+									"value": "client_credentials",
+									"type": "string"
+								},
+								{
+									"key": "accessTokenUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/token",
+									"type": "string"
+								},
+								{
+									"key": "clientId",
+									"value": "{{cc-client-id}}",
+									"type": "string"
+								},
+								{
+									"key": "clientSecret",
+									"value": "{{cc-client-secret}}",
+									"type": "string"
+								},
+								{
+									"key": "scope",
+									"value": "openid email profile",
+									"type": "string"
+								},
+								{
+									"key": "client_authentication",
+									"value": "body",
+									"type": "string"
+								},
+								{
+									"key": "tokenName",
+									"value": "client_credentials_token",
+									"type": "string"
+								},
+								{
+									"key": "addTokenTo",
+									"value": "header",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{gateway}}/peoplebank/loans/api/create?mobileNumber=1234567890",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"peoplebank",
+								"loans",
+								"api",
+								"create"
+							],
+							"query": [
+								{
+									"key": "mobileNumber",
+									"value": "1234567890"
+								}
+							]
+						},
+						"description": "Needs the realm role LOANS on the client."
+					},
+					"response": []
+				},
+				{
+					"name": "Accounts create - Authorization Code",
+					"request": {
+						"auth": {
+							"type": "oauth2",
+							"oauth2": [
+								{
+									"key": "grant_type",
+									"value": "authorization_code",
+									"type": "string"
+								},
+								{
+									"key": "useBrowser",
+									"value": true,
+									"type": "boolean"
+								},
+								{
+									"key": "authUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/auth",
+									"type": "string"
+								},
+								{
+									"key": "accessTokenUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/token",
+									"type": "string"
+								},
+								{
+									"key": "clientId",
+									"value": "{{ac-client-id}}",
+									"type": "string"
+								},
+								{
+									"key": "clientSecret",
+									"value": "{{ac-client-secret}}",
+									"type": "string"
+								},
+								{
+									"key": "scope",
+									"value": "openid email profile",
+									"type": "string"
+								},
+								{
+									"key": "state",
+									"value": "peoplebank-state-123",
+									"type": "string"
+								},
+								{
+									"key": "client_authentication",
+									"value": "body",
+									"type": "string"
+								},
+								{
+									"key": "tokenName",
+									"value": "authorization_code_token",
+									"type": "string"
+								},
+								{
+									"key": "addTokenTo",
+									"value": "header",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{gateway}}/peoplebank/accounts/api/create",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"peoplebank",
+								"accounts",
+								"api",
+								"create"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Hari Om\",\n    \"email\": \"hari@example.com\",\n    \"mobileNumber\": \"1234567890\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"description": "\"Get New Access Token\" opens the Keycloak login page in your browser (Authorize using browser). Log in as the end user; the user needs the realm role ACCOUNTS. Valid redirect URI in Keycloak: https://oauth.pstmn.io/v1/callback"
+					},
+					"response": []
+				},
+				{
+					"name": "Cards create - Authorization Code",
+					"request": {
+						"auth": {
+							"type": "oauth2",
+							"oauth2": [
+								{
+									"key": "grant_type",
+									"value": "authorization_code",
+									"type": "string"
+								},
+								{
+									"key": "useBrowser",
+									"value": true,
+									"type": "boolean"
+								},
+								{
+									"key": "authUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/auth",
+									"type": "string"
+								},
+								{
+									"key": "accessTokenUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/token",
+									"type": "string"
+								},
+								{
+									"key": "clientId",
+									"value": "{{ac-client-id}}",
+									"type": "string"
+								},
+								{
+									"key": "clientSecret",
+									"value": "{{ac-client-secret}}",
+									"type": "string"
+								},
+								{
+									"key": "scope",
+									"value": "openid email profile",
+									"type": "string"
+								},
+								{
+									"key": "state",
+									"value": "peoplebank-state-123",
+									"type": "string"
+								},
+								{
+									"key": "client_authentication",
+									"value": "body",
+									"type": "string"
+								},
+								{
+									"key": "tokenName",
+									"value": "authorization_code_token",
+									"type": "string"
+								},
+								{
+									"key": "addTokenTo",
+									"value": "header",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{gateway}}/peoplebank/cards/api/create?mobileNumber=1234567890",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"peoplebank",
+								"cards",
+								"api",
+								"create"
+							],
+							"query": [
+								{
+									"key": "mobileNumber",
+									"value": "1234567890"
+								}
+							]
+						},
+						"description": "The end user needs the realm role CARDS."
+					},
+					"response": []
+				},
+				{
+					"name": "Loans create - Authorization Code",
+					"request": {
+						"auth": {
+							"type": "oauth2",
+							"oauth2": [
+								{
+									"key": "grant_type",
+									"value": "authorization_code",
+									"type": "string"
+								},
+								{
+									"key": "useBrowser",
+									"value": true,
+									"type": "boolean"
+								},
+								{
+									"key": "authUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/auth",
+									"type": "string"
+								},
+								{
+									"key": "accessTokenUrl",
+									"value": "{{keycloak}}/realms/master/protocol/openid-connect/token",
+									"type": "string"
+								},
+								{
+									"key": "clientId",
+									"value": "{{ac-client-id}}",
+									"type": "string"
+								},
+								{
+									"key": "clientSecret",
+									"value": "{{ac-client-secret}}",
+									"type": "string"
+								},
+								{
+									"key": "scope",
+									"value": "openid email profile",
+									"type": "string"
+								},
+								{
+									"key": "state",
+									"value": "peoplebank-state-123",
+									"type": "string"
+								},
+								{
+									"key": "client_authentication",
+									"value": "body",
+									"type": "string"
+								},
+								{
+									"key": "tokenName",
+									"value": "authorization_code_token",
+									"type": "string"
+								},
+								{
+									"key": "addTokenTo",
+									"value": "header",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{gateway}}/peoplebank/loans/api/create?mobileNumber=1234567890",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"peoplebank",
+								"loans",
+								"api",
+								"create"
+							],
+							"query": [
+								{
+									"key": "mobileNumber",
+									"value": "1234567890"
+								}
+							]
+						},
+						"description": "The end user needs the realm role LOANS."
+					},
+					"response": []
+				}
+			]
 		}
 	],
 	"event": [
@@ -2757,6 +3378,36 @@
 		{
 			"key": "eureka-server",
 			"value": "http://localhost:8070",
+			"type": "string"
+		},
+		{
+			"key": "gateway",
+			"value": "http://localhost:8072",
+			"type": "string"
+		},
+		{
+			"key": "keycloak",
+			"value": "http://localhost:7080",
+			"type": "string"
+		},
+		{
+			"key": "cc-client-id",
+			"value": "peoplebank-callcenter-cc",
+			"type": "string"
+		},
+		{
+			"key": "cc-client-secret",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "ac-client-id",
+			"value": "peoplebank-callcenter-ac",
+			"type": "string"
+		},
+		{
+			"key": "ac-client-secret",
+			"value": "",
 			"type": "string"
 		}
 	]
