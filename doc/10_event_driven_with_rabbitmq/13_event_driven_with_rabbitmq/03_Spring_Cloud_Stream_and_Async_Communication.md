@@ -476,7 +476,7 @@ The `emailsms-out-0` exchange has **no** binding. Spring Cloud Stream created it
 Clear the console logs of accounts and message first. In Postman, open **Gateway Server - Security** → **Accounts create - Client Credentials**:
 
 ```text
-POST {{gateway}}/peoplebank/accounts/api/create
+POST {{gateway-server}}/peoplebank/accounts/api/create
 ```
 
 ```json
