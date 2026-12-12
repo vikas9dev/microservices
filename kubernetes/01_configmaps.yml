@@ -1,0 +1,27 @@
+# Shared, non-secret settings. They are the same values that docker-compose/compose.yml and
+# common-config.yml give each container, with the Docker host names changed to Kubernetes
+# Service names (a Service name is a DNS name inside the namespace).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: peoplebank-configmap
+  namespace: peoplebank
+  labels:
+    app.kubernetes.io/part-of: peoplebank
+data:
+  # Same as SPRING_PROFILE in docker-compose/.env. Change it to "qa" or "prod" to match qa.env or prod.env.
+  SPRING_PROFILES_ACTIVE: "default"
+  SPRING_CONFIG_IMPORT: "configserver:http://configserver:8071/"
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eurekaserver:8070/eureka/"
+  # The keycloak Service listens on 7080 (and sends it to the pod's 8080), so inside the
+  # cluster the gateway uses keycloak:7080. In Docker Compose it was keycloak:8080.
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK-SET-URI: "http://keycloak:7080/realms/master/protocol/openid-connect/certs"
+  # One listener only: pods reach the broker at kafka:9092 (Compose used kafka:29092 for containers).
+  KAFKA_BROKER: "kafka:9092"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  REDIS_CONNECT_TIMEOUT: "2s"
+  REDIS_TIMEOUT: "1s"
+  OTLP_TRACES_ENDPOINT: "http://grafana-lgtm:4318/v1/traces"
+  OTLP_LOGS_ENDPOINT: "http://grafana-lgtm:4318/v1/logs"
+  OTLP_METRICS_ENDPOINT: "http://grafana-lgtm:4318/v1/metrics"
