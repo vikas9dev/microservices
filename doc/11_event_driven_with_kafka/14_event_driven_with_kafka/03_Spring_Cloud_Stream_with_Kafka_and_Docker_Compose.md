@@ -3,7 +3,7 @@
 > [!NOTE]
 > 📖 **PROCESS** — step-by-step, hands-on.  
 > ⬅️ Previous: [Kafka Producer and Consumer Stories](02_Kafka_Producer_and_Consumer_Stories.md)  
-> ➡️ Next: Part 12 Kubernetes (coming soon)
+> ➡️ Next: [Why Kubernetes and Its Architecture](../../12_kubernetes/15_kubernetes/01_Why_Kubernetes_and_Its_Architecture.md)
 
 > 💡 **The repo has all this code.** The changes are in `accounts/pom.xml`, `message/pom.xml`, the two `application.yml` files, `docker-compose/compose.yml` and the three `.env` files. No Java class changed. The images are tagged `s14`.
 
