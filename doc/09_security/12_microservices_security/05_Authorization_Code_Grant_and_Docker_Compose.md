@@ -262,7 +262,7 @@ The token is valid, so the gateway does not return 401. But the user has **no ro
 3. In Postman, click **Get New Access Token** again. Paste the token into a JWT decoder. The `realm_access.roles` claim now lists `ACCOUNTS`, `CARDS` and `LOANS`.
 4. Click **Send**. The account is created: **201 Created**.
 
-Do the same with **"Cards create - Authorization Code"** and **"Loans create - Authorization Code"**. Both return 201. Then check the data with a GET call, e.g. `{{gateway}}/peoplebank/accounts/api/fetchCustomerDetails?mobileNumber=1234567890`. GET calls need no token.
+Do the same with **"Cards create - Authorization Code"** and **"Loans create - Authorization Code"**. Both return 201. Then check the data with a GET call, e.g. `{{gateway-server}}/peoplebank/accounts/api/fetchCustomerDetails?mobileNumber=1234567890`. GET calls need no token.
 
 | Request | Token | Result |
 |---|---|---|
