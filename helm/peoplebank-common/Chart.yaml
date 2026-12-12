@@ -1,0 +1,7 @@
+apiVersion: v2
+name: peoplebank-common
+description: Shared Deployment, Service, ConfigMap and label templates for the PeopleBank service charts
+# A library chart only holds named templates. It renders nothing by itself and cannot be installed.
+type: library
+version: 0.1.0
+appVersion: "s14"
