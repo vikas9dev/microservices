@@ -118,6 +118,9 @@ jobs:
 
             if merge_pr "$pr"; then
               echo "Merged PR #$pr (${src} -> ${dst})."
+              # GitHub's "delete head branch" setting does not run for merges made with
+              # GITHUB_TOKEN, so delete the forward branch here.
+              git push --quiet origin --delete "$fwd" || echo "Could not delete ${fwd}; delete it by hand."
               src="$dst"
             else
               gh pr comment "$pr" --body "⚠️ This forward merge has conflicts, so it was **not** merged automatically. Resolve them on \`${fwd}\` (merge \`${dst}\` into it), push, then merge with **Create a merge commit**."
