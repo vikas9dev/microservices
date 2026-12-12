@@ -220,7 +220,7 @@ Then the services, in this order: configserver, eurekaserver, accounts, cards, l
 Open the folder **Gateway Server - Security**. Send **Accounts contact-info - GET is open**:
 
 ```text
-GET {{gateway}}/peoplebank/accounts/api/contact-info
+GET {{gateway-server}}/peoplebank/accounts/api/contact-info
 ```
 
 The Authorization tab has no auth. You still get **200**. The lecture also checks a GET on cards (`java-version`) and loans (`build-info`). Both work with no token.
@@ -258,7 +258,7 @@ Open **Accounts create - Client Credentials**. Its **Authorization** tab uses ty
 
 | Collection variable | Value |
 |---|---|
-| `gateway` | `http://localhost:8072` |
+| `gateway-server` | `http://localhost:8072` |
 | `keycloak` | `http://localhost:7080` |
 | `cc-client-id` | `peoplebank-callcenter-cc` |
 | `cc-client-secret` | empty. Paste it from the client's **Credentials** tab in Keycloak |
