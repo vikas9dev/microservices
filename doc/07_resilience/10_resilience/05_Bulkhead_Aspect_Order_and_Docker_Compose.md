@@ -5,13 +5,13 @@
 > ⬅️ Previous: [Rate Limiter Pattern](04_Rate_Limiter_Pattern.md)  
 > ➡️ Next: Part 08 Observability and Monitoring (coming soon)
 
-> 💡 **What the repo has.** The repo has **no bulkhead code**. The course shows `@Bulkhead` only as a short demo in cards, so section 3 is an example only. Sections 5–8 show the real files: the image tag `s10`, the `redis` service and the gateway changes in `docker-compose/compose.yml`.
+> 💡 **What the repo has.** Like the course's final code, the repo has `@Bulkhead` on the cards build-info API (section 3). Sections 5–8 show the real files: the image tag `s10`, the `redis` service and the gateway changes in `docker-compose/compose.yml`.
 
 ## Contents
 
 1. [The Bulkhead Pattern](#1--the-bulkhead-pattern)
 2. [Bulkhead vs Rate Limiter](#2--bulkhead-vs-rate-limiter)
-3. [The Bulkhead Annotation (Example Only)](#3--the-bulkhead-annotation-example-only)
+3. [The Bulkhead Annotation in Cards](#3--the-bulkhead-annotation-in-cards)
 4. [Aspect Order When Patterns Stack](#4--aspect-order-when-patterns-stack)
 5. [Plan: the Whole Chapter in Docker Compose](#5--plan-the-whole-chapter-in-docker-compose)
 6. [Image Tag s10 and the Build](#6--image-tag-s10-and-the-build)
@@ -100,24 +100,27 @@ Two examples show the difference:
 
 ---
 
-## 3. 🧪 The Bulkhead Annotation (Example Only)
+## 3. 🧪 The Bulkhead Annotation in Cards
 
-> ⚠️ **Example only.** The course adds this to the cards microservice for a short demo. The repo does **not** keep this code: `cards/pom.xml` has no bulkhead dependency, and `CardsController` has no `@Bulkhead`. Do not look for it in the repo.
+> 💡 The course adds this to the cards microservice and keeps it in its final code. The repo does the same: see `cards/pom.xml`, `CardsController` and the cards `application.yml`.
 
 ### Step 1 — Dependencies (cards `pom.xml`)
 
-The course adds two dependencies:
+Cards gets two dependencies. The Spring Cloud BOM (bill of materials) sets the version (Resilience4j 2.4.0), so none is written here:
 
 ```xml
 <dependency>
     <groupId>org.springframework.cloud</groupId>
     <artifactId>spring-cloud-starter-circuitbreaker-resilience4j</artifactId>
 </dependency>
+<!-- @Bulkhead needs this module; the starter above does not bring it. -->
 <dependency>
     <groupId>io.github.resilience4j</groupId>
     <artifactId>resilience4j-bulkhead</artifactId>
 </dependency>
 ```
+
+> 💡 **Course vs repo:** the course pins `<version>2.3.0</version>` on `resilience4j-bulkhead`. The repo leaves it out, so it gets 2.4.0, the same version as the other Resilience4j modules.
 
 | Dependency | Why |
 |---|---|
@@ -126,25 +129,27 @@ The course adds two dependencies:
 
 ### Step 2 — The annotation and the fallback (cards controller)
 
-The course puts `@Bulkhead` on the build-info method. It adds a 6-second sleep on purpose. A slow call makes the limit easy to reach.
+`@Bulkhead` goes on the build-info method. It adds a 6-second sleep on purpose. A slow call makes the limit easy to reach.
 
 ```java
-// EXAMPLE ONLY — not in the repo.
+// Bulkhead: at most 2 calls run at the same time (see resilience4j.bulkhead in application.yml).
+// A 3rd concurrent call does not wait; it gets getBuildInfoFallback() at once.
 @Bulkhead(name = "getBuildInfo", fallbackMethod = "getBuildInfoFallback")
 @GetMapping("/build-info")
 public ResponseEntity<String> getBuildVersion() throws InterruptedException {
     logger.debug("getBuildVersion() method invoked");
-    Thread.sleep(6000);   // a slow call: 6 seconds
+    Thread.sleep(6000); // Like the course: a slow call, so the limit of 2 is easy to reach in a demo.
     return ResponseEntity
         .status(HttpStatus.OK)
+        // Old code: .body(buildVersion);
         .body(environment.getProperty("build.version", "unknown"));
 }
 
-// Same return type as getBuildVersion(), plus a Throwable parameter.
 public ResponseEntity<String> getBuildInfoFallback(Throwable throwable) {
+    logger.debug("getBuildInfoFallback() method invoked");
     return ResponseEntity
         .status(HttpStatus.OK)
-        .body("GetBuildInfo API Fallback, too many concurrent requests, please try again later.");
+        .body("GetBuildInfo API Fallback - Too many concurrent requests, please try again later!!!");
 }
 ```
 
@@ -161,14 +166,14 @@ public ResponseEntity<String> getBuildInfoFallback(Throwable throwable) {
 resilience4j.bulkhead:
   configs:
     default:
-      maxConcurrentCalls: 2   # at most 2 calls run at the same time
-      maxWaitDuration: 1ms    # wait 1 ms for a free slot, then fall back
+      maxConcurrentCalls: 2  # at most 2 calls at the same time
+      maxWaitDuration: 1     # a 3rd call waits only 1 ms, then gets the fallback
 ```
 
 | Property | Meaning |
 |---|---|
 | `maxConcurrentCalls: 2` | Only 2 calls to this method can run at the same moment |
-| `maxWaitDuration: 1ms` | How long a new call waits for a free slot. After that it goes to the fallback |
+| `maxWaitDuration: 1` (ms) | How long a new call waits for a free slot. After that it goes to the fallback |
 
 > 💡 1 ms is very low on purpose, to make the demo easy. A real application waits longer, for example 100 ms or more.
 
@@ -183,6 +188,8 @@ The course opens the build-info request in **3 Postman tabs** and clicks Send in
 | 3rd | **At once:** the fallback message. Both slots were busy |
 
 The order of the tabs does not matter. The **third** call that arrives while two run gets the fallback.
+
+A live test of this repo sent **4** calls to `http://localhost:9000/api/build-info` at the same time. 2 calls answered after about 6.04 s. The other 2 got the fallback message after 0.04 s.
 
 > ⚠️ If you try this through the gateway, the cards route has a rate limiter (1 request per second per user). It can answer **429** before the bulkhead even sees the call. Call cards directly on port 9000 for this demo.
 
@@ -523,11 +530,10 @@ When all tests pass, push the images: `./build-scripts/build-images.sh -p --push
 
 | Topic | Course | This repo |
 |---|---|---|
-| Bulkhead | Adds `@Bulkhead` and `resilience4j-bulkhead` to cards for a demo | No bulkhead code. Section 3 is an example only |
+| Bulkhead | Adds `@Bulkhead` and `resilience4j-bulkhead` (pinned 2.3.0) to cards | The same code in cards. The version comes from the BOM (2.4.0) |
 | Redis image | `redis` (no version tag) | `redis:8` |
 | Compose start | `docker compose --env-file prod.env up -d` | Any of the three files works. This note uses the default `.env` (`docker compose up -d`) |
 | Build | macOS `.sh` with the parallel option | Same script: `./build-scripts/build-images.sh -p`. Windows: `build-images.cmd --parallel` |
-| Accounts calls loans and cards | OpenFeign clients with `@FeignClient(fallback = …)` | HTTP service clients with `@HttpServiceFallback` (see note 02). No change for Docker |
 | Aspect order in the old notes | `instances.<name>.aspect-order`, and the order listed inner to outer | The real properties are `retryAspectOrder`, `circuitBreakerAspectOrder` and so on. The default is Retry outer, Bulkhead inner |
 
 ---
@@ -545,7 +551,7 @@ When all tests pass, push the images: `./build-scripts/build-images.sh -p --push
 | Retry in accounts | `@Retry(name = "getBuildInfo")`: 3 attempts, 500 ms then 1000 ms. Retries `TimeoutException`, ignores `NullPointerException`. Fallback `"0.9"` |
 | Rate limiter in the gateway | Cards route: `RedisRateLimiter(1, 1, 1)`, one bucket per `user` header (`anonymous` if missing). Over the limit: `429` |
 | Rate limiter in accounts | `@RateLimiter(name = "getJavaVersion")`: 1 call per 5 s, wait up to 1 s. Fallback `"Java 25"` |
-| Bulkhead | Limits **concurrent** calls per API, so one slow API cannot use all the threads. `@Bulkhead` in a service only. Not in the gateway, not in the repo |
+| Bulkhead | Limits **concurrent** calls per API, so one slow API cannot use all the threads. `@Bulkhead` in a service only, not in the gateway. Ours is on the cards build-info API |
 | Rate limiter vs bulkhead | Rate limiter = requests per time window. Bulkhead = requests at the same instant |
 | Aspect order | Default: Retry ( CircuitBreaker ( RateLimiter ( TimeLimiter ( Bulkhead ( method ) ) ) ) ). Change it with `*AspectOrder` properties. Do not stack every pattern |
 | Docker Compose | Tag `s10` everywhere. A `redis:8` service with a `PONG` healthcheck. The gateway waits for Redis and uses `SPRING_DATA_REDIS_HOST: redis` |

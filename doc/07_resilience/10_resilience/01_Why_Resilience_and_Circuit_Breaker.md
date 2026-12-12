@@ -354,7 +354,7 @@ flowchart LR
 | Retry + fallback | Accounts controller, `GET /api/build-info` | `@Retry(name = "getBuildInfo", fallbackMethod = "getBuildInfoFallback")`. The fallback returns `"0.9"` | [03](03_Retry_Pattern.md) |
 | Rate limiter | Gateway, cards route (`/peoplebank/cards/**`) | `.requestRateLimiter(...)` with `RedisRateLimiter(1, 1, 1)` and `userKeyResolver` (header `user`, else `anonymous`) | [04](04_Rate_Limiter_Pattern.md) |
 | Rate limiter + fallback | Accounts controller, `GET /api/java-version` | `@RateLimiter(name = "getJavaVersion", fallbackMethod = "getJavaVersionFallback")`. The fallback returns `"Java 25"` | [04](04_Rate_Limiter_Pattern.md) |
-| Bulkhead | Explained with a demo only. No bulkhead code in the repo | — | [05](05_Bulkhead_Aspect_Order_and_Docker_Compose.md) |
+| Bulkhead | cards, build-info API | `@Bulkhead(name = "getBuildInfo")`, at most 2 calls at the same time | [05](05_Bulkhead_Aspect_Order_and_Docker_Compose.md) |
 
 The dependencies:
 
@@ -363,8 +363,9 @@ The dependencies:
 | `gatewayserver` | `spring-cloud-starter-circuitbreaker-reactor-resilience4j` | The gateway is reactive (WebFlux), so it needs the **reactor** version |
 | `gatewayserver` | `spring-boot-starter-data-redis-reactive` | The rate limiter keeps its token buckets in Redis |
 | `accounts` | `spring-cloud-starter-circuitbreaker-resilience4j` | Accounts is a normal (servlet) app |
+| `cards` | `spring-cloud-starter-circuitbreaker-resilience4j` + `resilience4j-bulkhead` | The starter does not bring the bulkhead module |
 
-> 💡 **Course vs repo:** the course calls loans and cards from accounts with OpenFeign (`@FeignClient(fallback = ...)`). This repo uses Spring **HTTP service clients** instead. The groups are registered with `@ImportHttpServices(group = ..., types = ...)` in `AccountsApplication`, and the fallbacks use `@HttpServiceFallback`. The idea is the same: when the call fails or the breaker is OPEN, the fallback answers.
+> 💡 **HTTP service clients, not OpenFeign.** Older versions of the course called loans and cards with OpenFeign (`@FeignClient(fallback = ...)`). The current course and this repo use Spring **HTTP service clients**. The groups are registered with `@ImportHttpServices(group = ..., types = ...)` in `AccountsApplication`, and the fallbacks use `@HttpServiceFallback`. The idea is the same: when the call fails or the breaker is OPEN, the fallback answers.
 
 ---
 

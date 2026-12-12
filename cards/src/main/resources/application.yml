@@ -63,3 +63,10 @@ info:
     name: cards
     description: PeopleBank Cards Application
     version: 1.0.0
+
+# Bulkhead for @Bulkhead methods (getBuildInfo).
+resilience4j.bulkhead:
+  configs:
+    default:
+      maxConcurrentCalls: 2  # at most 2 calls at the same time
+      maxWaitDuration: 1     # a 3rd call waits only 1 ms, then gets the fallback

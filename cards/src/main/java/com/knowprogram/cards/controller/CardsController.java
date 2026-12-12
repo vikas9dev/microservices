@@ -6,6 +6,7 @@ import com.knowprogram.cards.dto.ContactDto;
 import com.knowprogram.cards.dto.ErrorResponseDto;
 import com.knowprogram.cards.dto.ResponseDto;
 import com.knowprogram.cards.service.CardsService;
+import io.github.resilience4j.bulkhead.annotation.Bulkhead;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -155,12 +156,24 @@ public class CardsController {
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "HTTP Status OK")
     })
+    // Bulkhead: at most 2 calls run at the same time (see resilience4j.bulkhead in application.yml).
+    // A 3rd concurrent call does not wait; it gets getBuildInfoFallback() at once.
+    @Bulkhead(name = "getBuildInfo", fallbackMethod = "getBuildInfoFallback")
     @GetMapping("/build-info")
-    public ResponseEntity<String> getBuildVersion() {
+    public ResponseEntity<String> getBuildVersion() throws InterruptedException {
+        logger.debug("getBuildVersion() method invoked");
+        Thread.sleep(6000); // Like the course: a slow call, so the limit of 2 is easy to reach in a demo.
         return ResponseEntity
             .status(HttpStatus.OK)
             // Old code: .body(buildVersion);
             .body(environment.getProperty("build.version", "unknown"));
+    }
+
+    public ResponseEntity<String> getBuildInfoFallback(Throwable throwable) {
+        logger.debug("getBuildInfoFallback() method invoked");
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body("GetBuildInfo API Fallback - Too many concurrent requests, please try again later!!!");
     }
 
     @Operation(
