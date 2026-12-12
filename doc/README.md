@@ -1,6 +1,6 @@
 # Microservices with Spring Boot, Docker and Kubernetes — Notes
 
-The course has 21 chapters. These notes group them into **12 parts**, after a short **00 Prerequisites** setup part. Each part solves one kind of problem.
+The course has 21 chapters. These notes group them into **16 parts**, after a short **00 Prerequisites** setup part. Each part solves one kind of problem.
 
 | Part | Chapters | Lectures | Theme |
 |---|---|---|---|
@@ -16,10 +16,14 @@ The course has 21 chapters. These notes group them into **12 parts**, after a sh
 | [09 Security](09_security/) | [12 Microservices security](09_security/12_microservices_security/) | 20 | OAuth2, securing the gateway and the services |
 | [10 Event-Driven with RabbitMQ](10_event_driven_with_rabbitmq/) | [13 RabbitMQ](10_event_driven_with_rabbitmq/13_event_driven_with_rabbitmq/) | 14 | Asynchronous communication with RabbitMQ |
 | [11 Event-Driven with Kafka](11_event_driven_with_kafka/) | [14 Kafka](11_event_driven_with_kafka/14_event_driven_with_kafka/) | 6 | Asynchronous communication with Kafka |
-| [12 Kubernetes & Production](12_kubernetes_and_production/) | [15 Kubernetes](12_kubernetes_and_production/15_kubernetes/) · [16 Helm](12_kubernetes_and_production/16_helm/) · [17 K8s service discovery](12_kubernetes_and_production/17_kubernetes_service_discovery/) · [18 Cloud K8s deployment](12_kubernetes_and_production/18_cloud_kubernetes_deployment/) · [19 Gateway API, Istio & mTLS](12_kubernetes_and_production/19_gateway_api_service_mesh_istio/) · [20 Developer tips](12_kubernetes_and_production/20_developer_tips/) | 48 | Orchestration and deployment to the cloud |
+| [12 Kubernetes](12_kubernetes/) | [15 Kubernetes](12_kubernetes/15_kubernetes/) | 16 | Container orchestration with Kubernetes |
+| [13 Helm](13_helm/) | [16 Helm](13_helm/16_helm/) | 11 | Packaging Kubernetes manifests with Helm |
+| [14 Server-Side Service Discovery & Load Balancing](14_server_side_service_discovery_and_load_balancing/) | [17 K8s service discovery](14_server_side_service_discovery_and_load_balancing/17_kubernetes_service_discovery/) | 5 | Service discovery and load balancing done by Kubernetes |
+| [15 Deploying to Cloud Kubernetes](15_deploying_to_cloud_kubernetes/) | [18 Cloud K8s deployment](15_deploying_to_cloud_kubernetes/18_cloud_kubernetes_deployment/) | 3 | Running the services on a cloud Kubernetes cluster |
+| [16 Kubernetes Gateway API & Tips](16_kubernetes_gateway_api_and_tips/) | [19 Gateway API, Istio & mTLS](16_kubernetes_gateway_api_and_tips/19_gateway_api_service_mesh_istio/) · [20 Developer tips](16_kubernetes_gateway_api_and_tips/20_developer_tips/) | 13 | Gateway API, service mesh, and tips for developers |
 
-Chapter folders keep the course chapter number (`01`–`20`), so they match the course and the caption files. Chapter 21 ("Thank You", 1 lecture) has no content, so it has no folder. Its lecture is counted in Part 12 (48 = 47 + 1).
+Chapter folders keep the course chapter number (`01`–`20`), so they match the course and the caption files. Chapter 21 ("Thank You", 1 lecture) has no content, so it has no folder. Its lecture is counted in Part 16 (13 = 12 + 1).
 
 ## Q&A
 
-[13 Q&A](13_Q%26A/) holds questions and answers for interview revision.
+[17 Q&A](17_Q%26A/) holds questions and answers for interview revision.
