@@ -14,7 +14,7 @@ In the previous chapters we built the **accounts**, **loans** and **cards** micr
 | [04_Buildpacks_and_Jib.md](04_Buildpacks_and_Jib.md) | 🛠️ **Process** | Build the **loans** image with Buildpacks and the **cards** image with Jib, then compare all three approaches |
 | [05_Docker_Hub_and_Compose.md](05_Docker_Hub_and_Compose.md) | 🛠️ **Process** | Push images to Docker Hub, then start all three services with Docker Compose |
 | [06_Docker_Commands_Cheat_Sheet.md](06_Docker_Commands_Cheat_Sheet.md) | 📋 **Reference** | Day-to-day Docker and Docker Compose commands, and Docker Desktop extensions |
-| [03_Docker_QnA.md](../../10_Q%26A/03_Docker_QnA.md) | Revision | Important questions and answers from this chapter |
+| [03_Docker_QnA.md](../../17_Q%26A/03_Docker_QnA.md) | Revision | Important questions and answers from this chapter |
 
 > 💡 Suggested order: read 02 for the ideas, then build along with 03 → 04 → 05. Keep 06 open as a reference. Before an interview, read 02 and the Q&A file.
 
