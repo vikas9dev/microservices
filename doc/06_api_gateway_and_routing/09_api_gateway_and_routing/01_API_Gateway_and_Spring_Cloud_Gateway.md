@@ -2,10 +2,10 @@
 
 > [!NOTE]  
 > 📖 **CONCEPT** — why we need one entry point, and how Spring Cloud Gateway works inside.  
-> ⬅️ Previous: [Eureka with Docker Compose](../08_service_discovery_and_registration/04_Eureka_with_Docker_Compose.md)  
+> ⬅️ Previous: [Eureka with Docker Compose](../../05_service_communication/08_service_discovery_and_registration/04_Eureka_with_Docker_Compose.md)  
 > ➡️ Next: [Building the Gateway Server](02_Building_the_Gateway_Server.md)
 
-> 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](../../10_Q%26A/08_API_Gateway_QnA.md)
+> 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](../../17_Q%26A/08_API_Gateway_QnA.md)
 
 ## Contents
 

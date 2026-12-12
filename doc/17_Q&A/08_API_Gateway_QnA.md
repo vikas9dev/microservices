@@ -21,7 +21,7 @@
 
 > 🔥🔥 Very High — asked in almost every Tier-1 loop &nbsp;·&nbsp; 🔥 High — very frequent in Tier-1 interviews &nbsp;·&nbsp; ⚡ Medium — commonly asked &nbsp;·&nbsp; 💤 Low — good to know, rarely asked
 
-> 📘 Full notes: [API gateway and Spring Cloud Gateway](../05_service_communication/09_api_gateway_and_routing/01_API_Gateway_and_Spring_Cloud_Gateway.md) · [Building the gateway server](../05_service_communication/09_api_gateway_and_routing/02_Building_the_Gateway_Server.md) · [Custom routing and filters](../05_service_communication/09_api_gateway_and_routing/03_Custom_Routing_and_Filters.md) · [Cross-cutting concerns: tracing](../05_service_communication/09_api_gateway_and_routing/04_Cross_Cutting_Concerns_Tracing.md) · [Gateway patterns and Docker Compose](../05_service_communication/09_api_gateway_and_routing/05_Gateway_Patterns_and_Docker_Compose.md)
+> 📘 Full notes: [API gateway and Spring Cloud Gateway](../06_api_gateway_and_routing/09_api_gateway_and_routing/01_API_Gateway_and_Spring_Cloud_Gateway.md) · [Building the gateway server](../06_api_gateway_and_routing/09_api_gateway_and_routing/02_Building_the_Gateway_Server.md) · [Custom routing and filters](../06_api_gateway_and_routing/09_api_gateway_and_routing/03_Custom_Routing_and_Filters.md) · [Cross-cutting concerns: tracing](../06_api_gateway_and_routing/09_api_gateway_and_routing/04_Cross_Cutting_Concerns_Tracing.md) · [Gateway patterns and Docker Compose](../06_api_gateway_and_routing/09_api_gateway_and_routing/05_Gateway_Patterns_and_Docker_Compose.md)
 
 ---
 

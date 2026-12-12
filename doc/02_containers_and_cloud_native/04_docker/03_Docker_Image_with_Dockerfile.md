@@ -1,6 +1,6 @@
 # Docker Image with a Dockerfile — Accounts Microservice
 
-> 📝 Revision questions for this chapter: [03_Docker_QnA.md](../../10_Q%26A/03_Docker_QnA.md)
+> 📝 Revision questions for this chapter: [03_Docker_QnA.md](../../17_Q%26A/03_Docker_QnA.md)
 
 > [!NOTE]  
 > 🛠️ **PROCESS** — step-by-step, hands-on. Theory is in [02_Containers_and_Docker_Basics.md](02_Containers_and_Docker_Basics.md).

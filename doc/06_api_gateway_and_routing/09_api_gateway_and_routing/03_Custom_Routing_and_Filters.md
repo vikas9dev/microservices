@@ -5,7 +5,7 @@
 > ⬅️ Previous: [Building the Gateway Server](02_Building_the_Gateway_Server.md)  
 > ➡️ Next: [Cross-Cutting Concerns: Tracing](04_Cross_Cutting_Concerns_Tracing.md)
 
-> 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](../../10_Q%26A/08_API_Gateway_QnA.md)
+> 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](../../17_Q%26A/08_API_Gateway_QnA.md)
 
 > ⚠️ **The gateway code is not in this repo yet.** This branch has no `gatewayserver` project. The code below shows what the course builds, with this repo's names: project `gatewayserver`, package `com.knowprogram.gatewayserver`, port **8072**, and the route prefix `/peoplebank/...`.
 
