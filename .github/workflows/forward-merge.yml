@@ -2,7 +2,8 @@
 #
 # Part branches are named NN_<topic> (01_introduction, 02_containers_and_cloud_native, ...).
 # When branch NN changes, this workflow forwards it to the branch with the next number,
-# then from there to the next one, and so on:
+# then from there to the next one, and so on. After the last NN_* branch it forwards
+# into main: main is the final part (01 -> 02 -> ... -> 15 -> main).
 #
 #   - No conflict  -> open a PR from forward/NN-to-MM and merge it at once with a merge
 #                     commit, then continue with MM -> the next part.
@@ -47,11 +48,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+          # The next part branch. After the last NN_* branch comes main (the final part).
+          # main has no next branch, so the chain stops there.
           next_branch() {
-            local num prefix
+            local num prefix next
+            [ "$1" = "main" ] && return 0
             num=$((10#${1:0:2}))
             prefix=$(printf '%02d_' $((num + 1)))
-            git for-each-ref --format='%(refname:lstrip=3)' "refs/remotes/origin/${prefix}*" | head -n 1
+            next=$(git for-each-ref --format='%(refname:lstrip=3)' "refs/remotes/origin/${prefix}*" | head -n 1)
+            echo "${next:-main}"
           }
 
           # Wait until GitHub has computed mergeability, then merge with a merge commit.
@@ -79,7 +84,7 @@ jobs:
           while true; do
             dst=$(next_branch "$src")
             if [ -z "$dst" ]; then
-              echo "No part branch after ${src}. Done."
+              echo "Reached ${src}, the final part. Done."
               break
             fi
 
