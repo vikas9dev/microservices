@@ -3,7 +3,7 @@
 > [!NOTE]
 > 📖 **CODE WALK + DEMO** — the Helm chart changes for the discovery server, then a test of discovery and load balancing in the cluster.  
 > ⬅️ Previous: [Server-Side Discovery with Spring Cloud Kubernetes](01_Server_Side_Discovery_with_Spring_Cloud_Kubernetes.md)  
-> ➡️ Next: Part 15 Deploying to Cloud Kubernetes (coming soon)
+> ➡️ Next: [Deploying to Google Kubernetes Engine](../../15_deploying_to_cloud_kubernetes/18_cloud_kubernetes_deployment/01_Deploying_to_Google_Kubernetes_Engine.md)
 
 > 💡 **Everything in this note is in the repo.** The new chart is `helm/peoplebank-services/discoveryserver/`. The library changes are in `helm/peoplebank-common/templates/`. The platform changes are in `helm/peoplebank-platform/`. The old `eurekaserver` chart is gone.
 
