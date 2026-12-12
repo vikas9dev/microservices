@@ -291,6 +291,37 @@
 					]
 				},
 				{
+					"name": "Get Customer Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "peoplebank-correlation-id",
+								"value": "test-123",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{accounts}}/api/fetchCustomerDetails?mobileNumber=1234567890",
+							"host": [
+								"{{accounts}}"
+							],
+							"path": [
+								"api",
+								"fetchCustomerDetails"
+							],
+							"query": [
+								{
+									"key": "mobileNumber",
+									"value": "1234567890"
+								}
+							]
+						},
+						"description": "Direct call to accounts. The peoplebank-correlation-id header is required here: without it accounts returns 400 Bad Request. Through the gateway it is added for you."
+					},
+					"response": []
+				},
+				{
 					"name": "Update based on accountNumber",
 					"event": [
 						{
@@ -2218,6 +2249,24 @@
 					]
 				},
 				{
+					"name": "Gatewayserver - Default",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{config-server}}/gatewayserver/default",
+							"host": [
+								"{{config-server}}"
+							],
+							"path": [
+								"gatewayserver",
+								"default"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Health",
 					"request": {
 						"method": "GET",
@@ -2691,6 +2740,31 @@
 					"response": []
 				},
 				{
+					"name": "Gatewayserver Instances",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{eureka-server}}/eureka/apps/gatewayserver",
+							"host": [
+								"{{eureka-server}}"
+							],
+							"path": [
+								"eureka",
+								"apps",
+								"gatewayserver"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Health",
 					"request": {
 						"method": "GET",
@@ -2707,6 +2781,696 @@
 						}
 					},
 					"response": []
+				}
+			]
+		},
+		{
+			"name": "Gateway Server",
+			"item": [
+				{
+					"name": "Actuator",
+					"item": [
+						{
+							"name": "Actuator EndPoints",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/actuator",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"actuator"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Routes",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/actuator/gateway/routes",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"actuator",
+										"gateway",
+										"routes"
+									]
+								},
+								"description": "Lists every route the gateway has. With discovery.locator.enabled: true you see one default route per Eureka app. With it off, only the three /peoplebank/... routes."
+							},
+							"response": []
+						},
+						{
+							"name": "Health",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/actuator/health",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"actuator",
+										"health"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Info",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/actuator/info",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"actuator",
+										"info"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Default Routes (upper case)",
+					"description": "Routes made from Eureka when discovery.locator.enabled is true and lowerCaseServiceId is off. Note 02, Steps 1-3.",
+					"item": [
+						{
+							"name": "Accounts - Create Customer",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 201\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([201]);",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/ACCOUNTS/api/create",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"ACCOUNTS",
+										"api",
+										"create"
+									]
+								},
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"Test User\",\n    \"email\": \"test.user@example.com\",\n    \"mobileNumber\": \"1234567890\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Accounts - Get Customer",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/ACCOUNTS/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"ACCOUNTS",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Loans - Get data",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/LOANS/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"LOANS",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Cards - Get data",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/CARDS/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"CARDS",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Default Routes (lower case)",
+					"description": "Same default routes with lowerCaseServiceId: true. The upper-case URLs stop working. Note 02, section on lower-case service IDs.",
+					"item": [
+						{
+							"name": "Accounts - Create Customer",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 201\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([201]);",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/accounts/api/create",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"accounts",
+										"api",
+										"create"
+									]
+								},
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"Test User\",\n    \"email\": \"test.user@example.com\",\n    \"mobileNumber\": \"1234567890\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Accounts - Get Customer",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/accounts/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"accounts",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Loans - Get data",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/loans/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"loans",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Cards - Get data",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/cards/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"cards",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Custom Routes (peoplebank)",
+					"description": "The /peoplebank/<service>/** routes from GatewayserverApplication. Notes 03, 04 and 05. Run the three creates first, then Customer Details.",
+					"item": [
+						{
+							"name": "Accounts - Create Customer",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 201\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([201]);",
+											"});",
+											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
+											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/accounts/api/create",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"accounts",
+										"api",
+										"create"
+									]
+								},
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"Hari Om\",\n    \"email\": \"test1@gmail.com\",\n    \"mobileNumber\": \"1234567890\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Accounts - Get Customer",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"});",
+											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
+											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/accounts/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"accounts",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Loans - Create",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 201\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([201]);",
+											"});",
+											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
+											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/loans/api/create?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"loans",
+										"api",
+										"create"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Loans - Get data",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"});",
+											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
+											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/loans/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"loans",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Cards - Create",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 201\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([201]);",
+											"});",
+											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
+											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/cards/api/create?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"cards",
+										"api",
+										"create"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Cards - Get data",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"});",
+											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
+											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/cards/api/fetch?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"cards",
+										"api",
+										"fetch"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Accounts - Customer Details",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"});",
+											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
+											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/accounts/api/fetchCustomerDetails?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"accounts",
+										"api",
+										"fetchCustomerDetails"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								},
+								"description": "Goes gateway -> accounts -> loans and cards. The gateway creates a peoplebank-correlation-id. Find the same ID in the logs of all four apps."
+							},
+							"response": []
+						},
+						{
+							"name": "Accounts - Customer Details (own ID)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"});",
+											"pm.test(\"Gateway keeps our ID\", function () {",
+											"    pm.response.to.have.header(\"peoplebank-correlation-id\", \"test-123\");",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "peoplebank-correlation-id",
+										"value": "test-123",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/accounts/api/fetchCustomerDetails?mobileNumber=1234567890",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"accounts",
+										"api",
+										"fetchCustomerDetails"
+									],
+									"query": [
+										{
+											"key": "mobileNumber",
+											"value": "1234567890"
+										}
+									]
+								},
+								"description": "Sends our own correlation ID. The gateway does not make a new one (the 'found' branch of RequestTraceFilter)."
+							},
+							"response": []
+						}
+					]
 				}
 			]
 		},
@@ -2788,9 +3552,9 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{gateway}}/peoplebank/accounts/api/contact-info",
+							"raw": "{{gateway-server}}/peoplebank/accounts/api/contact-info",
 							"host": [
-								"{{gateway}}"
+								"{{gateway-server}}"
 							],
 							"path": [
 								"peoplebank",
@@ -2823,9 +3587,9 @@
 						"method": "POST",
 						"header": [],
 						"url": {
-							"raw": "{{gateway}}/peoplebank/accounts/api/create",
+							"raw": "{{gateway-server}}/peoplebank/accounts/api/create",
 							"host": [
-								"{{gateway}}"
+								"{{gateway-server}}"
 							],
 							"path": [
 								"peoplebank",
@@ -2897,9 +3661,9 @@
 						"method": "POST",
 						"header": [],
 						"url": {
-							"raw": "{{gateway}}/peoplebank/accounts/api/create",
+							"raw": "{{gateway-server}}/peoplebank/accounts/api/create",
 							"host": [
-								"{{gateway}}"
+								"{{gateway-server}}"
 							],
 							"path": [
 								"peoplebank",
@@ -2972,9 +3736,9 @@
 						"method": "POST",
 						"header": [],
 						"url": {
-							"raw": "{{gateway}}/peoplebank/cards/api/create?mobileNumber=1234567890",
+							"raw": "{{gateway-server}}/peoplebank/cards/api/create?mobileNumber=1234567890",
 							"host": [
-								"{{gateway}}"
+								"{{gateway-server}}"
 							],
 							"path": [
 								"peoplebank",
@@ -3044,9 +3808,9 @@
 						"method": "POST",
 						"header": [],
 						"url": {
-							"raw": "{{gateway}}/peoplebank/loans/api/create?mobileNumber=1234567890",
+							"raw": "{{gateway-server}}/peoplebank/loans/api/create?mobileNumber=1234567890",
 							"host": [
-								"{{gateway}}"
+								"{{gateway-server}}"
 							],
 							"path": [
 								"peoplebank",
@@ -3131,9 +3895,9 @@
 						"method": "POST",
 						"header": [],
 						"url": {
-							"raw": "{{gateway}}/peoplebank/accounts/api/create",
+							"raw": "{{gateway-server}}/peoplebank/accounts/api/create",
 							"host": [
-								"{{gateway}}"
+								"{{gateway-server}}"
 							],
 							"path": [
 								"peoplebank",
@@ -3221,9 +3985,9 @@
 						"method": "POST",
 						"header": [],
 						"url": {
-							"raw": "{{gateway}}/peoplebank/cards/api/create?mobileNumber=1234567890",
+							"raw": "{{gateway-server}}/peoplebank/cards/api/create?mobileNumber=1234567890",
 							"host": [
-								"{{gateway}}"
+								"{{gateway-server}}"
 							],
 							"path": [
 								"peoplebank",
@@ -3308,9 +4072,9 @@
 						"method": "POST",
 						"header": [],
 						"url": {
-							"raw": "{{gateway}}/peoplebank/loans/api/create?mobileNumber=1234567890",
+							"raw": "{{gateway-server}}/peoplebank/loans/api/create?mobileNumber=1234567890",
 							"host": [
-								"{{gateway}}"
+								"{{gateway-server}}"
 							],
 							"path": [
 								"peoplebank",
@@ -3381,7 +4145,7 @@
 			"type": "string"
 		},
 		{
-			"key": "gateway",
+			"key": "gateway-server",
 			"value": "http://localhost:8072",
 			"type": "string"
 		},
