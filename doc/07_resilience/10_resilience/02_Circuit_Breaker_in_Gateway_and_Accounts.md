@@ -279,11 +279,36 @@ In `accounts/pom.xml`, add this after the Eureka client:
 </dependency>
 ```
 
-This is the gateway dependency **without** `reactor`. Accounts runs on the normal servlet stack, not on WebFlux.
+This is the gateway dependency **without** `reactor`. Why two starters? The two apps handle a request in different ways, so each needs a different kind of circuit breaker.
+
+| | Gateway | Accounts |
+|---|---|---|
+| Web stack | WebFlux on Netty (reactive) | Spring MVC on Tomcat (servlet) |
+| How a request runs | No thread waits. The work is a `Mono`/`Flux` pipeline that a few event-loop threads run | One thread per request. The thread waits until loans or cards answers |
+| What the breaker wraps | A `Mono` (a result that comes later) | A normal method call (`RestClient`, the default for HTTP service clients) |
+| Starter | `spring-cloud-starter-circuitbreaker-reactor-resilience4j` | `spring-cloud-starter-circuitbreaker-resilience4j` |
+| Bean it creates | `ReactiveResilience4JCircuitBreakerFactory` | `Resilience4JCircuitBreakerFactory` |
+
+- The gateway's `circuitBreaker` filter needs a **reactive** factory. It counts a failure when the `Mono` ends with an error or a timeout. Only the reactor starter gives this factory.
+- Accounts makes **blocking** calls. The plain factory runs the call, then records a success or a failure. The reactor version would only add Project Reactor, and accounts would never use it.
+
+> 💡 **Rule:** match the starter to the web stack. WebFlux or `WebClient` → `…-reactor-resilience4j`. Spring MVC or `RestClient` → `…-resilience4j`.
 
 ### Add the same properties
 
-Copy the same `resilience4j.circuitbreaker` block from the gateway (Step 3) into `accounts/src/main/resources/application.yml`. The values are the same.
+Copy the same `resilience4j.circuitbreaker` block from the gateway (Step 3) into `accounts/src/main/resources/application.yml`. The values are the same:
+
+```yaml
+# Circuit breaker for the HTTP service clients (groups "loans" and "cards").
+# Used by LoansFallback and CardsFallback.
+resilience4j.circuitbreaker:
+  configs:
+    default:
+      slidingWindowSize: 10                     # look at the last 10 calls
+      permittedNumberOfCallsInHalfOpenState: 2  # test calls allowed in HALF_OPEN
+      failureRateThreshold: 50                  # OPEN when 50% of those calls fail
+      waitDurationInOpenState: 10000            # stay OPEN for 10 s, then HALF_OPEN
+```
 
 ### No "enable" property
 
@@ -301,6 +326,69 @@ The client groups come from `AccountsApplication`:
 ```
 
 Spring makes one circuit breaker for each HTTP service group. The circuit breaker gets the **group name**: `loans` and `cards`. A live test of this repo confirmed both names in `/actuator/circuitbreakers`.
+
+### Test it: turn the circuit breaker off
+
+To see what happens **without** the circuit breaker, turn it off in `accounts/src/main/resources/application.yml`:
+
+```yaml
+spring:
+  cloud:
+    circuitbreaker:
+      http-services:
+        enabled: false
+```
+
+1. Start accounts and the gateway. Do **not** start loans.
+2. Create a customer for mobile number `1234567890` (`POST /api/create` in accounts).
+3. Call:
+
+   ```text
+   GET http://localhost:8072/peoplebank/accounts/api/fetchCustomerDetails?mobileNumber=1234567890
+   ```
+
+You get this output:
+
+```json
+{
+    "apiPath": "uri=/api/fetchCustomerDetails",
+    "errorCode": "500 INTERNAL_SERVER_ERROR",
+    "errorMessage": "No instances available for loans",
+    "errorTime": "2026-12-13T09:29:21.961970034"
+}
+```
+
+- Loans is not registered in Eureka, so the load balancer finds no instance for `loans`.
+- No circuit breaker and no fallback stand in front of the call. The error goes up to `GlobalExceptionHandler`, which returns **500**.
+- The whole request fails, even though the account data is there. This is the problem the fallback classes in Step 7 solve.
+
+Remove the property again (or set it to `true`) before the next step.
+
+### What if loans is running but slow, or does not answer?
+
+"No instances available" is the easy case: it fails at once. A loans instance that is **registered but does not answer** is worse. The result depends on whether the circuit breaker is on.
+
+**Circuit breaker OFF** (`enabled: false`):
+
+| What loans does | What accounts does | What the client gets |
+|---|---|---|
+| **Slow**, for example 10 s, then it answers | Its thread waits the full 10 s. This repo sets no connect or read timeout for the HTTP service clients | After **4 s**, the gateway's time limiter on the accounts route fires. The client gets the gateway fallback (`/contactSupport`). Accounts keeps waiting in the background |
+| **Hung**: the process is alive but never answers (deadlock, breakpoint, long GC pause) | The connection opens, because the operating system accepts it. Then the thread waits with no limit | The same gateway fallback after 4 s. The accounts thread may never come back |
+| **Crashed**, but still in the Eureka cache (it can take up to about 90 s to drop out) | The connection is refused at once | **500** from `GlobalExceptionHandler`, with a "Connection refused" error message |
+
+The gateway hides the problem from the client, but accounts still suffers. Each slow call holds one thread. With enough requests, accounts runs out of threads. This is how a cascading failure starts.
+
+**Circuit breaker ON** (the default, with the fallback classes from Step 7):
+
+| What loans does | What the client gets |
+|---|---|
+| Slow or hung | After **1 s**, the call counts as failed. `LoansFallback` answers: **200** with `loansDto: null` |
+| Crashed (connection refused) | At once: **200** with `loansDto: null` |
+| Fails again and again | The breaker goes **OPEN**. Later calls go straight to the fallback and do not call loans at all |
+
+Where does the 1 s come from? Spring Cloud's blocking circuit breaker (`Resilience4JCircuitBreaker`) wraps each call in a Resilience4j **time limiter**. Accounts has no `resilience4j.timelimiter` block, so the Resilience4j default applies: `Duration.ofSeconds(1)`. This time limiter is what protects the accounts threads. Without it, the breaker would count the failure only after the slow call ends.
+
+> 💡 To see the slow case, put a breakpoint in the loans `fetch` method and call `fetchCustomerDetails`. With the breaker on, the answer comes back after about 1 s with `loansDto: null`.
 
 ---
 
@@ -460,6 +548,20 @@ Stop cards. Call again. Now both `loansDto` and `cardsDto` are `null`, but the a
 2. Wait more than 10 s. The breakers go to HALF_OPEN.
 3. Loans and cards use H2 (in-memory). Their data is gone after the restart. Create the card and loan again.
 4. Send `fetchCustomerDetails` a few times. The data comes back, and both breakers go to **CLOSED**.
+
+> ⚠️ Create the loan and card **before** you call `fetchCustomerDetails`. Loans and cards use an in-memory H2 database, so the restart deleted their data. Until you create it again, they answer 404 for this mobile number. A 404 ("Loan not found") also counts as a failure: `RestClient` turns it into `HttpClientErrorException$NotFound`, and the breaker counts every exception. If the 2 HALF_OPEN test calls get 404, the breaker goes back to **OPEN**, even though loans and cards are running. `/actuator/circuitbreakerevents` then shows `ERROR ... 404 ... Loan not found`, followed by `HALF_OPEN to OPEN`. To fix it, create the data, wait 10 s, and call again.
+
+> 💡 **Design point.** "This customer has no loan" is a business answer. It does not mean loans is broken. In a real project, tell the breaker not to count it, with `ignoreExceptions` in `resilience4j.circuitbreaker`:
+>
+> ```yaml
+> resilience4j.circuitbreaker:
+>   configs:
+>     default:
+>       ignoreExceptions:
+>         - org.springframework.web.client.HttpClientErrorException$NotFound
+> ```
+>
+> An ignored exception counts as neither a success nor a failure. The course does not do this, so the repo leaves it out.
 
 > 💡 Think of a shopping home page. It shows banners, discounts, products and recommendations. If the recommendation service is down, the page still works. It just hides that section. Our fallbacks do the same: the client still gets a useful answer.
 
