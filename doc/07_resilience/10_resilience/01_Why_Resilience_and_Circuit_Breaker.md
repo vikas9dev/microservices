@@ -168,6 +168,10 @@ Every house has a circuit breaker. It is a safety device.
 - No current flows to the bulbs and other devices.
 - So the bulb is safe. Without the breaker, the extra current would reach the bulb and damage it.
 
+<img src="img/01-circuit-breaker.jpg" alt="A two-pole home circuit breaker with yellow switches, mounted on a metal DIN rail" width="320">
+
+> 🖼️ *A home circuit breaker. When it trips, the switch drops down and the circuit opens.* Source: [Circuit breaker 2 pole on DIN rail](https://commons.wikimedia.org/wiki/File:Circuit_breaker_2_pole_on_DIN_rail.JPG) by Kae, Wikimedia Commons · License: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)
+
 ### The same idea in software
 
 In a distributed system, services make **remote calls** to each other. These calls can fail for many reasons:
@@ -179,6 +183,31 @@ In a distributed system, services make **remote calls** to each other. These cal
 - a service that is down for a short time.
 
 Most of these problems **fix themselves** after a short time. A slow service does not stay slow forever. A network problem is usually temporary.
+
+Go back to the typical scenario from Section 2. Many clients call `/fetchCustomerDetails` through the gateway. Accounts calls loans and cards, and cards has a problem:
+
+```mermaid
+flowchart LR
+    U1["Client 1"] <--> G["Edge server /<br/>API Gateway"]
+    U2["Client 2"] <--> G
+    U3["Client 3"] <--> G
+    G <-->|"/fetchCustomerDetails"| A["accounts"]
+    A <--> L["loans<br/>OK"]
+    A <--> K["⚠️ cards<br/>slow or failing"]
+
+    classDef client fill:#7C3AED,stroke:#7C3AED,color:#fff
+    classDef gw fill:#2563EB,stroke:#2563EB,color:#fff
+    classDef caller fill:#BE123C,stroke:#BE123C,color:#fff
+    classDef ok fill:#059669,stroke:#059669,color:#fff
+    classDef bad fill:#DC2626,stroke:#DC2626,color:#fff
+    class U1,U2,U3 client
+    class G gw
+    class A caller
+    class L ok
+    class K bad
+```
+
+Without protection, accounts keeps calling cards and waits each time. This is how the cascading failure starts.
 
 The software circuit breaker sits in front of the calls to one service (say cards) and does three things:
 
@@ -222,10 +251,10 @@ A circuit breaker does **not** watch every service by default. You add it where 
 stateDiagram-v2
     direction LR
     [*] --> CLOSED: app starts
-    CLOSED --> OPEN: failure rate >= threshold
-    OPEN --> HALF_OPEN: wait time is over
-    HALF_OPEN --> OPEN: test calls fail
-    HALF_OPEN --> CLOSED: test calls succeed
+    CLOSED --> OPEN: ① failure rate >= threshold
+    OPEN --> HALF_OPEN: ② wait time is over
+    HALF_OPEN --> OPEN: ③ test calls - failure rate >= threshold
+    HALF_OPEN --> CLOSED: ③ test calls - failure rate < threshold
 
     classDef closed fill:#059669,stroke:#059669,color:#fff
     classDef open fill:#DC2626,stroke:#DC2626,color:#fff
@@ -234,6 +263,8 @@ stateDiagram-v2
     class OPEN open
     class HALF_OPEN half
 ```
+
+The numbers show the usual order: ① CLOSED → OPEN, ② OPEN → HALF_OPEN, ③ HALF_OPEN → CLOSED or back to OPEN.
 
 ### CLOSED — normal work
 
@@ -268,6 +299,8 @@ The loop OPEN → HALF_OPEN → OPEN can repeat many times, until the service is
 | HALF_OPEN | Only a few test calls | The result of the test calls | CLOSED if they work, OPEN if they fail |
 
 > 💡 It sounds complex, but we do not write this logic. Resilience4j and Spring Cloud do it. We only set a few properties (next section).
+
+> 💡 Resilience4j also has three **special** states: `DISABLED` (always allow calls), `FORCED_OPEN` (always reject calls) and `METRICS_ONLY` (only record results). The breaker never moves into them by itself. Code or an admin must switch to them. Normal traffic uses only the three states above.
 
 ---
 
@@ -365,7 +398,7 @@ The dependencies:
 | `accounts` | `spring-cloud-starter-circuitbreaker-resilience4j` | Accounts is a normal (servlet) app |
 | `cards` | `spring-cloud-starter-circuitbreaker-resilience4j` + `resilience4j-bulkhead` | The starter does not bring the bulkhead module |
 
-> 💡 **HTTP service clients, not OpenFeign.** Older versions of the course called loans and cards with OpenFeign (`@FeignClient(fallback = ...)`). The current course and this repo use Spring **HTTP service clients**. The groups are registered with `@ImportHttpServices(group = ..., types = ...)` in `AccountsApplication`, and the fallbacks use `@HttpServiceFallback`. The idea is the same: when the call fails or the breaker is OPEN, the fallback answers.
+> 💡 Accounts calls loans and cards with HTTP service clients, not OpenFeign. The differences are in [note 02 §12](02_Circuit_Breaker_in_Gateway_and_Accounts.md#12--course-vs-repo).
 
 ---
 
