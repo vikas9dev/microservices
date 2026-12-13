@@ -294,13 +294,7 @@
 					"name": "Get Customer Details",
 					"request": {
 						"method": "GET",
-						"header": [
-							{
-								"key": "peoplebank-correlation-id",
-								"value": "test-123",
-								"type": "text"
-							}
-						],
+						"header": [],
 						"url": {
 							"raw": "{{accounts}}/api/fetchCustomerDetails?mobileNumber=1234567890",
 							"host": [
@@ -317,7 +311,7 @@
 								}
 							]
 						},
-						"description": "Direct call to accounts. The peoplebank-correlation-id header is required here: without it accounts returns 400 Bad Request. Through the gateway it is added for you."
+						"description": "Direct call to accounts. No extra header is needed. Accounts passes the trace context to loans and cards in the W3C traceparent header. Only responses from the gateway carry X-Trace-Id."
 					},
 					"response": []
 				},
@@ -901,6 +895,73 @@
 					"response": []
 				},
 				{
+					"name": "Metrics",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{accounts}}/actuator/metrics",
+							"host": [
+								"{{accounts}}"
+							],
+							"path": [
+								"actuator",
+								"metrics"
+							]
+						},
+						"description": "Names of all metrics. Search for accounts.operations."
+					},
+					"response": []
+				},
+				{
+					"name": "Accounts Operations Metric",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{accounts}}/actuator/metrics/accounts.operations",
+							"host": [
+								"{{accounts}}"
+							],
+							"path": [
+								"actuator",
+								"metrics",
+								"accounts.operations"
+							]
+						},
+						"description": "Custom counter from part 08. It exists only after the first create; before that this call returns 404. The tag 'operation' shows created, updated and deleted."
+					},
+					"response": []
+				},
+				{
 					"name": "Actuator Refresh",
 					"request": {
 						"auth": {
@@ -986,7 +1047,8 @@
 					},
 					"response": []
 				}
-			]
+			],
+			"description": "Direct calls to accounts, without the gateway. From part 09, Docker Compose publishes no host port for accounts, loans and cards, so these work only when the service runs locally (IDE or mvn). In Docker, use the gateway folders."
 		},
 		{
 			"name": "Loans",
@@ -1553,6 +1615,73 @@
 					"response": []
 				},
 				{
+					"name": "Metrics",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{loans}}/actuator/metrics",
+							"host": [
+								"{{loans}}"
+							],
+							"path": [
+								"actuator",
+								"metrics"
+							]
+						},
+						"description": "Names of all metrics. Search for loans.operations."
+					},
+					"response": []
+				},
+				{
+					"name": "Loans Operations Metric",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{loans}}/actuator/metrics/loans.operations",
+							"host": [
+								"{{loans}}"
+							],
+							"path": [
+								"actuator",
+								"metrics",
+								"loans.operations"
+							]
+						},
+						"description": "Custom counter from part 08. It exists only after the first create; before that this call returns 404. The tag 'operation' shows created, updated and deleted."
+					},
+					"response": []
+				},
+				{
 					"name": "Shutdown",
 					"request": {
 						"method": "POST",
@@ -1570,7 +1699,8 @@
 					},
 					"response": []
 				}
-			]
+			],
+			"description": "Direct calls to loans, without the gateway. From part 09, Docker Compose publishes no host port for accounts, loans and cards, so these work only when the service runs locally (IDE or mvn). In Docker, use the gateway folders."
 		},
 		{
 			"name": "Cards",
@@ -2235,6 +2365,73 @@
 					"response": []
 				},
 				{
+					"name": "Metrics",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{cards}}/actuator/metrics",
+							"host": [
+								"{{cards}}"
+							],
+							"path": [
+								"actuator",
+								"metrics"
+							]
+						},
+						"description": "Names of all metrics. Search for cards.operations."
+					},
+					"response": []
+				},
+				{
+					"name": "Cards Operations Metric",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{cards}}/actuator/metrics/cards.operations",
+							"host": [
+								"{{cards}}"
+							],
+							"path": [
+								"actuator",
+								"metrics",
+								"cards.operations"
+							]
+						},
+						"description": "Custom counter from part 08. It exists only after the first create; before that this call returns 404. The tag 'operation' shows created, updated and deleted."
+					},
+					"response": []
+				},
+				{
 					"name": "Bulkheads",
 					"event": [
 						{
@@ -2318,7 +2515,8 @@
 					},
 					"response": []
 				}
-			]
+			],
+			"description": "Direct calls to cards, without the gateway. From part 09, Docker Compose publishes no host port for accounts, loans and cards, so these work only when the service runs locally (IDE or mvn). In Docker, use the gateway folders."
 		},
 		{
 			"name": "Config Server",
@@ -3477,7 +3675,7 @@
 				},
 				{
 					"name": "Custom Routes (peoplebank)",
-					"description": "The /peoplebank/<service>/** routes from GatewayserverApplication. Notes 03, 04 and 05. Run the three creates first, then Customer Details.",
+					"description": "The /peoplebank/<service>/** routes from GatewayserverApplication. Notes 03, 04 and 05. Run the three creates first, then Customer Details. From part 09 the gateway is secured: the GET requests still work, but the POST creates here return 401. Use the creates in Gateway Server - Security instead.",
 					"item": [
 						{
 							"name": "Accounts - Create Customer",
@@ -3489,8 +3687,9 @@
 											"pm.test(\"Status code is 201\", function () {",
 											"    pm.expect(pm.response.code).to.be.oneOf([201]);",
 											"});",
-											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
-											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"pm.test(\"Response has X-Trace-Id\", function () {",
+											"    pm.response.to.have.header(\"X-Trace-Id\");",
+											"    pm.expect(pm.response.headers.get(\"X-Trace-Id\")).to.match(/^[0-9a-f]{32}$/);",
 											"});",
 											""
 										],
@@ -3535,8 +3734,9 @@
 											"pm.test(\"Status code is 200\", function () {",
 											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
 											"});",
-											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
-											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"pm.test(\"Response has X-Trace-Id\", function () {",
+											"    pm.response.to.have.header(\"X-Trace-Id\");",
+											"    pm.expect(pm.response.headers.get(\"X-Trace-Id\")).to.match(/^[0-9a-f]{32}$/);",
 											"});",
 											""
 										],
@@ -3578,8 +3778,9 @@
 											"pm.test(\"Status code is 201\", function () {",
 											"    pm.expect(pm.response.code).to.be.oneOf([201]);",
 											"});",
-											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
-											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"pm.test(\"Response has X-Trace-Id\", function () {",
+											"    pm.response.to.have.header(\"X-Trace-Id\");",
+											"    pm.expect(pm.response.headers.get(\"X-Trace-Id\")).to.match(/^[0-9a-f]{32}$/);",
 											"});",
 											""
 										],
@@ -3621,8 +3822,9 @@
 											"pm.test(\"Status code is 200\", function () {",
 											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
 											"});",
-											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
-											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"pm.test(\"Response has X-Trace-Id\", function () {",
+											"    pm.response.to.have.header(\"X-Trace-Id\");",
+											"    pm.expect(pm.response.headers.get(\"X-Trace-Id\")).to.match(/^[0-9a-f]{32}$/);",
 											"});",
 											""
 										],
@@ -3664,8 +3866,9 @@
 											"pm.test(\"Status code is 201\", function () {",
 											"    pm.expect(pm.response.code).to.be.oneOf([201]);",
 											"});",
-											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
-											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"pm.test(\"Response has X-Trace-Id\", function () {",
+											"    pm.response.to.have.header(\"X-Trace-Id\");",
+											"    pm.expect(pm.response.headers.get(\"X-Trace-Id\")).to.match(/^[0-9a-f]{32}$/);",
 											"});",
 											""
 										],
@@ -3707,8 +3910,9 @@
 											"pm.test(\"Status code is 200\", function () {",
 											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
 											"});",
-											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
-											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"pm.test(\"Response has X-Trace-Id\", function () {",
+											"    pm.response.to.have.header(\"X-Trace-Id\");",
+											"    pm.expect(pm.response.headers.get(\"X-Trace-Id\")).to.match(/^[0-9a-f]{32}$/);",
 											"});",
 											""
 										],
@@ -3750,8 +3954,9 @@
 											"pm.test(\"Status code is 200\", function () {",
 											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
 											"});",
-											"pm.test(\"Response has peoplebank-correlation-id\", function () {",
-											"    pm.response.to.have.header(\"peoplebank-correlation-id\");",
+											"pm.test(\"Response has X-Trace-Id\", function () {",
+											"    pm.response.to.have.header(\"X-Trace-Id\");",
+											"    pm.expect(pm.response.headers.get(\"X-Trace-Id\")).to.match(/^[0-9a-f]{32}$/);",
 											"});",
 											""
 										],
@@ -3780,22 +3985,23 @@
 										}
 									]
 								},
-								"description": "Goes gateway -> accounts -> loans and cards. The gateway creates a peoplebank-correlation-id. Find the same ID in the logs of all four apps."
+								"description": "Goes gateway -> accounts -> loans and cards. The response has an X-Trace-Id header (32 hex characters). Search for that id in the logs of all four apps, or in Grafana Traces."
 							},
 							"response": []
 						},
 						{
-							"name": "Accounts - Customer Details (own ID)",
+							"name": "Accounts - Customer Details (invalid number)",
 							"event": [
 								{
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Status code is 200\", function () {",
-											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"pm.test(\"Status code is 400\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([400]);",
 											"});",
-											"pm.test(\"Gateway keeps our ID\", function () {",
-											"    pm.response.to.have.header(\"peoplebank-correlation-id\", \"test-123\");",
+											"pm.test(\"Response has X-Trace-Id\", function () {",
+											"    pm.response.to.have.header(\"X-Trace-Id\");",
+											"    pm.expect(pm.response.headers.get(\"X-Trace-Id\")).to.match(/^[0-9a-f]{32}$/);",
 											"});",
 											""
 										],
@@ -3805,15 +4011,9 @@
 							],
 							"request": {
 								"method": "GET",
-								"header": [
-									{
-										"key": "peoplebank-correlation-id",
-										"value": "test-123",
-										"type": "text"
-									}
-								],
+								"header": [],
 								"url": {
-									"raw": "{{gateway-server}}/peoplebank/accounts/api/fetchCustomerDetails?mobileNumber=1234567890",
+									"raw": "{{gateway-server}}/peoplebank/accounts/api/fetchCustomerDetails?mobileNumber=12345678901",
 									"host": [
 										"{{gateway-server}}"
 									],
@@ -3826,11 +4026,11 @@
 									"query": [
 										{
 											"key": "mobileNumber",
-											"value": "1234567890"
+											"value": "12345678901"
 										}
 									]
 								},
-								"description": "Sends our own correlation ID. The gateway does not make a new one (the 'found' branch of RequestTraceFilter)."
+								"description": "11-digit mobile number. The @Pattern check fails and accounts returns 400. The response still has X-Trace-Id: search for it in Grafana Traces. The trace has spans in the gateway and accounts only, not in loans or cards."
 							},
 							"response": []
 						}
@@ -4109,12 +4309,85 @@
 						"description": "Returns a JSON body with `access_token` (a JWT), `expires_in` and `token_type: Bearer`."
 					},
 					"response": []
+				},
+				{
+					"name": "OpenID Configuration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{keycloak}}/realms/master/.well-known/openid-configuration",
+							"host": [
+								"{{keycloak}}"
+							],
+							"path": [
+								"realms",
+								"master",
+								".well-known",
+								"openid-configuration"
+							]
+						},
+						"description": "The realm's discovery document. It lists authorization_endpoint, token_endpoint and jwks_uri (notes 02, 04 and 05)."
+					},
+					"response": []
+				},
+				{
+					"name": "JWK Set (certs)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{keycloak}}/realms/master/protocol/openid-connect/certs",
+							"host": [
+								"{{keycloak}}"
+							],
+							"path": [
+								"realms",
+								"master",
+								"protocol",
+								"openid-connect",
+								"certs"
+							]
+						},
+						"description": "The realm's public keys: {\"keys\": [...]}. The gateway's jwk-set-uri points here, and it uses these keys to check the JWT signature."
+					},
+					"response": []
 				}
 			]
 		},
 		{
 			"name": "Gateway Server - Security",
-			"description": "Part 09: the gateway is an OAuth2 resource server. GET calls are open. POST/PUT/DELETE need a JWT with the role ACCOUNTS, CARDS or LOANS. The Client Credentials and Authorization Code requests use the OAuth 2.0 auth tab: click \"Get New Access Token\", then \"Use Token\".",
+			"description": "Part 09: the gateway is an OAuth2 resource server. GET calls are open. POST/PUT/DELETE need a JWT with the role ACCOUNTS, CARDS or LOANS. The Client Credentials and Authorization Code requests use the OAuth 2.0 auth tab: click \"Get New Access Token\", then \"Use Token\". Each create uses mobile number 1234567890. A second create with the same number returns 400 (already registered): run Accounts → Delete data first, or restart accounts. To see 403, remove the role from the client or user in Keycloak, get a new token and send the request again.",
 			"item": [
 				{
 					"name": "Accounts contact-info - GET is open",
@@ -4148,6 +4421,78 @@
 								"contact-info"
 							]
 						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cards java-version - GET is open",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"GET works without a token\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{gateway-server}}/peoplebank/cards/api/java-version",
+							"host": [
+								"{{gateway-server}}"
+							],
+							"path": [
+								"peoplebank",
+								"cards",
+								"api",
+								"java-version"
+							]
+						},
+						"description": "Any GET is open: no token needed (note 04, \"GET is open\")."
+					},
+					"response": []
+				},
+				{
+					"name": "Loans build-info - GET is open",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"GET works without a token\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{gateway-server}}/peoplebank/loans/api/build-info",
+							"host": [
+								"{{gateway-server}}"
+							],
+							"path": [
+								"peoplebank",
+								"loans",
+								"api",
+								"build-info"
+							]
+						},
+						"description": "Any GET is open: no token needed (note 04, \"GET is open\")."
 					},
 					"response": []
 				},
