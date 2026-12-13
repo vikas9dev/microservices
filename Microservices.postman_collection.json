@@ -703,6 +703,204 @@
 					]
 				},
 				{
+					"name": "Circuit Breakers",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{accounts}}/actuator/circuitbreakers",
+							"host": [
+								"{{accounts}}"
+							],
+							"path": [
+								"actuator",
+								"circuitbreakers"
+							]
+						},
+						"description": "One circuit breaker per HTTP service group: loans and cards. They appear after the first fetchCustomerDetails call."
+					},
+					"response": []
+				},
+				{
+					"name": "Circuit Breaker Events",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{accounts}}/actuator/circuitbreakerevents",
+							"host": [
+								"{{accounts}}"
+							],
+							"path": [
+								"actuator",
+								"circuitbreakerevents"
+							]
+						},
+						"description": "Events of the loans and cards circuit breakers."
+					},
+					"response": []
+				},
+				{
+					"name": "Retries",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{accounts}}/actuator/retries",
+							"host": [
+								"{{accounts}}"
+							],
+							"path": [
+								"actuator",
+								"retries"
+							]
+						},
+						"description": "The retry instances, such as getBuildInfo."
+					},
+					"response": []
+				},
+				{
+					"name": "Retry Events",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{accounts}}/actuator/retryevents",
+							"host": [
+								"{{accounts}}"
+							],
+							"path": [
+								"actuator",
+								"retryevents"
+							]
+						},
+						"description": "One event per retry attempt and the final result."
+					},
+					"response": []
+				},
+				{
+					"name": "Rate Limiters",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{accounts}}/actuator/ratelimiters",
+							"host": [
+								"{{accounts}}"
+							],
+							"path": [
+								"actuator",
+								"ratelimiters"
+							]
+						},
+						"description": "The rate limiter instances, such as getJavaVersion."
+					},
+					"response": []
+				},
+				{
+					"name": "Rate Limiter Events",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{accounts}}/actuator/ratelimiterevents",
+							"host": [
+								"{{accounts}}"
+							],
+							"path": [
+								"actuator",
+								"ratelimiterevents"
+							]
+						},
+						"description": "SUCCESSFUL_ACQUIRE and FAILED_ACQUIRE events."
+					},
+					"response": []
+				},
+				{
 					"name": "Actuator Refresh",
 					"request": {
 						"auth": {
@@ -2037,6 +2235,72 @@
 					"response": []
 				},
 				{
+					"name": "Bulkheads",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{cards}}/actuator/bulkheads",
+							"host": [
+								"{{cards}}"
+							],
+							"path": [
+								"actuator",
+								"bulkheads"
+							]
+						},
+						"description": "The bulkhead instances, such as getBuildInfo (at most 2 calls at the same time)."
+					},
+					"response": []
+				},
+				{
+					"name": "Bulkhead Events",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{cards}}/actuator/bulkheadevents",
+							"host": [
+								"{{cards}}"
+							],
+							"path": [
+								"actuator",
+								"bulkheadevents"
+							]
+						},
+						"description": "CALL_PERMITTED, CALL_REJECTED and CALL_FINISHED events. Send 4 Get Build Info calls at the same time to see rejections."
+					},
+					"response": []
+				},
+				{
 					"name": "Shutdown",
 					"request": {
 						"method": "POST",
@@ -2863,6 +3127,106 @@
 								}
 							},
 							"response": []
+						},
+						{
+							"name": "Circuit Breakers",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/actuator/circuitbreakers",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"actuator",
+										"circuitbreakers"
+									]
+								},
+								"description": "State, failure rate and call counts of each circuit breaker. Empty until the first call goes through accountsCircuitBreaker."
+							},
+							"response": []
+						},
+						{
+							"name": "Circuit Breaker Events",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/actuator/circuitbreakerevents",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"actuator",
+										"circuitbreakerevents"
+									]
+								},
+								"description": "Every circuit breaker event: SUCCESS, ERROR and state changes."
+							},
+							"response": []
+						},
+						{
+							"name": "Circuit Breaker Events (accountsCircuitBreaker)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/actuator/circuitbreakerevents/accountsCircuitBreaker",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"actuator",
+										"circuitbreakerevents",
+										"accountsCircuitBreaker"
+									]
+								},
+								"description": "Events of the accounts route circuit breaker only."
+							},
+							"response": []
 						}
 					]
 				},
@@ -3468,6 +3832,227 @@
 									]
 								},
 								"description": "Sends our own correlation ID. The gateway does not make a new one (the 'found' branch of RequestTraceFilter)."
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Resilience (peoplebank)",
+					"item": [
+						{
+							"name": "Accounts - Contact Info (circuit breaker)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/accounts/api/contact-info",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"accounts",
+										"api",
+										"contact-info"
+									]
+								},
+								"description": "The accounts route has a circuit breaker (accountsCircuitBreaker) with a fallback. Stop accounts or pause it at a breakpoint: you get the fallback message instead of 504 or 503."
+							},
+							"response": []
+						},
+						{
+							"name": "Loans - Contact Info (retry)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/loans/api/contact-info",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"loans",
+										"api",
+										"contact-info"
+									]
+								},
+								"description": "The loans route retries a failed GET 3 times with backoff. Throw an exception in loans /api/contact-info and count the log lines: 1 + 3 = 4."
+							},
+							"response": []
+						},
+						{
+							"name": "Cards - Contact Info (rate limiter)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200 or 429\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200, 429]);",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/cards/api/contact-info",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"cards",
+										"api",
+										"contact-info"
+									]
+								},
+								"description": "The cards route has a Redis rate limiter: 1 request per second per user. With no user header, all calls share the \"anonymous\" bucket. Send fast: some calls get 429 Too Many Requests with an empty body and X-RateLimit-* headers."
+							},
+							"response": []
+						},
+						{
+							"name": "Cards - Contact Info (rate limiter, user ram)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200 or 429\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200, 429]);",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "user",
+										"value": "ram",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/cards/api/contact-info",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"cards",
+										"api",
+										"contact-info"
+									]
+								},
+								"description": "Same as above, but the user header gives this caller its own bucket."
+							},
+							"response": []
+						},
+						{
+							"name": "Accounts - Build Info (@Retry)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/accounts/api/build-info",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"accounts",
+										"api",
+										"build-info"
+									]
+								},
+								"description": "@Retry(name = \"getBuildInfo\") in AccountsController. Only TimeoutException is retried. After the last try, the fallback answers."
+							},
+							"response": []
+						},
+						{
+							"name": "Accounts - Java Version (@RateLimiter)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+											"});",
+											""
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{gateway-server}}/peoplebank/accounts/api/java-version",
+									"host": [
+										"{{gateway-server}}"
+									],
+									"path": [
+										"peoplebank",
+										"accounts",
+										"api",
+										"java-version"
+									]
+								},
+								"description": "@RateLimiter(name = \"getJavaVersion\") in AccountsController. Over the limit, the fallback answers \"Java 25\" with 200."
 							},
 							"response": []
 						}
