@@ -717,7 +717,7 @@ All Deployments, ReplicaSets, pods and Services in one view. The namespace was e
 |---|---|
 | Eureka dashboard, `http://localhost:8070` | All microservices registered |
 | Config server, `http://localhost:8071/accounts/prod` | The `prod` properties. This repo runs the `default` profile, so use `/accounts/default`. |
-| Keycloak setup | New container, so it is empty. Create the client-credentials client again (`peoplebank-callcenter-cc`: client authentication on, only **Service accounts roles** on). Copy the new client secret from **Credentials** into the Postman vault. Create realm roles `ACCOUNTS`, `CARDS`, `LOANS` and assign them to the client. See part 09, notes 3 and 4. |
+| Keycloak setup | New container, so it is empty. Create the client-credentials client again (`peoplebank-callcenter-cc`: client authentication on, only **Service accounts roles** on). Copy the new client secret from **Credentials** into the Postman collection variable `cc-client-secret`. Create realm roles `ACCOUNTS`, `CARDS`, `LOANS` and assign them to the client. See part 09, notes 3 and 4. |
 | Create account (POST with token) | `201` |
 | Create card, same mobile number (e.g. `1234567890`) | `201` |
 | Create loan, same mobile number | `201` |
