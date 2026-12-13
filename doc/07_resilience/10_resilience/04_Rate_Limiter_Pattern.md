@@ -15,7 +15,7 @@
 4. [The Token Bucket Algorithm](#4--the-token-bucket-algorithm)
 5. [Step 1 — Gateway: Dependency and Beans](#5--step-1--gateway-dependency-and-beans)
 6. [Step 2 — Gateway: Run Redis and Connect to It](#6--step-2--gateway-run-redis-and-connect-to-it)
-7. [Step 3 — Gateway: Load Test with Apache Benchmark](#7--step-3--gateway-load-test-with-apache-benchmark)
+7. [Step 3 — Gateway: Load Test with hey](#7--step-3--gateway-load-test-with-hey)
 8. [Step 4 — Accounts: @RateLimiter with Resilience4j](#8--step-4--accounts-ratelimiter-with-resilience4j)
 9. [Gateway Limiter vs Resilience4j Limiter](#9--gateway-limiter-vs-resilience4j-limiter)
 10. [Key Takeaways](#10--key-takeaways)
@@ -156,7 +156,7 @@ flowchart LR
 
 > ⚠️ **Never set `burstCapacity` to `0`.** The bucket can never hold a token, so the limiter **blocks every request**.
 
-> 💡 The docs show how to set these three values in YAML on a route. This repo sets them in Java, in a `RedisRateLimiter` bean.
+> 💡 The [docs](https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway-server-webflux/gatewayfilter-factories/requestratelimiter-factory.html#redis-ratelimiter) show how to set these three values in YAML on a route. This repo sets them in Java, in a `RedisRateLimiter` bean.
 
 ---
 
@@ -285,7 +285,7 @@ spring:
 
 ---
 
-## 7. 🧪 Step 3 — Gateway: Load Test with Apache Benchmark
+## 7. 🧪 Step 3 — Gateway: Load Test with hey
 
 ### Start the services
 
@@ -297,25 +297,24 @@ spring:
 
 ### Why a load tool
 
-Our limit is 1 request per second. To see it work, we must send many requests **within one second**. Clicking in Postman is too slow. So we use a load test tool: **Apache Benchmark** (`ab`).
+Our limit is 1 request per second. To see it work, we must send many requests **within one second**. Clicking in Postman is too slow. So we use a small load test tool: **[hey](https://github.com/rakyll/hey)**, the same tool the course uses.
 
-| OS | How to get `ab` |
+| OS | How to get `hey` |
 |---|---|
-| Ubuntu / Debian | `sudo apt install apache2-utils` |
-| macOS | Comes with the system |
-| Windows | Download the Apache httpd zip from Apache Lounge. `ab.exe` is in `Apache24\bin`. |
+| Ubuntu / Debian | `sudo apt install hey` |
+| macOS | `brew install hey` |
+| Windows | Download the Windows binary from the links in the [hey README](https://github.com/rakyll/hey#installation), or `go install github.com/rakyll/hey@latest` if Go is installed |
 
 ### Run the test
 
 ```bash
-ab -n 10 -c 2 -v 3 http://localhost:8072/peoplebank/cards/api/contact-info
+hey -n 10 -c 2 http://localhost:8072/peoplebank/cards/api/contact-info
 ```
 
 | Flag | Meaning |
 |---|---|
 | `-n 10` | Send 10 requests in total |
-| `-c 2` | Concurrency 2: send 2 requests at the same time, not one by one |
-| `-v 3` | Verbose level 3: print the status code and headers of each response |
+| `-c 2` | Concurrency 2: 2 workers send requests at the same time, not one by one |
 | URL | The cards `contact-info` API **through the gateway** (port 8072), not cards directly |
 
 ### The result
@@ -325,15 +324,22 @@ All 10 requests arrive in well under one second. The bucket holds only 1 token. 
 - The **first** request (sometimes two) gets **200 OK**.
 - **Most** requests get **429 Too Many Requests**.
 
-In the course run, 1 request got 200 and 9 got 429. The summary of `ab` shows it like this (trimmed):
+In the course run, 1 request got 200 and 9 got 429. The end of the `hey` report shows it like this (trimmed):
 
 ```log
-Complete requests:      10
-Failed requests:        9
-Non-2xx responses:      9
+Status code distribution:
+  [200] 1 responses
+  [429] 9 responses
 ```
 
-With `-v 3`, each response also shows rate limit headers that the gateway adds:
+`hey` does not print headers. To see the rate limit headers that the gateway adds, send two quick requests with `curl -i`:
+
+```bash
+curl -s -o /dev/null http://localhost:8072/peoplebank/cards/api/contact-info
+curl -i http://localhost:8072/peoplebank/cards/api/contact-info
+```
+
+The second answer looks like this:
 
 ```log
 HTTP/1.1 429 Too Many Requests
@@ -346,7 +352,7 @@ content-length: 0
 
 > 💡 The 429 response has an **empty body** (`content-length: 0`). The client only gets the status code and these headers.
 
-> 💡 **Course vs repo.** The course uses the load tool `hey` (`hey -n 10 -c 2 <url>`). This note uses Apache Benchmark with the same 10 requests and concurrency 2. The result is the same.
+> 💡 **Other tool: Apache Benchmark.** `ab -n 10 -c 2 -v 3 <url>` sends the same load (`sudo apt install apache2-utils`). With `-v 3` it also prints each response's headers. In its summary, the 429s show up as `Non-2xx responses: 9`.
 
 ### Why every request shares one bucket
 
@@ -355,7 +361,7 @@ The test sends **no** `user` header. So the `KeyResolver` returns `anonymous` fo
 To give a request its own bucket, add the header:
 
 ```bash
-ab -n 10 -c 2 -v 3 -H "user: ram" http://localhost:8072/peoplebank/cards/api/contact-info
+hey -n 10 -c 2 -H "user: ram" http://localhost:8072/peoplebank/cards/api/contact-info
 ```
 
 Now the key is `ram`, not `anonymous`. Each different `user` value gets its own 1-request-per-second bucket.
@@ -429,11 +435,11 @@ flowchart LR
     W -->|"permission came"| M
     W -->|"still none"| E["RequestNotPermitted<br/>or the fallback"]
 
-    classDef call fill:#2563EB,stroke:#2563EB,color:#fff
+    classDef attempt fill:#2563EB,stroke:#2563EB,color:#fff
     classDef check fill:#D97706,stroke:#D97706,color:#fff
     classDef ok fill:#059669,stroke:#059669,color:#fff
     classDef bad fill:#DC2626,stroke:#DC2626,color:#fff
-    class C call
+    class C attempt
     class P,W check
     class M ok
     class E bad
@@ -550,7 +556,7 @@ The two approaches solve different problems.
 | Repo gateway setup | `RedisRateLimiter(1, 1, 1)` on `cards_route` = 1 request per second per user |
 | Repo key | The `user` header, else `anonymous` |
 | Dependency | `spring-boot-starter-data-redis-reactive` + `spring.data.redis.*` (host, port 6379, timeouts) |
-| Load test | `ab -n 10 -c 2 ...` through the gateway: one or two 200, the rest 429 |
+| Load test | `hey -n 10 -c 2 ...` through the gateway: one or two 200, the rest 429 |
 | Resilience4j limiter | `@RateLimiter(name = "getJavaVersion", fallbackMethod = "getJavaVersionFallback")` |
 | Resilience4j config | `limitForPeriod: 1`, `limitRefreshPeriod: 5000`, `timeoutDuration: 1000` |
 | No fallback | `RequestNotPermitted` → 500 "RateLimiter 'getJavaVersion' does not permit further calls" |
