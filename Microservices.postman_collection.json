@@ -986,7 +986,8 @@
 					},
 					"response": []
 				}
-			]
+			],
+			"description": "Direct calls to accounts, without the gateway. From part 09, Docker Compose publishes no host port for accounts, loans and cards, so these work only when the service runs locally (IDE or mvn). In Docker, use the gateway folders."
 		},
 		{
 			"name": "Loans",
@@ -1570,7 +1571,8 @@
 					},
 					"response": []
 				}
-			]
+			],
+			"description": "Direct calls to loans, without the gateway. From part 09, Docker Compose publishes no host port for accounts, loans and cards, so these work only when the service runs locally (IDE or mvn). In Docker, use the gateway folders."
 		},
 		{
 			"name": "Cards",
@@ -2318,7 +2320,8 @@
 					},
 					"response": []
 				}
-			]
+			],
+			"description": "Direct calls to cards, without the gateway. From part 09, Docker Compose publishes no host port for accounts, loans and cards, so these work only when the service runs locally (IDE or mvn). In Docker, use the gateway folders."
 		},
 		{
 			"name": "Config Server",
@@ -3477,7 +3480,7 @@
 				},
 				{
 					"name": "Custom Routes (peoplebank)",
-					"description": "The /peoplebank/<service>/** routes from GatewayserverApplication. Notes 03, 04 and 05. Run the three creates first, then Customer Details.",
+					"description": "The /peoplebank/<service>/** routes from GatewayserverApplication. Notes 03, 04 and 05. Run the three creates first, then Customer Details. From part 09 the gateway is secured: the GET requests still work, but the POST creates here return 401. Use the creates in Gateway Server - Security instead.",
 					"item": [
 						{
 							"name": "Accounts - Create Customer",
@@ -4109,12 +4112,85 @@
 						"description": "Returns a JSON body with `access_token` (a JWT), `expires_in` and `token_type: Bearer`."
 					},
 					"response": []
+				},
+				{
+					"name": "OpenID Configuration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{keycloak}}/realms/master/.well-known/openid-configuration",
+							"host": [
+								"{{keycloak}}"
+							],
+							"path": [
+								"realms",
+								"master",
+								".well-known",
+								"openid-configuration"
+							]
+						},
+						"description": "The realm's discovery document. It lists authorization_endpoint, token_endpoint and jwks_uri (notes 02, 04 and 05)."
+					},
+					"response": []
+				},
+				{
+					"name": "JWK Set (certs)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{keycloak}}/realms/master/protocol/openid-connect/certs",
+							"host": [
+								"{{keycloak}}"
+							],
+							"path": [
+								"realms",
+								"master",
+								"protocol",
+								"openid-connect",
+								"certs"
+							]
+						},
+						"description": "The realm's public keys: {\"keys\": [...]}. The gateway's jwk-set-uri points here, and it uses these keys to check the JWT signature."
+					},
+					"response": []
 				}
 			]
 		},
 		{
 			"name": "Gateway Server - Security",
-			"description": "Part 09: the gateway is an OAuth2 resource server. GET calls are open. POST/PUT/DELETE need a JWT with the role ACCOUNTS, CARDS or LOANS. The Client Credentials and Authorization Code requests use the OAuth 2.0 auth tab: click \"Get New Access Token\", then \"Use Token\".",
+			"description": "Part 09: the gateway is an OAuth2 resource server. GET calls are open. POST/PUT/DELETE need a JWT with the role ACCOUNTS, CARDS or LOANS. The Client Credentials and Authorization Code requests use the OAuth 2.0 auth tab: click \"Get New Access Token\", then \"Use Token\". Each create uses mobile number 1234567890. A second create with the same number returns 400 (already registered): run Accounts → Delete data first, or restart accounts. To see 403, remove the role from the client or user in Keycloak, get a new token and send the request again.",
 			"item": [
 				{
 					"name": "Accounts contact-info - GET is open",
@@ -4148,6 +4224,78 @@
 								"contact-info"
 							]
 						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cards java-version - GET is open",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"GET works without a token\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{gateway-server}}/peoplebank/cards/api/java-version",
+							"host": [
+								"{{gateway-server}}"
+							],
+							"path": [
+								"peoplebank",
+								"cards",
+								"api",
+								"java-version"
+							]
+						},
+						"description": "Any GET is open: no token needed (note 04, \"GET is open\")."
+					},
+					"response": []
+				},
+				{
+					"name": "Loans build-info - GET is open",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"GET works without a token\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{gateway-server}}/peoplebank/loans/api/build-info",
+							"host": [
+								"{{gateway-server}}"
+							],
+							"path": [
+								"peoplebank",
+								"loans",
+								"api",
+								"build-info"
+							]
+						},
+						"description": "Any GET is open: no token needed (note 04, \"GET is open\")."
 					},
 					"response": []
 				},
