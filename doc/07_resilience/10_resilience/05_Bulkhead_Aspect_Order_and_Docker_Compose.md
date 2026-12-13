@@ -30,6 +30,10 @@ The name comes from ships. A **bulkhead** is a wall inside a ship. It splits the
 - The rest of the ship stays dry, and the ship stays stable.
 - This is why the Titanic did not sink at once after it hit the iceberg. The water needed time to move from one compartment to the next.
 
+![Side plan of the Titanic. Red vertical lines mark the bulkheads that split the hull into compartments A to P. Green marks show where the iceberg damaged the front compartments](img/05-titanic-bulkheads.png)
+
+> 🖼️ *The Titanic's hull, split by bulkheads (red lines) into compartments. The iceberg damaged only the front compartments (green marks). The bulkheads slowed the water, so the ship stayed afloat for over two hours.* Source: [Titanic side plan annotated English](https://commons.wikimedia.org/wiki/File:Titanic_side_plan_annotated_English.png), Wikimedia Commons · License: Public domain
+
 The software pattern uses the same idea. You **isolate** the parts of a system. A failure or a heavy load in one part then cannot bring down the whole system. The other parts keep working.
 
 ### The problem it solves
