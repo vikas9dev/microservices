@@ -218,10 +218,10 @@ flowchart LR
     A1 -->|"success"| OK["200 OK<br/>to client"]
     A4 -->|"still fails"| ERR["Error<br/>to client"]
 
-    classDef call fill:#0891B2,stroke:#0891B2,color:#fff
+    classDef attempt fill:#0891B2,stroke:#0891B2,color:#fff
     classDef ok fill:#059669,stroke:#059669,color:#fff
     classDef bad fill:#DC2626,stroke:#DC2626,color:#fff
-    class A1,A2,A3,A4 call
+    class A1,A2,A3,A4 attempt
     class OK ok
     class ERR bad
 ```
@@ -337,10 +337,12 @@ resilience4j.retry:
       waitDuration: 500                 # wait 500 ms before the first retry
       enableExponentialBackoff: true
       exponentialBackoffMultiplier: 2   # 500 ms, then 1000 ms
-      ignoreExceptions:
-        - java.lang.NullPointerException  # a bug: retrying does not help
-      retryExceptions:
-        - java.util.concurrent.TimeoutException
+
+      # ignoreExceptions:
+        # - java.lang.NullPointerException  # a bug: retrying does not help
+        
+      # retryExceptions:
+        # - java.util.concurrent.TimeoutException
 ```
 
 | Property | Value | Meaning |
@@ -520,12 +522,12 @@ flowchart TD
     W --> C
     Q3 -->|"no"| FB
 
-    classDef call fill:#0891B2,stroke:#0891B2,color:#fff
+    classDef attempt fill:#0891B2,stroke:#0891B2,color:#fff
     classDef dec fill:#7C3AED,stroke:#7C3AED,color:#fff
     classDef ok fill:#059669,stroke:#059669,color:#fff
     classDef wait fill:#D97706,stroke:#D97706,color:#fff
     classDef fb fill:#DC2626,stroke:#DC2626,color:#fff
-    class C call
+    class C attempt
     class Q1,Q2,Q3 dec
     class OK ok
     class W wait
