@@ -5,7 +5,7 @@
 > ⬅️ Previous: [HTTP Service Clients and Self-Preservation](03_HTTP_Service_Clients_and_Self_Preservation.md)  
 > ➡️ Next: [API Gateway and Spring Cloud Gateway](../../06_api_gateway_and_routing/09_api_gateway_and_routing/01_API_Gateway_and_Spring_Cloud_Gateway.md)
 
-> 📝 Revision questions for this chapter: [07_Service_Discovery_QnA.md](../../17_Q%26A/07_Service_Discovery_QnA.md)
+> 📝 Revision questions for this chapter: [07_Service_Discovery_QnA.md](https://github.com/vikas9dev/microservices/blob/main/doc/17_Q%26A/07_Service_Discovery_QnA.md)
 
 ## Contents
 
