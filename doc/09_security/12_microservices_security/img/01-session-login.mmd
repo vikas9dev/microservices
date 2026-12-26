@@ -1,0 +1,17 @@
+%%{init: {'theme': 'base', 'themeVariables': {'actorBkg': '#2563EB', 'actorBorder': '#2563EB', 'actorTextColor': '#fff', 'actorLineColor': '#94A3B8', 'signalColor': '#94A3B8', 'signalTextColor': '#94A3B8', 'sequenceNumberColor': '#fff', 'noteBkgColor': '#7C3AED', 'noteBorderColor': '#7C3AED', 'noteTextColor': '#fff'}}}%%
+sequenceDiagram
+    actor User
+    participant Browser
+    participant Server as Backend server<br/>(business + auth logic)
+    rect rgba(217, 119, 6, 0.25)
+        Note over User,Server: Log in once
+        User->>Browser: Types username + password in a form
+        Browser->>Server: POST credentials
+        Server->>Server: Check credentials
+        Server-->>Browser: Session value in a cookie
+    end
+    rect rgba(5, 150, 105, 0.25)
+        Note over Browser,Server: Use the session cookie
+        Browser->>Server: Later requests send the cookie
+        Server-->>Browser: Protected page
+    end

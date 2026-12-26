@@ -1,0 +1,24 @@
+%%{init: {'theme': 'base', 'themeVariables': {'actorBkg': '#2563EB', 'actorBorder': '#2563EB', 'actorTextColor': '#fff', 'actorLineColor': '#94A3B8', 'signalColor': '#94A3B8', 'signalTextColor': '#94A3B8', 'sequenceNumberColor': '#fff', 'noteBkgColor': '#7C3AED', 'noteBorderColor': '#7C3AED', 'noteTextColor': '#fff'}}}%%
+sequenceDiagram
+    participant P as Postman (client)
+    participant K as Keycloak :7080
+    participant G as Gateway :8072
+    participant A as accounts :8080
+    rect rgba(217, 119, 6, 0.25)
+        Note over P,K: Get a token
+        P->>K: POST /token (client_id, client_secret, grant_type=client_credentials)
+        K-->>P: access_token (JWT, signed with the private key)
+    end
+    rect rgba(37, 99, 235, 0.25)
+        Note over P,G: Gateway checks the token
+        P->>G: POST /peoplebank/accounts/api/create<br/>Authorization: Bearer eyJhbGciOi...
+        G->>K: GET /certs (JWK set, public keys)
+        K-->>G: public keys (cached by the gateway)
+        G->>G: check signature, expiry, role ACCOUNTS
+    end
+    rect rgba(5, 150, 105, 0.25)
+        Note over P,A: Forward and respond
+        G->>A: forward the request
+        A-->>G: 201 Created
+        G-->>P: 201 Created
+    end
