@@ -1,0 +1,18 @@
+%%{init: {'theme': 'base', 'themeVariables': {'actorBkg': '#2563EB', 'actorBorder': '#2563EB', 'actorTextColor': '#fff', 'actorLineColor': '#94A3B8', 'signalColor': '#94A3B8', 'signalTextColor': '#94A3B8', 'sequenceNumberColor': '#fff', 'noteBkgColor': '#7C3AED', 'noteBorderColor': '#7C3AED', 'noteTextColor': '#fff'}}}%%
+sequenceDiagram
+    participant C as Client app
+    participant A as Auth server (Keycloak)
+    participant R as Resource server (gateway)
+
+    rect rgba(217, 119, 6, 0.25)
+        Note over C,A: Get the tokens
+        C->>A: Token request with scope=openid profile email
+        Note over A: Sees the openid scope
+        A-->>C: access_token + id_token
+        Note over C: Reads the ID token<br/>to know who the user is
+    end
+    rect rgba(5, 150, 105, 0.25)
+        Note over C,R: Use the access token
+        C->>R: API call with Authorization: Bearer access_token
+        R-->>C: Protected data
+    end
