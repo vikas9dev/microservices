@@ -48,22 +48,9 @@ The four OAuth2 roles stay the same: **user**, **client**, **auth server** and *
 
 ## 2. 🔄 The Flow Step by Step
 
-```mermaid
-sequenceDiagram
-    actor U as End user
-    participant C as Client app
-    participant A as Auth server
-    participant R as Resource server
-    U->>C: 1. I want to see my resources
-    C->>U: 2. Redirect to the auth server login page
-    U->>A: 3. Login with my credentials + consent
-    A->>C: 4. Authorization code (via redirect)
-    C->>A: 5. Code + client ID + client secret
-    A->>C: 6. Access token
-    C->>R: 7. Request + access token
-    R->>A: Is this token valid?
-    R->>C: 8. Response with the data
-```
+![Sequence diagram in three phases. The end user logs in at the auth server and the client gets an authorization code. The client swaps the code, its client ID and secret for an access token. The client calls the resource server with the token.](img/05-authorization-code-flow.png)
+
+> 🖼️ *Authorization code grant: the user logs in at the auth server, never at the client.* Source: drawn for this repo with Mermaid ([`img/05-authorization-code-flow.mmd`](img/05-authorization-code-flow.mmd)).
 
 1. The end user opens the client app and asks for their data.
 2. The client redirects the user to the **login page of the auth server**.
@@ -132,26 +119,9 @@ The **implicit grant** gave the token in one step, straight to the browser. It i
 
 In PeopleBank, the client is a call-center UI. Keycloak is the auth server. The gateway is the resource server.
 
-```mermaid
-sequenceDiagram
-    actor U as Call-center user
-    participant C as UI app (Postman here)
-    participant K as Keycloak
-    participant G as Gateway (8072)
-    participant S as accounts / cards / loans
-    C->>G: POST without a token
-    G->>C: 401 Unauthorized
-    C->>U: Redirect to the Keycloak login page (client ID only)
-    U->>K: Username + password + consent
-    K->>C: Authorization code
-    C->>K: Code + client ID + client secret
-    K->>C: Access token (JWT) for this user
-    C->>G: POST + Bearer token
-    G->>K: Get public keys (JWK set), check the token
-    G->>S: Forward the request
-    S->>G: Response
-    G->>C: 201 Created
-```
+![Sequence diagram in four phases. A POST without a token gets 401. The call-center user logs in at Keycloak and the UI app gets a code. The app swaps the code for an access token. The app calls the gateway with the token, and the gateway forwards it to the service and returns 201 Created.](img/05-call-center-auth-code-flow.png)
+
+> 🖼️ *The authorization code grant in PeopleBank, from the first 401 to 201 Created.* Source: drawn for this repo with Mermaid ([`img/05-call-center-auth-code-flow.mmd`](img/05-call-center-auth-code-flow.mmd)).
 
 - Both the client **and** the end user must be registered in Keycloak first. Steps 1 and 2 below do this.
 - The token belongs to the **end user**. The client only acts for them, so it must not misuse the data.
