@@ -17,9 +17,10 @@
 .DS_Store
 Thumbs.db
 
-# Ignore environment files
-**/.env
 **/*.properties
+
+# Ignore editor backup files (*~)
+**/*~
 
 # IntelliJ IDEA
 .idea/
@@ -85,6 +86,9 @@ spring.log
 # # Ignore Kubernetes or Docker-related files
 # k8s/
 # docker-compose.override.yml
+
+# Parallel build logs from build-scripts/build-images.sh and .cmd
+**/.build-logs/
 
 # Ignore Captions
 **/captions/
