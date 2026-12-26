@@ -28,4 +28,4 @@ Chapter folders keep the course chapter number (`01`–`20`), so they match the 
 
 ## Q&A
 
-[17 Q&A](17_Q%26A/) holds questions and answers for interview revision.
+[17 Q&A](https://github.com/vikas9dev/microservices/tree/main/doc/17_Q%26A) holds questions and answers for interview revision. It is only on the `main` branch.
