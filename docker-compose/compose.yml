@@ -1,6 +1,6 @@
 services:
     configserver:
-        image: "vikas9dev/configserver:${IMAGE_TAG:-s8}"
+        image: "vikas9dev/configserver:${IMAGE_TAG:-s9}"
         container_name: configserver-ms
         ports:
             - "8071:8071"
@@ -16,7 +16,7 @@ services:
             service: microservice-base-config
 
     eurekaserver:
-        image: "vikas9dev/eurekaserver:${IMAGE_TAG:-s8}"
+        image: "vikas9dev/eurekaserver:${IMAGE_TAG:-s9}"
         container_name: eurekaserver-ms
         ports:
             - "8070:8070"
@@ -37,10 +37,17 @@ services:
             service: microservice-configserver-config
 
     accounts:
-        image: "vikas9dev/accounts:${IMAGE_TAG:-s8}"
+        image: "vikas9dev/accounts:${IMAGE_TAG:-s9}"
         container_name: accounts-ms
         ports:
             - "8080:8080"
+        healthcheck:
+            # The Java 25 base image (eclipse-temurin) has no curl or wget, so bash sends the HTTP request itself.
+            test: ["CMD", "bash", "-c", 'exec 3<>/dev/tcp/localhost/8080 && printf "GET /actuator/health/readiness HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3 && grep -q UP <&3']
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 10s
         depends_on:
             configserver:
                 condition: service_healthy
@@ -53,10 +60,17 @@ services:
             service: microservice-eureka-config
 
     loans:
-        image: "vikas9dev/loans:${IMAGE_TAG:-s8}"
+        image: "vikas9dev/loans:${IMAGE_TAG:-s9}"
         container_name: loans-ms
         ports:
             - "8090:8090"
+        healthcheck:
+            # The Java 25 base image (eclipse-temurin) has no curl or wget, so bash sends the HTTP request itself.
+            test: ["CMD", "bash", "-c", 'exec 3<>/dev/tcp/localhost/8090 && printf "GET /actuator/health/readiness HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3 && grep -q UP <&3']
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 10s
         depends_on:
             configserver:
                 condition: service_healthy
@@ -69,7 +83,7 @@ services:
             service: microservice-eureka-config
 
 #    loans1:
-#      image: "vikas9dev/loans:${IMAGE_TAG:-s8}"
+#      image: "vikas9dev/loans:${IMAGE_TAG:-s9}"
 #      container_name: loans-ms1
 #      ports:
 #        - "8091:8090"
@@ -85,10 +99,17 @@ services:
 #        service: microservice-eureka-config
 
     cards:
-        image: "vikas9dev/cards:${IMAGE_TAG:-s8}"
+        image: "vikas9dev/cards:${IMAGE_TAG:-s9}"
         container_name: cards-ms
         ports:
             - "9000:9000"
+        healthcheck:
+            # The Java 25 base image (eclipse-temurin) has no curl or wget, so bash sends the HTTP request itself.
+            test: ["CMD", "bash", "-c", 'exec 3<>/dev/tcp/localhost/9000 && printf "GET /actuator/health/readiness HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3 && grep -q UP <&3']
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 10s
         depends_on:
             configserver:
                 condition: service_healthy
@@ -96,6 +117,24 @@ services:
                 condition: service_healthy
         environment:
             SPRING_APPLICATION_NAME: "cards"
+        extends:
+            file: common-config.yml
+            service: microservice-eureka-config
+
+    gatewayserver:
+        image: "vikas9dev/gatewayserver:${IMAGE_TAG:-s9}"
+        container_name: gatewayserver-ms
+        ports:
+            - "8072:8072"
+        depends_on:
+            accounts:
+                condition: service_healthy
+            loans:
+                condition: service_healthy
+            cards:
+                condition: service_healthy
+        environment:
+            SPRING_APPLICATION_NAME: "gatewayserver"
         extends:
             file: common-config.yml
             service: microservice-eureka-config
