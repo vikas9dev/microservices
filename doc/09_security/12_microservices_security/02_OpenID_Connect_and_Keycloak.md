@@ -103,19 +103,9 @@ The auth server looks at the scopes:
 | Without `openid` | Access token only |
 | With `openid` | Access token **and** ID token |
 
-```mermaid
-sequenceDiagram
-    participant C as Client app
-    participant A as Auth server (Keycloak)
-    participant R as Resource server (gateway)
+![Sequence diagram. The client asks Keycloak for tokens with scope openid profile email. Keycloak returns an access token and an ID token. The client reads the ID token to know the user, then calls the gateway with the access token.](img/02-openid-token-flow.png)
 
-    C->>A: Token request with scope=openid profile email
-    Note over A: Sees the openid scope
-    A-->>C: access_token + id_token
-    Note over C: Reads the ID token<br/>to know who the user is
-    C->>R: API call with Authorization: Bearer access_token
-    R-->>C: Protected data
-```
+> 🖼️ *With the openid scope, the client gets an ID token as well as the access token.* Source: drawn for this repo with Mermaid ([`img/02-openid-token-flow.mmd`](img/02-openid-token-flow.mmd)).
 
 In this repo, the Postman token request (folder **Keycloak**, request **Client Credentials - Access Token**) sends `scope` = `openid email profile`. Notes 3 and 5 show the tokens that Keycloak returns.
 

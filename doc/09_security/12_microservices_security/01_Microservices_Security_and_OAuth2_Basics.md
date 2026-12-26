@@ -110,18 +110,9 @@ Before OAuth2, most websites used **basic authentication**. To see why OAuth2 is
 5. The server stores the session value in a browser cookie.
 6. While the session is active, the user can open protected pages.
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant Browser
-    participant Server as Backend server<br/>(business + auth logic)
-    User->>Browser: Types username + password in a form
-    Browser->>Server: POST credentials
-    Server->>Server: Check credentials
-    Server-->>Browser: Session value in a cookie
-    Browser->>Server: Later requests send the cookie
-    Server-->>Browser: Protected page
-```
+![Sequence diagram. The user types a username and password in the browser. The backend server checks them and returns a session cookie. Later requests send the cookie and get the protected page.](img/01-session-login.png)
+
+> 🖼️ *Classic login: log in once, then the session cookie proves who you are.* Source: drawn for this repo with Mermaid ([`img/01-session-login.mmd`](img/01-session-login.mmd)).
 
 ### Drawback 1: Business logic and auth logic are tightly coupled
 
@@ -185,19 +176,9 @@ The lecture shows a demo on Stack Overflow.
 
 How does Stack Overflow get your details without your GitHub password?
 
-```mermaid
-sequenceDiagram
-    actor You
-    participant SO as Stack Overflow
-    participant GH as GitHub
-    You->>SO: Click "Sign up with GitHub"
-    SO->>GH: Redirect you to GitHub login
-    You->>GH: Type GitHub email + password
-    GH-->>SO: Access token (limited privileges)
-    SO->>GH: Read email + display name, using the token
-    GH-->>SO: Email + display name
-    SO-->>You: Account created, you are logged in
-```
+![Sequence diagram. You click Sign up with GitHub on Stack Overflow. GitHub asks you to log in and gives Stack Overflow an access token. Stack Overflow uses the token to read your email and display name, then creates your account.](img/01-github-signup.png)
+
+> 🖼️ *Sign up with GitHub: Stack Overflow gets a token, not your GitHub password.* Source: drawn for this repo with Mermaid ([`img/01-github-signup.mmd`](img/01-github-signup.mmd)).
 
 ### What happened
 
@@ -305,20 +286,9 @@ You need these terms to explain OAuth2 in an interview. Each term is a **role** 
 
 ### How the four roles work together
 
-```mermaid
-sequenceDiagram
-    actor RO as Resource owner<br/>(you)
-    participant C as Client<br/>(Stack Overflow)
-    participant AS as Authorization server<br/>(GitHub auth)
-    participant RS as Resource server<br/>(GitHub data)
-    RO->>C: I want to sign up with GitHub
-    C->>AS: Send the user to log in
-    RO->>AS: Log in + give consent
-    AS-->>C: Access token
-    C->>RS: Request data + access token
-    RS->>RS: Is the token valid?
-    RS-->>C: Email + display name
-```
+![Sequence diagram with the four OAuth2 roles. The resource owner logs in at the authorization server and gives consent. The client gets an access token and uses it to read data from the resource server.](img/01-oauth2-roles-flow.png)
+
+> 🖼️ *The same flow with the OAuth2 role names.* Source: drawn for this repo with Mermaid ([`img/01-oauth2-roles-flow.mmd`](img/01-oauth2-roles-flow.mmd)).
 
 1. The auth server **authenticates** the resource owner.
 2. On success, it issues an **access token** to the client.
