@@ -1,0 +1,31 @@
+%%{init: {'theme': 'base', 'themeVariables': {'actorBkg': '#2563EB', 'actorBorder': '#2563EB', 'actorTextColor': '#fff', 'actorLineColor': '#94A3B8', 'signalColor': '#94A3B8', 'signalTextColor': '#94A3B8', 'sequenceNumberColor': '#fff', 'noteBkgColor': '#7C3AED', 'noteBorderColor': '#7C3AED', 'noteTextColor': '#fff'}}}%%
+sequenceDiagram
+    actor U as Call-center user
+    participant C as UI app (Postman here)
+    participant K as Keycloak
+    participant G as Gateway (8072)
+    participant S as accounts / cards / loans
+    rect rgba(220, 38, 38, 0.25)
+        Note over C,G: No token: rejected
+        C->>G: POST without a token
+        G->>C: 401 Unauthorized
+    end
+    rect rgba(217, 119, 6, 0.25)
+        Note over U,K: Log in and get a code
+        C->>U: Redirect to the Keycloak login page (client ID only)
+        U->>K: Username + password + consent
+        K->>C: Authorization code
+    end
+    rect rgba(124, 58, 237, 0.25)
+        Note over C,K: Swap the code for a token
+        C->>K: Code + client ID + client secret
+        K->>C: Access token (JWT) for this user
+    end
+    rect rgba(5, 150, 105, 0.25)
+        Note over C,S: Use the token
+        C->>G: POST + Bearer token
+        G->>K: Get public keys (JWK set), check the token
+        G->>S: Forward the request
+        S->>G: Response
+        G->>C: 201 Created
+    end

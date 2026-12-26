@@ -1,0 +1,19 @@
+%%{init: {'theme': 'base', 'themeVariables': {'actorBkg': '#2563EB', 'actorBorder': '#2563EB', 'actorTextColor': '#fff', 'actorLineColor': '#94A3B8', 'signalColor': '#94A3B8', 'signalTextColor': '#94A3B8', 'sequenceNumberColor': '#fff', 'noteBkgColor': '#7C3AED', 'noteBorderColor': '#7C3AED', 'noteTextColor': '#fff'}}}%%
+sequenceDiagram
+    actor RO as Resource owner<br/>(you)
+    participant C as Client<br/>(Stack Overflow)
+    participant AS as Authorization server<br/>(GitHub auth)
+    participant RS as Resource server<br/>(GitHub data)
+    rect rgba(217, 119, 6, 0.25)
+        Note over RO,AS: Log in and get a token
+        RO->>C: I want to sign up with GitHub
+        C->>AS: Send the user to log in
+        RO->>AS: Log in + give consent
+        AS-->>C: Access token
+    end
+    rect rgba(5, 150, 105, 0.25)
+        Note over C,RS: Use the token
+        C->>RS: Request data + access token
+        RS->>RS: Is the token valid?
+        RS-->>C: Email + display name
+    end
