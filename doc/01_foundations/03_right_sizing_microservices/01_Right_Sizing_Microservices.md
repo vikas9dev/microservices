@@ -1,6 +1,6 @@
 # How to Right-Size Microservices & Identify Their Boundaries
 
-> 📝 Revision questions for this chapter: [02_Right_Sizing_QnA.md](../../17_Q%26A/02_Right_Sizing_QnA.md)
+> 📝 Revision questions for this chapter: [02_Right_Sizing_QnA.md](https://github.com/vikas9dev/microservices/blob/main/doc/17_Q%26A/02_Right_Sizing_QnA.md)
 
 ## Contents
 
