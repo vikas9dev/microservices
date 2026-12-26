@@ -738,6 +738,24 @@
 							"body": "[\n    \"config.client.version\",\n    \"accounts.message\"\n]"
 						}
 					]
+				},
+				{
+					"name": "Shutdown",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{accounts}}/actuator/shutdown",
+							"host": [
+								"{{accounts}}"
+							],
+							"path": [
+								"actuator",
+								"shutdown"
+							]
+						}
+					},
+					"response": []
 				}
 			]
 		},
@@ -1302,6 +1320,24 @@
 							]
 						},
 						"description": "This is a GET request and it is used to \"get\" data from an endpoint. There is no request body for a GET request, but you can use query parameters to help specify the resource you want data on (e.g., in this request, we have `id=1`).\n\nA successful GET response will have a `200 OK` status, and should include some kind of response body - for example, HTML web content or JSON data."
+					},
+					"response": []
+				},
+				{
+					"name": "Shutdown",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{loans}}/actuator/shutdown",
+							"host": [
+								"{{loans}}"
+							],
+							"path": [
+								"actuator",
+								"shutdown"
+							]
+						}
 					},
 					"response": []
 				}
@@ -1968,6 +2004,24 @@
 						"description": "This is a GET request and it is used to \"get\" data from an endpoint. There is no request body for a GET request, but you can use query parameters to help specify the resource you want data on (e.g., in this request, we have `id=1`).\n\nA successful GET response will have a `200 OK` status, and should include some kind of response body - for example, HTML web content or JSON data."
 					},
 					"response": []
+				},
+				{
+					"name": "Shutdown",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{cards}}/actuator/shutdown",
+							"host": [
+								"{{cards}}"
+							],
+							"path": [
+								"actuator",
+								"shutdown"
+							]
+						}
+					},
+					"response": []
 				}
 			]
 		},
@@ -2515,6 +2569,146 @@
 					]
 				}
 			]
+		},
+		{
+			"name": "Eureka Server",
+			"item": [
+				{
+					"name": "All Applications (JSON)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{eureka-server}}/eureka/apps",
+							"host": [
+								"{{eureka-server}}"
+							],
+							"path": [
+								"eureka",
+								"apps"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "All Applications (XML)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{eureka-server}}/eureka/apps",
+							"host": [
+								"{{eureka-server}}"
+							],
+							"path": [
+								"eureka",
+								"apps"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Accounts Instances",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{eureka-server}}/eureka/apps/accounts",
+							"host": [
+								"{{eureka-server}}"
+							],
+							"path": [
+								"eureka",
+								"apps",
+								"accounts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Loans Instances",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{eureka-server}}/eureka/apps/loans",
+							"host": [
+								"{{eureka-server}}"
+							],
+							"path": [
+								"eureka",
+								"apps",
+								"loans"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cards Instances",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{eureka-server}}/eureka/apps/cards",
+							"host": [
+								"{{eureka-server}}"
+							],
+							"path": [
+								"eureka",
+								"apps",
+								"cards"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{eureka-server}}/actuator/health",
+							"host": [
+								"{{eureka-server}}"
+							],
+							"path": [
+								"actuator",
+								"health"
+							]
+						}
+					},
+					"response": []
+				}
+			]
 		}
 	],
 	"event": [
@@ -2558,6 +2752,11 @@
 		{
 			"key": "config-server",
 			"value": "http://localhost:8071",
+			"type": "string"
+		},
+		{
+			"key": "eureka-server",
+			"value": "http://localhost:8070",
 			"type": "string"
 		}
 	]

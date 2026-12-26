@@ -69,7 +69,7 @@
 				<version>3.5.2</version>
 				<configuration>
 					<to>
-						<image>vikas9dev/${project.artifactId}:s7</image>
+						<image>vikas9dev/${project.artifactId}:s8</image>
 					</to>
 				</configuration>
 			</plugin>

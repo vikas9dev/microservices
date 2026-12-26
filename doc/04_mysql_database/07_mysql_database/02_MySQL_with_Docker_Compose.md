@@ -2,7 +2,8 @@
 
 > [!NOTE]
 > 🛠️ **PROCESS** — step-by-step, hands-on.  
-> ⬅️ Previous: [MySQL Containers and Code Changes](01_MySQL_Containers_and_Code_Changes.md)
+> ⬅️ Previous: [MySQL Containers and Code Changes](01_MySQL_Containers_and_Code_Changes.md)  
+> ➡️ Next: [Service Discovery Concepts](../../05_service_communication/08_service_discovery_and_registration/01_Service_Discovery_Concepts.md)
 
 ## Contents
 
@@ -426,7 +427,7 @@ Put the `extends` back in `common-config.yml`. Run `docker compose up -d` again,
 
 With MySQL, the stack has **seven** containers: three databases, the config server and three services. The coming parts add more: Eureka, a gateway, Grafana and others. On an 8 GB or 16 GB laptop, 10 to 12 containers make the system slow and hard to debug.
 
-So the course goes **back to H2** from section 08, to save RAM. This repo will do the same in a later part. If your machine has enough RAM, you can keep MySQL. The changes in these two notes show how.
+So the course goes **back to H2** from section 08, to save RAM. This repo does the same from [part 05](../../05_service_communication/08_service_discovery_and_registration/01_Service_Discovery_Concepts.md). If your machine has enough RAM, you can keep MySQL. The changes in these two notes show how.
 
 ---
 
@@ -445,6 +446,6 @@ So the course goes **back to H2** from section 08, to save RAM. This repo will d
 | Real database | Remove the DB services, set the URL and credentials |
 | Networks | A service without `networks` lands on `<project>_default` and cannot reach `peoplebank` |
 | `down` vs `down -v` | `down` keeps named volumes. `down -v` deletes the data |
-| Next | The course returns to H2 from section 08 to save RAM |
+| Next | The course and this repo return to H2 from section 08 (part 05) to save RAM |
 
 > 🎯 **Interview Tip:** "In Compose, services find each other by service name on a shared network, and they use the container port. Host port mappings are only for traffic from outside Docker. A named volume keeps the database data across `docker compose down`."
