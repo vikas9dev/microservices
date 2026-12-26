@@ -40,22 +40,9 @@ This note turns the gateway into the **resource server**. We do it in two parts:
 
 The access token is a JWT (JSON Web Token). Keycloak signs it with its **private key**. The gateway checks the signature with Keycloak's **public key**.
 
-```mermaid
-sequenceDiagram
-    participant P as Postman (client)
-    participant K as Keycloak :7080
-    participant G as Gateway :8072
-    participant A as accounts :8080
-    P->>K: POST /token (client_id, client_secret, grant_type=client_credentials)
-    K-->>P: access_token (JWT, signed with the private key)
-    P->>G: POST /peoplebank/accounts/api/create<br/>Authorization: Bearer eyJhbGciOi...
-    G->>K: GET /certs (JWK set, public keys)
-    K-->>G: public keys (cached by the gateway)
-    G->>G: check signature, expiry, role ACCOUNTS
-    G->>A: forward the request
-    A-->>G: 201 Created
-    G-->>P: 201 Created
-```
+![Sequence diagram. Postman gets an access token from Keycloak. It calls the gateway with the token. The gateway gets Keycloak's public keys, checks the signature, expiry and role, then forwards the request to accounts, which returns 201 Created.](img/04-gateway-token-check.png)
+
+> 🖼️ *How the gateway checks a JWT before it forwards the request.* Source: drawn for this repo with Mermaid ([`img/04-gateway-token-check.mmd`](img/04-gateway-token-check.mmd)).
 
 > 💡 The accounts, loans and cards services do **not** change. Only the gateway checks tokens. This is why, in Docker Compose, only the gateway publishes a host port (see the next note).
 
