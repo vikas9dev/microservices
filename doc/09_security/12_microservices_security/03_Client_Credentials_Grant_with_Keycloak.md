@@ -52,30 +52,14 @@ Three roles take part:
 
 ## 2. 🔄 The Flow Step by Step
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Client<br/>(backend app)
-    participant K as Auth server<br/>(Keycloak)
-    participant G as Resource server<br/>(Gateway)
-    participant A as accounts
+![Sequence diagram in two phases. Phase 1: the backend client sends its client credentials to Keycloak and gets an access token. Phase 2: the client sends the token to the gateway and gets the resource.](img/03-client-credentials-flow.png)
 
-    C->>K: POST token request<br/>client_id, client_secret,<br/>scope, grant_type=client_credentials
-    K->>K: Check client credentials<br/>and allowed scopes
-    K-->>C: access_token (+ id_token if scope has openid)
-    C->>G: Call API with header<br/>Authorization: Bearer access_token
-    G->>G: Validate token with<br/>Keycloak's keys
-    G->>A: Forward request
-    A-->>G: Response
-    G-->>C: Response
-```
+> 🖼️ *Client credentials grant: no user is involved, only the client's ID and secret.* Source: drawn for this repo with Mermaid ([`img/03-client-credentials-flow.mmd`](img/03-client-credentials-flow.mmd)).
 
-1. The client wants a protected resource. It knows the resource server needs an access token.
-2. So the client asks the auth server for a token. It proves its identity with its **client ID** and **client secret**.
-3. The auth server checks the credentials. If they are valid, it issues an **access token**.
-4. The client sends the access token to the resource server. It also says which resource it wants.
-5. The resource server validates the token. It checks that the client has enough rights for that API.
-6. If all is fine, the resource server returns the data.
+1. **Client → auth server.** The client wants a protected resource. It sends its **client ID** and **client secret** to the auth server. No end user takes part.
+2. **Auth server → client.** The auth server checks the credentials. If they are correct, it returns an **access token**.
+3. **Client → resource server.** The client asks for the resource. It sends the access token in the `Authorization: Bearer <token>` header.
+4. **Resource server → client.** The resource server validates the token and checks that the client has enough rights for that API. If all is fine, it returns the data.
 
 In PeopleBank, the gateway is the resource server. Say the client wants to create an account. The gateway validates the token. Then it calls the accounts microservice and sends the response back to the client.
 
@@ -107,27 +91,36 @@ The client sends four values to the token endpoint:
 
 ```mermaid
 flowchart LR
-    C["External client<br/>(backend app)"] -->|"1 client ID + secret"| K["Keycloak<br/>auth server"]
-    K -->|"2 access token"| C
-    C -->|"3 request + token"| G["Gateway<br/>resource server :8072"]
-    G -.->|"4 check token"| K
-    G -->|"5 forward"| MS["accounts / loans / cards<br/>(inside Docker network)"]
+    C["External client<br/>(backend service / API)"] -->|"1 client ID + secret,<br/>get an access token"| K["Keycloak<br/>auth server"]
+    C -->|"2 call a gateway path<br/>with the access token"| G["Gateway / edge server<br/>resource server :8072"]
+    G -.->|"3 validate the token"| K
+    G -->|"4 token valid:<br/>forward the request"| NET
+
+    subgraph NET["Docker network: no host ports, no security of their own"]
+        ACC["accounts"]
+        LOANS["loans"]
+        CARDS["cards"]
+    end
 
     classDef client fill:#D97706,stroke:#D97706,color:#fff
     classDef auth fill:#7C3AED,stroke:#7C3AED,color:#fff
     classDef gw fill:#2563EB,stroke:#2563EB,color:#fff
-    classDef svc fill:#059669,stroke:#059669,color:#fff
+    classDef svc fill:#DC2626,stroke:#DC2626,color:#fff
     class C client
     class K auth
     class G gw
-    class MS svc
+    class ACC,LOANS,CARDS svc
+    style NET fill:#1F2937,stroke:#DC2626,stroke-dasharray:6 4,color:#fff
 ```
 
-1. **Registration first.** An external client cannot just ask for a token. Its team must contact the Keycloak admin. The admin and the business leaders approve it. Then the admin registers it as a valid client.
-2. **Get a token.** The client sends its client ID and secret. Keycloak checks them and issues an access token.
-3. **Call the gateway.** The client calls a gateway path and sends the access token with it.
-4. **Check the token.** The gateway is a **resource server**. It rejects any request that has no valid access token.
-5. **Forward.** If the token is valid, the gateway forwards the request to accounts, loans or cards.
+> **Before step 1: register the client.** An external client cannot just ask for a token. Its team must contact the Keycloak admin. The admin and the business leaders approve it. Then the admin registers it as a valid client.
+
+1. **Get a token.** The client connects to Keycloak with its client ID and secret. Keycloak checks them and returns an access token.
+2. **Call the gateway.** The client calls a gateway path and sends the access token with it.
+3. **Validate the token.** The gateway is a **resource server**. It checks that Keycloak issued the token. It rejects any request that has no valid token.
+4. **Forward.** If the token is valid, the gateway forwards the request to accounts, loans or cards.
+
+The three services have **no security of their own**. They run inside the Docker network (or behind the Kubernetes firewall) and publish no host port. So a client cannot call them directly. The gateway is the only way in.
 
 So only authenticated client apps can use the gateway (the edge server).
 
