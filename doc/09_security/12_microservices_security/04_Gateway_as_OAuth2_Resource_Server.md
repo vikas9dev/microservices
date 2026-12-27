@@ -378,6 +378,51 @@ public class KeycloakRoleConverter implements Converter<Jwt, Collection<GrantedA
 | `.map(SimpleGrantedAuthority::new)` | Wraps each name in a `SimpleGrantedAuthority`, which implements `GrantedAuthority`. |
 | `.map(GrantedAuthority.class::cast)` | Makes it a `Stream<GrantedAuthority>`, so `toList()` gives the declared return type. |
 
+<details>
+<summary><strong>🤔 Doubt: <code>roles.stream()</code> uses <code>roles</code>, but where was <code>roles</code> declared and given its value?</strong></summary>
+
+**In the `if` condition itself:**
+
+```java
+realmAccess.get("roles") instanceof List<?> roles
+```
+
+This is **pattern matching for `instanceof`** (standard since Java 16, JEP 394). One expression does three things:
+
+1. It checks that `realmAccess.get("roles")` is a `List`.
+2. If yes, it casts the value to `List<?>`.
+3. It puts the result in a new variable `roles`.
+
+Before Java 16, the same code needed a separate cast:
+
+```java
+Object value = realmAccess.get("roles");
+if (realmAccess == null || !(value instanceof List)) {
+    return List.of();
+}
+List<?> roles = (List<?>) value;   // explicit cast and assignment
+return roles.stream()...
+```
+
+**Why `roles` can be used after the `if`: flow scoping.** The compiler follows the logic:
+
+| Step | Reason |
+|---|---|
+| The `if` body ends with `return` | So the code after the `if` runs only when the condition is **false** |
+| The condition is `A \|\| !(x instanceof List<?> roles)` | An OR is false only when **both** sides are false |
+| So after the `if` | `realmAccess != null` **and** `x instanceof List<?> roles` was **true** |
+| So | The match worked and `roles` has a value. `roles.stream()` compiles |
+
+- ⚠️ Remove the `return` from the `if` body, and the compiler can no longer be sure the match worked. `roles.stream()` then gives a compile error.
+- 💡 The type is `List<?>`, not `List<String>`. Java cannot check generic types at runtime (type erasure). Each element is an `Object`, and `"ROLE_" + roleName` turns it into a string.
+
+🎯 **Interview Tip:** "`x instanceof List<?> roles` checks the type, casts and declares the variable in one step. The variable is in scope wherever the compiler can prove the match was true. With a negated check and an early `return`, that is the rest of the method."
+
+---
+
+</details>
+<br/>
+
 ### Why the `ROLE_` prefix?
 
 `hasRole("ACCOUNTS")` does not look for `ACCOUNTS`. It adds a prefix and looks for the authority **`ROLE_ACCOUNTS`**. The Javadoc of `hasRole` says this too.
