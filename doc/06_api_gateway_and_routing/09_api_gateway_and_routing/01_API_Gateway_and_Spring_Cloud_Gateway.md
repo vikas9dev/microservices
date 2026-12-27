@@ -5,8 +5,6 @@
 > ⬅️ Previous: [Eureka with Docker Compose](../../05_service_communication/08_service_discovery_and_registration/04_Eureka_with_Docker_Compose.md)  
 > ➡️ Next: [Building the Gateway Server](02_Building_the_Gateway_Server.md)
 
-> 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](https://github.com/vikas9dev/microservices/blob/main/doc/17_Q%26A/08_API_Gateway_QnA.md)
-
 ## Contents
 
 1. [The Problem with External Traffic](#1--the-problem-with-external-traffic)
