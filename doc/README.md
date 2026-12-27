@@ -25,7 +25,3 @@ The course has 21 chapters. These notes group them into **16 parts**, after a sh
 Each part branch holds the notes only up to its own part. Links to later parts open that part's branch on GitHub (part 16 is on `main`, the final part).
 
 Chapter folders keep the course chapter number (`01`–`20`), so they match the course and the caption files. Chapter 21 ("Thank You", 1 lecture) has no content, so it has no folder. Its lecture is counted in Part 16 (13 = 12 + 1).
-
-## Q&A
-
-[17 Q&A](https://github.com/vikas9dev/microservices/tree/main/doc/17_Q%26A) holds questions and answers for interview revision. It is only on the `main` branch.

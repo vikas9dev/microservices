@@ -1,7 +1,5 @@
 # 12-Factor and 15-Factor Methodology
 
-> 📝 Revision questions for this chapter: [04_Cloud_Native_QnA.md](https://github.com/vikas9dev/microservices/blob/main/doc/17_Q%26A/04_Cloud_Native_QnA.md)
-
 ## Contents
 
 1. [Why the Methodology Exists](#1--why-the-methodology-exists)
