@@ -411,7 +411,60 @@ Then log in to Keycloak at `http://localhost:7080`. In the course, **the clients
 2. Open the new Compose volume. Use **Import** and pick the saved file.
 3. Refresh the Keycloak page and log in again. The clients, roles and users are back.
 
-The other choice: create the two clients, the three roles and the user again in the new Keycloak.
+**The same fix from the command line (Linux, or no Docker Desktop).** Run it from the `docker-compose` folder:
+
+```bash
+# 1. Stop the Compose keycloak. Its H2 database must not be in use during the copy.
+docker compose stop keycloak
+
+# 2. Copy the old volume into the new one.
+#    rm -rf clears the empty realm that Compose created. cp -a keeps the file owners,
+#    so keycloak (uid 1000) can still write to the files.
+docker run --rm \
+  -v keycloak-data:/from:ro \
+  -v default_keycloak-data:/to \
+  alpine sh -c "rm -rf /to/* && cp -a /from/. /to/"
+
+# 3. Start keycloak again.
+docker compose start keycloak
+```
+
+- For QA, use `qa_keycloak-data` as the target volume.
+- The client secrets come across too, so the Postman `cc-client-secret` and `ac-client-secret` values still work.
+
+**Or point Compose at the old volume.** Mark it `external` at the end of `compose.yml`. Compose then uses the name as it is, with no project prefix:
+
+```yaml
+volumes:
+    keycloak-data:
+        external: true
+```
+
+⚠️ The repo does not do this. With `external: true`, `docker compose up` fails on a new machine until someone runs `docker volume create keycloak-data`.
+
+### New machine, empty Keycloak: one script
+
+On a new laptop there is no old volume to copy. Creating the two clients, the three roles and the user by hand takes many clicks. The repo has a script that does it: [`docker-compose/keycloak-setup.sh`](../../../docker-compose/keycloak-setup.sh).
+
+```bash
+cd docker-compose
+docker compose up -d
+./keycloak-setup.sh        # asks for a password for the user priya
+```
+
+| It creates | Settings |
+|---|---|
+| Realm roles `ACCOUNTS`, `CARDS`, `LOANS` | In the `master` realm |
+| Client `peoplebank-callcenter-cc` | Client authentication on, service account on, standard flow off. The service account gets the three roles |
+| Client `peoplebank-callcenter-ac` | Client authentication on, standard flow on, redirect URI and web origin `*` |
+| User `priya` | Email `priya@example.com`, the three roles, a password that is not temporary |
+
+- It runs Keycloak's admin CLI (`kcadm.sh`) inside the `keycloak` container, so you need nothing else installed.
+- It skips anything that already exists, so running it again is safe.
+- Keycloak creates the client secrets. The script prints them at the end. Paste them into the Postman variables `cc-client-secret` and `ac-client-secret`. **No secret is stored in the repo.**
+- 💡 Why not commit the Keycloak volume, or a realm export? The volume is a binary H2 file. It holds the secrets and password hashes, and it works only with one Keycloak version. A realm export cannot be imported over the built-in `master` realm, and this repo uses `master` everywhere.
+
+The course still creates everything by hand (the client in note 03 §7, the roles in note 04 §6, the client and the user in §6–§7 above), because it teaches the Keycloak screens. Use the script when you only need a working setup.
 
 ---
 
