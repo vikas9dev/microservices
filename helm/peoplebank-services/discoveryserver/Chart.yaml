@@ -1,0 +1,12 @@
+apiVersion: v2
+name: discoveryserver
+description: "Spring Cloud Kubernetes discovery server: a service registry that reads the Kubernetes API"
+type: application
+version: 0.1.0
+# The upstream image tag (image.tag in values.yaml), not one of our sNN tags.
+appVersion: "3.1.0"
+
+dependencies:
+  - name: peoplebank-common
+    version: 0.1.0
+    repository: "file://../../peoplebank-common"
