@@ -1,7 +1,5 @@
 # Cloud Native Applications
 
-> 📝 Revision questions for this chapter: [04_Cloud_Native_QnA.md](https://github.com/vikas9dev/microservices/blob/main/doc/17_Q%26A/04_Cloud_Native_QnA.md)
-
 ## Contents
 
 1. [What Is a Cloud Native Application?](#1--what-is-a-cloud-native-application)
