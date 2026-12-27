@@ -405,13 +405,21 @@ Then log in to Keycloak at `http://localhost:7080`. In the course, **the clients
 | `docker compose up -d` (uses `.env`) | `default_keycloak-data` |
 | `docker compose --env-file qa.env up -d` | `qa_keycloak-data` |
 
-**The course fix (Docker Desktop):**
+**The fix: copy the old volume into the new one.** Pick one of the two ways (click to open):
+
+<details>
+<summary><strong>🖱️ The course fix (Docker Desktop)</strong></summary>
 
 1. Open **Volumes**. Open the old volume. On the **Exports** tab, click **Quick Export** and save the file to your computer.
 2. Open the new Compose volume. Use **Import** and pick the saved file.
 3. Refresh the Keycloak page and log in again. The clients, roles and users are back.
 
-**The same fix from the command line (Linux, or no Docker Desktop).** Run it from the `docker-compose` folder:
+</details>
+
+<details>
+<summary><strong>⌨️ The same fix from the command line (Linux, or no Docker Desktop)</strong></summary>
+
+Run it from the `docker-compose` folder:
 
 ```bash
 # 1. Stop the Compose keycloak. Its H2 database must not be in use during the copy.
@@ -431,6 +439,9 @@ docker compose start keycloak
 
 - For QA, use `qa_keycloak-data` as the target volume.
 - The client secrets come across too, so the Postman `cc-client-secret` and `ac-client-secret` values still work.
+
+</details>
+<br/>
 
 **Or point Compose at the old volume.** Mark it `external` at the end of `compose.yml`. Compose then uses the name as it is, with no project prefix:
 
