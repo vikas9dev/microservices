@@ -4,8 +4,6 @@
 > 📖 **CONCEPT + PROCESS** — why config must live outside the code, and the plain Spring Boot ways to do it.
 > Next: [02_Spring_Cloud_Config_Server.md](02_Spring_Cloud_Config_Server.md)
 
-> 📝 Revision questions for this chapter: [05_Config_Management_QnA.md](https://github.com/vikas9dev/microservices/blob/main/doc/17_Q%26A/05_Config_Management_QnA.md)
-
 ## Contents
 
 1. [The Configuration Challenge in Microservices](#1--the-configuration-challenge-in-microservices)

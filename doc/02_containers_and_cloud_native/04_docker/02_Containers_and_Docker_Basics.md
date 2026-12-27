@@ -1,7 +1,5 @@
 # Containers & Docker Basics
 
-> 📝 Revision questions for this chapter: [03_Docker_QnA.md](https://github.com/vikas9dev/microservices/blob/main/doc/17_Q%26A/03_Docker_QnA.md)
-
 ## Contents
 
 1. [The New Challenge: Deployment, Portability and Scalability](#1--the-new-challenge-deployment-portability-and-scalability)
