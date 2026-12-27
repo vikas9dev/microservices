@@ -12,7 +12,6 @@ The course's own code is at <https://github.com/eazybytes/microservices>. Check 
 |---|---|
 | `accounts/`, `loans/`, `cards/` | Three Spring Boot microservices (one Maven project each) |
 | `doc/` | Course notes, one folder per course part (`01_foundations/`, `02_containers_and_cloud_native/`, …) |
-| `doc/17_Q&A/` | **Only on `main`.** Interview Q&A, one file per course section. Follow [`doc/17_Q&A/CLAUDE.md`](https://github.com/vikas9dev/microservices/blob/main/doc/17_Q%26A/CLAUDE.md) |
 | `.github/workflows/` | CI — currently the forward-merge workflow (see §3) |
 | `captions/` | Local lecture transcripts. **Gitignored — never commit them** |
 
@@ -38,7 +37,7 @@ What this means for you:
 
 | Prefix | Use for | Example |
 |---|---|---|
-| `docs/` | Notes, Q&A, README | `docs/docker-and-cloud-native` |
+| `docs/` | Notes, README | `docs/docker-and-cloud-native` |
 | `feat/` | New code features | `feat/accounts-update-api` |
 | `fix/` | Bug fixes | `fix/cards-audit-name` |
 | `build/` | Maven, Java, Docker image changes | `build/java-25` |
@@ -95,7 +94,6 @@ mvn test                 # tests
 - **Public repo:** no images from the course, its PDFs or slides, and no other copyrighted images. Draw diagrams in Mermaid, or use openly licensed images (for example Wikimedia Commons) saved in the note's `img/` folder with a source and licence line.
 - **Plain English:** many readers are non-native speakers. Short sentences, common words, no idioms. Technical terms, commands and numbers stay exact.
 - Use the repo's real values in examples (package names, ports, image names), not the course's.
-- Name files `NN_Title.md` inside each part's chapter folder. Link notes to their Q&A file and back.
-- **The Q&A folder `doc/17_Q&A/` lives only on `main`.** Add or change Q&A files with a PR into `main`, never into an `NN_*` branch. In the notes, link to a Q&A file by its full GitHub URL on `main` (`https://github.com/vikas9dev/microservices/blob/main/doc/17_Q%26A/<file>.md`), so that the link works from every branch.
+- Name files `NN_Title.md` inside each part's chapter folder.
 - Mermaid: `classDef` with fill = stroke and `color:#fff`, saturated colours, `<br/>` for line breaks in labels.
 - Write ❌ as ❌️ (with U+FE0F) so it renders on every platform.
