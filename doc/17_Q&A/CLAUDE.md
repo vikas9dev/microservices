@@ -12,7 +12,13 @@ This folder holds the **interview Q&A for every section of the microservices cou
 | `06_…_QnA.md` | 07 MySQL database (not written yet; the number is kept free) |
 | `07_Service_Discovery_QnA.md` | 08 Service discovery & registration |
 | `08_API_Gateway_QnA.md` | 09 Gateway, routing & cross-cutting concerns |
-| `09_…_QnA.md` onwards | The next sections, in course order |
+| `09_Resilience_QnA.md` | 10 Resilience (circuit breaker, retry, rate limiter, bulkhead) |
+| `10_Observability_QnA.md` | 11 Observability & monitoring |
+| `11_Security_QnA.md` | 12 Microservices security (OAuth2, OpenID Connect, Keycloak) |
+| `12_…_QnA.md` | 13 Event-driven with RabbitMQ (not written yet; the number is kept free) |
+| `13_Kafka_QnA.md` | 14 Event-driven with Kafka |
+| `14_Kubernetes_QnA.md` | 15 Kubernetes |
+| `15_…_QnA.md` onwards | The next sections, in course order (not written yet) |
 
 ## 1. Follow the Java repo's Q&A standard
 
