@@ -5,8 +5,6 @@
 > ⬅️ Previous: [Custom Routing and Filters](03_Custom_Routing_and_Filters.md)  
 > ➡️ Next: [Gateway Patterns and Docker Compose](05_Gateway_Patterns_and_Docker_Compose.md)
 
-> 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](https://github.com/vikas9dev/microservices/blob/main/doc/17_Q%26A/08_API_Gateway_QnA.md)
-
 > 📂 **Code in this repo:** the three filters are in `gatewayserver/src/main/java/com/knowprogram/gatewayserver/filters/`. The accounts, loans and cards changes (sections 7 and 8) are in the same branch. The snippets in this note match that code.
 
 ## Contents
