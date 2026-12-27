@@ -5,8 +5,6 @@
 > ⬅️ Previous: [Cross-Cutting Concerns: Tracing](04_Cross_Cutting_Concerns_Tracing.md)  
 > ➡️ Next: [Why Resilience and the Circuit Breaker](../../07_resilience/10_resilience/01_Why_Resilience_and_Circuit_Breaker.md)
 
-> 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](https://github.com/vikas9dev/microservices/blob/main/doc/17_Q%26A/08_API_Gateway_QnA.md)
-
 > 💡 **The repo has all these changes.** Sections 8–11 show the real files: the health probes in accounts, loans and cards, the `gatewayserver` image (tag `s9`), and the healthchecks and the `gatewayserver` service in `docker-compose/compose.yml`.
 
 ## Contents
