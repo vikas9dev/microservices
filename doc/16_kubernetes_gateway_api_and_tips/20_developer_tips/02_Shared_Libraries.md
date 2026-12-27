@@ -3,7 +3,7 @@
 > [!NOTE]
 > 🛠️ **PROCESS** — hands-on: move duplicate code into a shared library module under the BOM.  
 > ⬅️ Previous: [Optimizing the Development Workflow](01_Optimizing_Development_Workflow.md)  
-> ➡️ Next: End of the course notes. Practise with the [Interview Q&A](../../17_Q%26A/)
+> ➡️ Next: End of the course notes.
 
 > 💡 **Everything in this note is in the repo.** The library is `peoplebank-bom/common/`. The services that use it are `accounts/`, `loans/` and `cards/`.
 
