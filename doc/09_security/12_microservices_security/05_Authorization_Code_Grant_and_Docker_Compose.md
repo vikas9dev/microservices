@@ -361,6 +361,28 @@ accounts:
 - Keep `8072:8072` on the gateway. It is the **only entry point** into the Docker network.
 - The services still talk to each other inside the network. Only the outside world loses direct access.
 
+### Bind configserver, eurekaserver and redis to `127.0.0.1`
+
+The course keeps the host ports of `configserver` (8071), `eurekaserver` (8070) and `redis` (6379). That is handy while learning: you open the Eureka dashboard and read config values in Postman. But none of the three has security of its own:
+
+| Open port | What anyone on the network could do |
+|---|---|
+| configserver `8071` | Read every service's config, for example `GET :8071/accounts/prod`. Config often holds passwords and URLs. |
+| eurekaserver `8070` | See the whole service map, or **register a fake `ACCOUNTS` instance**. The gateway routes to `lb://ACCOUNTS`, so it may send real requests to it. That gets around the token check. |
+| redis `6379` | Read and change the rate limiter data. Redis has no password here. |
+
+So the repo binds these ports to `127.0.0.1`, the same as keycloak (`127.0.0.1:7080:8080`):
+
+```yaml
+configserver:
+    ports:
+        - "127.0.0.1:8071:8071"  # 127.0.0.1 only: reachable from this machine, not from the network. It has no security of its own.
+```
+
+- Your browser and Postman on the same machine still work.
+- Other machines on the network cannot connect.
+- ⚠️ In production, remove these ports completely, like accounts, loans and cards, or add security to these servers.
+
 ---
 
 ## 11. 📦 The Keycloak Volume Name
@@ -383,13 +405,77 @@ Then log in to Keycloak at `http://localhost:7080`. In the course, **the clients
 | `docker compose up -d` (uses `.env`) | `default_keycloak-data` |
 | `docker compose --env-file qa.env up -d` | `qa_keycloak-data` |
 
-**The course fix (Docker Desktop):**
+**The fix: copy the old volume into the new one.** Pick one of the two ways (click to open):
+
+<details>
+<summary><strong>🖱️ The course fix (Docker Desktop)</strong></summary>
 
 1. Open **Volumes**. Open the old volume. On the **Exports** tab, click **Quick Export** and save the file to your computer.
 2. Open the new Compose volume. Use **Import** and pick the saved file.
 3. Refresh the Keycloak page and log in again. The clients, roles and users are back.
 
-The other choice: create the two clients, the three roles and the user again in the new Keycloak.
+</details>
+
+<details>
+<summary><strong>⌨️ The same fix from the command line (Linux, or no Docker Desktop)</strong></summary>
+
+Run it from the `docker-compose` folder:
+
+```bash
+# 1. Stop the Compose keycloak. Its H2 database must not be in use during the copy.
+docker compose stop keycloak
+
+# 2. Copy the old volume into the new one.
+#    rm -rf clears the empty realm that Compose created. cp -a keeps the file owners,
+#    so keycloak (uid 1000) can still write to the files.
+docker run --rm \
+  -v keycloak-data:/from:ro \
+  -v default_keycloak-data:/to \
+  alpine sh -c "rm -rf /to/* && cp -a /from/. /to/"
+
+# 3. Start keycloak again.
+docker compose start keycloak
+```
+
+- For QA, use `qa_keycloak-data` as the target volume.
+- The client secrets come across too, so the Postman `cc-client-secret` and `ac-client-secret` values still work.
+
+</details>
+<br/>
+
+**Or point Compose at the old volume.** Mark it `external` at the end of `compose.yml`. Compose then uses the name as it is, with no project prefix:
+
+```yaml
+volumes:
+    keycloak-data:
+        external: true
+```
+
+⚠️ The repo does not do this. With `external: true`, `docker compose up` fails on a new machine until someone runs `docker volume create keycloak-data`.
+
+### New machine, empty Keycloak: one script
+
+On a new laptop there is no old volume to copy. Creating the two clients, the three roles and the user by hand takes many clicks. The repo has a script that does it: [`docker-compose/keycloak-setup.sh`](../../../docker-compose/keycloak-setup.sh).
+
+```bash
+cd docker-compose
+docker compose up -d
+./keycloak-setup.sh        # asks for a password for the user priya
+```
+
+| It creates | Settings |
+|---|---|
+| Realm roles `ACCOUNTS`, `CARDS`, `LOANS` | In the `master` realm |
+| Client `peoplebank-callcenter-cc` | Client authentication on, service account on, standard flow off. The service account gets the three roles |
+| Client `peoplebank-callcenter-ac` | Client authentication on, standard flow on, redirect URI and web origin `*` |
+| User `priya` | Email `priya@example.com`, the three roles, a password that is not temporary |
+
+- It runs Keycloak's admin CLI (`kcadm.sh`) inside the `keycloak` container, so you need nothing else installed.
+- It skips anything that already exists, so running it again is safe.
+- Keycloak creates the client secrets. The script prints them at the end. Paste them into the Postman variables `cc-client-secret` and `ac-client-secret`. **No secret is stored in the repo.**
+- 💡 Why not commit the Keycloak volume, or a realm export? The volume is a binary H2 file. It holds the secrets and password hashes, and it works only with one Keycloak version. A realm export cannot be imported over the built-in `master` realm, and this repo uses `master` everywhere.
+
+The course still creates everything by hand (the client in note 03 §7, the roles in note 04 §6, the client and the user in §6–§7 above), because it teaches the Keycloak screens. Use the script when you only need a working setup.
 
 ---
 
@@ -447,7 +533,7 @@ docker compose down
 | Postman | OAuth 2.0 tab, Authorization Code, "Authorize using browser" |
 | Results | No token → 401. User without the role → 403. With the role → 201. GET → open. |
 | Gateway code | No change. The resource server does not care which grant made the token. |
-| Docker | Remove host ports of accounts, loans, cards. Only gateway 8072 is open. |
+| Docker | Remove host ports of accounts, loans, cards. Only gateway 8072 is open. Bind configserver, eurekaserver and redis to `127.0.0.1`. |
 | JWK set URI in Docker | `http://keycloak:8080/...`: service name and container port, not `localhost:7080` |
 | Volume trap | Compose adds the project name: `keycloak-data` becomes `default_keycloak-data` |
 
