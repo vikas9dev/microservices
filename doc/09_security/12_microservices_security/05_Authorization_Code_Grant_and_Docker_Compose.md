@@ -361,6 +361,28 @@ accounts:
 - Keep `8072:8072` on the gateway. It is the **only entry point** into the Docker network.
 - The services still talk to each other inside the network. Only the outside world loses direct access.
 
+### Bind configserver, eurekaserver and redis to `127.0.0.1`
+
+The course keeps the host ports of `configserver` (8071), `eurekaserver` (8070) and `redis` (6379). That is handy while learning: you open the Eureka dashboard and read config values in Postman. But none of the three has security of its own:
+
+| Open port | What anyone on the network could do |
+|---|---|
+| configserver `8071` | Read every service's config, for example `GET :8071/accounts/prod`. Config often holds passwords and URLs. |
+| eurekaserver `8070` | See the whole service map, or **register a fake `ACCOUNTS` instance**. The gateway routes to `lb://ACCOUNTS`, so it may send real requests to it. That gets around the token check. |
+| redis `6379` | Read and change the rate limiter data. Redis has no password here. |
+
+So the repo binds these ports to `127.0.0.1`, the same as keycloak (`127.0.0.1:7080:8080`):
+
+```yaml
+configserver:
+    ports:
+        - "127.0.0.1:8071:8071"  # 127.0.0.1 only: reachable from this machine, not from the network. It has no security of its own.
+```
+
+- Your browser and Postman on the same machine still work.
+- Other machines on the network cannot connect.
+- ⚠️ In production, remove these ports completely, like accounts, loans and cards, or add security to these servers.
+
 ---
 
 ## 11. 📦 The Keycloak Volume Name
@@ -447,7 +469,7 @@ docker compose down
 | Postman | OAuth 2.0 tab, Authorization Code, "Authorize using browser" |
 | Results | No token → 401. User without the role → 403. With the role → 201. GET → open. |
 | Gateway code | No change. The resource server does not care which grant made the token. |
-| Docker | Remove host ports of accounts, loans, cards. Only gateway 8072 is open. |
+| Docker | Remove host ports of accounts, loans, cards. Only gateway 8072 is open. Bind configserver, eurekaserver and redis to `127.0.0.1`. |
 | JWK set URI in Docker | `http://keycloak:8080/...`: service name and container port, not `localhost:7080` |
 | Volume trap | Compose adds the project name: `keycloak-data` becomes `default_keycloak-data` |
 
