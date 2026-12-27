@@ -5,8 +5,6 @@
 > ⬅️ Previous: [Building the Gateway Server](02_Building_the_Gateway_Server.md)  
 > ➡️ Next: [Cross-Cutting Concerns: Tracing](04_Cross_Cutting_Concerns_Tracing.md)
 
-> 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](https://github.com/vikas9dev/microservices/blob/main/doc/17_Q%26A/08_API_Gateway_QnA.md)
-
 > 💡 **The code for this note is in this repo.** The routes are in `gatewayserver/src/main/java/com/knowprogram/gatewayserver/GatewayserverApplication.java`, and the discovery setting is in `gatewayserver/src/main/resources/application.yml`. The gateway runs on port **8072** and uses the route prefix `/peoplebank/...`.
 
 ## Contents

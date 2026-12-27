@@ -5,8 +5,6 @@
 > ⬅️ Previous: [API Gateway and Spring Cloud Gateway](01_API_Gateway_and_Spring_Cloud_Gateway.md)  
 > ➡️ Next: [Custom Routing and Filters](03_Custom_Routing_and_Filters.md)
 
-> 📝 Revision questions for this chapter: [08_API_Gateway_QnA.md](https://github.com/vikas9dev/microservices/blob/main/doc/17_Q%26A/08_API_Gateway_QnA.md)
-
 > 📁 **Code in this repo:** [`gatewayserver/`](../../../gatewayserver/) — [`pom.xml`](../../../gatewayserver/pom.xml), [`application.yml`](../../../gatewayserver/src/main/resources/application.yml) and [`GatewayserverApplication.java`](../../../gatewayserver/src/main/java/com/knowprogram/gatewayserver/GatewayserverApplication.java). The config file is [`gatewayserver.yml`](https://github.com/vikas9dev/peoplebank-config/blob/main/gatewayserver.yml) in `peoplebank-config`. The repo holds the **final** state, after [note 03](03_Custom_Routing_and_Filters.md). This note shows the steps on the way there.
 
 ## Contents
