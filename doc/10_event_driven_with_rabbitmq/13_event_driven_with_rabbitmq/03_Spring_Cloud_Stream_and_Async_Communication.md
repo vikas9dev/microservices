@@ -432,6 +432,47 @@ The services also need three more containers. Start them as in the earlier notes
 2. **Grafana LGTM** — for observability.
 3. **Keycloak** — with its volume, so you do not create the clients, roles and users again.
 
+<details>
+<summary>🐳 Commands to start Redis, Grafana LGTM and Keycloak again (click to open)</summary>
+
+<br/>
+
+Run these when the containers from parts 07–09 are gone. The services run in your IDE, so they reach each container on `localhost`.
+
+```bash
+# 1. Redis: the gateway's rate limiter (part 07)
+docker run -d --name peoplebankredis -p 127.0.0.1:6379:6379 redis:8
+
+# 2. Grafana LGTM: logs, traces and metrics (part 08). Grafana: http://localhost:3000 (admin / admin)
+docker run -d --name grafana-lgtm \
+  -p 127.0.0.1:3000:3000 -p 127.0.0.1:4317:4317 -p 127.0.0.1:4318:4318 \
+  grafana/otel-lgtm:0.43.0
+
+# 3. Keycloak (part 09). It reuses the volume keycloak-data, so the clients, roles and users are already there.
+docker run -d --name keycloak -p 127.0.0.1:7080:8080 \
+  -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
+  -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
+  -v keycloak-data:/opt/keycloak/data \
+  quay.io/keycloak/keycloak:26.7.3 start-dev
+```
+
+| Check | Command or URL |
+|---|---|
+| All four containers run (with `rabbitmq`) | `docker ps --format '{{.Names}}\t{{.Status}}'` |
+| Keycloak still has your data | http://localhost:7080 → log in `admin` / `admin` → **Clients** shows `peoplebank-callcenter-cc` |
+| Redis answers | `docker exec peoplebankredis redis-cli ping` → `PONG` |
+
+- **`The container name "/keycloak" is already in use`:** the container exists but is stopped. Start it with `docker start keycloak`. The same works for `peoplebankredis` and `grafana-lgtm`.
+- **Next day:** these commands have no `--rm`, so the containers stay after a stop. Run `docker start peoplebankredis grafana-lgtm keycloak`.
+- **`127.0.0.1`:** only your own machine can reach the ports. Redis, the OTLP ports and Keycloak's dev mode have no real security of their own.
+- **Keycloak volume:** use `keycloak-data`, the volume from `docker run` in part 09. `default_keycloak-data` is the Compose copy. Pick one and keep it, or your changes end up in two places.
+- **Lost the volume?** Start Keycloak with the command above, then run `docker-compose/keycloak-setup.sh` with `KEYCLOAK_CONTAINER=keycloak`. It creates the clients, roles and user again (part 09, note 05 §11).
+- **Port already in use:** a Compose stack may still run. Stop it from the `docker-compose` folder with `docker compose down`. Your volumes stay.
+
+---
+
+</details><br/>
+
 > ⚠️ **Port clash in the lecture.** The instructor first started Keycloak with host port `8080`. accounts also runs on `8080`, so getting a token failed. He recreated Keycloak on host port **`7080`**. Keep Keycloak on `7080`.
 
 ### The console before the services start
