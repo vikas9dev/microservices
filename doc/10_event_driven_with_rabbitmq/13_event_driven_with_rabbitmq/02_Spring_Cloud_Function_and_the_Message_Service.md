@@ -342,7 +342,7 @@ logging:
 
 ## 9. 🌐 Step 5 — Course Demo: Functions as REST APIs
 
-> ⚠️ **This step is a course demo only.** The repo does **not** have it. The message service in this repo exposes no HTTP endpoints for its functions, and the Postman collection has no message folder.
+> ⚠️ **This step is a course demo only.** The repo does **not** have it. The message service in this repo exposes no HTTP endpoints for its functions. The Postman **Message** folder still has the three demo requests (**Email**, **Sms**, **EmailSms**, marked "course demo"). They return 404 until you add the dependency below. The actuator requests in the same folder work as is.
 
 The lecture shows how easy it is to turn the functions into REST APIs. It adds one dependency to `message/pom.xml`:
 
@@ -506,10 +506,10 @@ The repo has the end state of the whole part. These are the messaging and web de
 | Group / package | the course's own group | `com.knowprogram` / `com.knowprogram.message` |
 | Function dependency | `spring-cloud-function-context` listed in `pom.xml` | Not listed. It comes through `spring-cloud-stream` |
 | `spring-cloud-starter-function-web` | Added for the REST demo, then removed | Never present |
-| HTTP endpoints `/email`, `/sms`, `/emailsms` | Shown in Postman (a "message" folder) | None. The Postman collection has no message folder |
+| HTTP endpoints `/email`, `/sms`, `/emailsms` | Shown in Postman (a "message" folder) | None (they return 404). Postman **Message** has them as "course demo" requests, plus `/actuator/functions` and `/actuator/bindings`, which work |
 | Web starter | None after the rollback | `spring-boot-starter-webmvc`, only for the actuator health check in Docker Compose |
 | Final `pom.xml` at the end of lecture 08 | Function context only | Already has Stream + RabbitMQ binder (the part's end state) |
-| Demo in this repo | Call the functions over HTTP | Create an account (Postman **Gateway Server - Security** → **Accounts create - Client Credentials**, or **Accounts** → **Create Customer** when accounts runs alone). Then read the message service logs and the RabbitMQ console at http://localhost:15672 (guest/guest). Notes 3 and 4 show this |
+| Demo in this repo | Call the functions over HTTP | Create an account (Postman **Gateway Server - Security** → **Accounts create - Client Credentials**, or **Accounts** → **Create Customer** when accounts runs alone). Then read the message service logs and the RabbitMQ console at http://localhost:15672 (guest/guest). Or send Postman **RabbitMQ** → **Publish Account Event** to start step 4 without accounts. Notes 3 and 4 show this |
 | Extra repo files | — | `logback-spring.xml` and `config/OpenTelemetryLoggingConfig.java` (observability from Part 8) |
 
 ---
