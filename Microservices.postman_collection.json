@@ -5025,6 +5025,774 @@
 					"response": []
 				}
 			]
+		},
+		{
+			"name": "Message",
+			"description": "Part 10: the message service (port 9010). It has no business API. It reads the account-created event from RabbitMQ, logs the email and the SMS, and replies on `communication-sent`. The three \"course demo\" requests (`/email`, `/sms`, `/emailsms`) work only after you add `spring-cloud-starter-function-web` to message/pom.xml (note 02 §9). This repo does not have it, so they return 404. The actuator requests work as is.",
+			"item": [
+				{
+					"name": "Health",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{message}}/actuator/health",
+							"host": [
+								"{{message}}"
+							],
+							"path": [
+								"actuator",
+								"health"
+							]
+						},
+						"description": "Shows the rabbit binder too. It is DOWN when RabbitMQ is not running."
+					},
+					"response": []
+				},
+				{
+					"name": "Functions",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{message}}/actuator/functions",
+							"host": [
+								"{{message}}"
+							],
+							"path": [
+								"actuator",
+								"functions"
+							]
+						},
+						"description": "The function catalog: `email` (AccountsMsgDto → AccountsMsgDto) and `sms` (AccountsMsgDto → Long). The definition `email|sms` composes them (note 02)."
+					},
+					"response": []
+				},
+				{
+					"name": "Bindings",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{message}}/actuator/bindings",
+							"host": [
+								"{{message}}"
+							],
+							"path": [
+								"actuator",
+								"bindings"
+							]
+						},
+						"description": "`emailsms-in-0` reads the queue `send-communication.message`. `emailsms-out-0` writes to the exchange `communication-sent` (note 03)."
+					},
+					"response": []
+				},
+				{
+					"name": "Email (course demo)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"accountNumber\": 1023456789,\n    \"name\": \"Hari Om\",\n    \"email\": \"hari@example.com\",\n    \"mobileNumber\": \"1234567890\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{message}}/email",
+							"host": [
+								"{{message}}"
+							],
+							"path": [
+								"email"
+							]
+						},
+						"description": "Path = function name. Runs `email()`: logs \"Sending email with the details\" and returns the same JSON. Course demo (note 02 §9–§10): it works only after you add `spring-cloud-starter-function-web` to message/pom.xml. Without it, this repo returns 404."
+					},
+					"response": []
+				},
+				{
+					"name": "Sms (course demo)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"accountNumber\": 1023456789,\n    \"name\": \"Hari Om\",\n    \"email\": \"hari@example.com\",\n    \"mobileNumber\": \"1234567890\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{message}}/sms",
+							"host": [
+								"{{message}}"
+							],
+							"path": [
+								"sms"
+							]
+						},
+						"description": "Path = function name. Runs `sms()`: logs \"Sending sms with the details\" and returns only the account number. Course demo (note 02 §9–§10): it works only after you add `spring-cloud-starter-function-web` to message/pom.xml. Without it, this repo returns 404."
+					},
+					"response": []
+				},
+				{
+					"name": "EmailSms (course demo)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"accountNumber\": 1023456789,\n    \"name\": \"Hari Om\",\n    \"email\": \"hari@example.com\",\n    \"mobileNumber\": \"1234567890\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{message}}/emailsms",
+							"host": [
+								"{{message}}"
+							],
+							"path": [
+								"emailsms"
+							]
+						},
+						"description": "The composed function `email|sms`: the names joined, with no pipe. Runs `email()`, then `sms()`, and returns the account number. Course demo (note 02 §9–§10): it works only after you add `spring-cloud-starter-function-web` to message/pom.xml. Without it, this repo returns 404."
+					},
+					"response": []
+				},
+				{
+					"name": "Stop Consumer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 204\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([204]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{message}}/actuator/bindings/emailsms-in-0",
+							"host": [
+								"{{message}}"
+							],
+							"path": [
+								"actuator",
+								"bindings",
+								"emailsms-in-0"
+							]
+						},
+						"description": "Stops reading events. Create an account now: the event waits in the queue `send-communication.message` (see RabbitMQ → Queue send-communication.message). Then send Start Consumer.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"state\": \"STOPPED\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Start Consumer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 204\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([204]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{message}}/actuator/bindings/emailsms-in-0",
+							"host": [
+								"{{message}}"
+							],
+							"path": [
+								"actuator",
+								"bindings",
+								"emailsms-in-0"
+							]
+						},
+						"description": "Starts reading again. The waiting events are processed at once.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"state\": \"STARTED\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Build Info",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{message}}/actuator/info",
+							"host": [
+								"{{message}}"
+							],
+							"path": [
+								"actuator",
+								"info"
+							]
+						},
+						"description": "The `info.app` block from application.yml."
+					},
+					"response": []
+				},
+				{
+					"name": "Shutdown",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{message}}/actuator/shutdown",
+							"host": [
+								"{{message}}"
+							],
+							"path": [
+								"actuator",
+								"shutdown"
+							]
+						},
+						"description": "Stops the message service. Events then wait in the queue until it starts again."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "RabbitMQ",
+			"description": "Part 10: the RabbitMQ management HTTP API (port 15672). The folder uses basic auth with the collection variables `rabbitmq-user` / `rabbitmq-password` (the image default is guest / guest). `%2F` is the default virtual host `/`. The queues exist only after accounts and message have started once.",
+			"auth": {
+				"type": "basic",
+				"basic": [
+					{
+						"key": "username",
+						"value": "{{rabbitmq-user}}",
+						"type": "string"
+					},
+					{
+						"key": "password",
+						"value": "{{rabbitmq-password}}",
+						"type": "string"
+					}
+				]
+			},
+			"item": [
+				{
+					"name": "Overview",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{rabbitmq}}/api/overview",
+							"host": [
+								"{{rabbitmq}}"
+							],
+							"path": [
+								"api",
+								"overview"
+							]
+						},
+						"description": "Broker version and message totals."
+					},
+					"response": []
+				},
+				{
+					"name": "Exchanges",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{rabbitmq}}/api/exchanges/%2F",
+							"host": [
+								"{{rabbitmq}}"
+							],
+							"path": [
+								"api",
+								"exchanges",
+								"%2F"
+							]
+						},
+						"description": "Look for the topic exchanges `send-communication` and `communication-sent`."
+					},
+					"response": []
+				},
+				{
+					"name": "Queues",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{rabbitmq}}/api/queues/%2F",
+							"host": [
+								"{{rabbitmq}}"
+							],
+							"path": [
+								"api",
+								"queues",
+								"%2F"
+							]
+						},
+						"description": "Look for `send-communication.message` and `communication-sent.accounts`: <destination>.<group>."
+					},
+					"response": []
+				},
+				{
+					"name": "Queue send-communication.message",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{rabbitmq}}/api/queues/%2F/send-communication.message",
+							"host": [
+								"{{rabbitmq}}"
+							],
+							"path": [
+								"api",
+								"queues",
+								"%2F",
+								"send-communication.message"
+							]
+						},
+						"description": "The queue that message reads (step 4). `messages` > 0 means events are waiting, for example after Message → Stop Consumer."
+					},
+					"response": []
+				},
+				{
+					"name": "Queue communication-sent.accounts",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{rabbitmq}}/api/queues/%2F/communication-sent.accounts",
+							"host": [
+								"{{rabbitmq}}"
+							],
+							"path": [
+								"api",
+								"queues",
+								"%2F",
+								"communication-sent.accounts"
+							]
+						},
+						"description": "The queue that accounts reads (step 6). Stop accounts, create an account, and the reply waits here."
+					},
+					"response": []
+				},
+				{
+					"name": "Publish Account Event",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									"pm.test(\"Message reached a queue\", function () {",
+									"    pm.expect(pm.response.json().routed).to.eql(true);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{rabbitmq}}/api/exchanges/%2F/send-communication/publish",
+							"host": [
+								"{{rabbitmq}}"
+							],
+							"path": [
+								"api",
+								"exchanges",
+								"%2F",
+								"send-communication",
+								"publish"
+							]
+						},
+						"description": "Does step 3 by hand, without accounts: publishes an AccountsMsgDto to `send-communication`. The message service logs \"Sending email\" and \"Sending sms\". The response must be `{\"routed\": true}`; false means no queue is bound yet (start message once).",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"properties\": {\n        \"content_type\": \"application/json\"\n    },\n    \"routing_key\": \"\",\n    \"payload\": \"{\\\"accountNumber\\\": 1023456789, \\\"name\\\": \\\"Hari Om\\\", \\\"email\\\": \\\"hari@example.com\\\", \\\"mobileNumber\\\": \\\"1234567890\\\"}\",\n    \"payload_encoding\": \"string\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Peek send-communication.message",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{rabbitmq}}/api/queues/%2F/send-communication.message/get",
+							"host": [
+								"{{rabbitmq}}"
+							],
+							"path": [
+								"api",
+								"queues",
+								"%2F",
+								"send-communication.message",
+								"get"
+							]
+						},
+						"description": "Shows up to 5 waiting events. `ack_requeue_true` puts them back, so nothing is lost.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"count\": 5,\n    \"ackmode\": \"ack_requeue_true\",\n    \"encoding\": \"auto\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Peek communication-sent.accounts",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{rabbitmq}}/api/queues/%2F/communication-sent.accounts/get",
+							"host": [
+								"{{rabbitmq}}"
+							],
+							"path": [
+								"api",
+								"queues",
+								"%2F",
+								"communication-sent.accounts",
+								"get"
+							]
+						},
+						"description": "Shows up to 5 waiting replies (account numbers). `ack_requeue_true` puts them back.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"count\": 5,\n    \"ackmode\": \"ack_requeue_true\",\n    \"encoding\": \"auto\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				}
+			]
 		}
 	],
 	"event": [
@@ -5103,6 +5871,26 @@
 		{
 			"key": "ac-client-secret",
 			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "message",
+			"value": "http://localhost:9010",
+			"type": "string"
+		},
+		{
+			"key": "rabbitmq",
+			"value": "http://localhost:15672",
+			"type": "string"
+		},
+		{
+			"key": "rabbitmq-user",
+			"value": "guest",
+			"type": "string"
+		},
+		{
+			"key": "rabbitmq-password",
+			"value": "guest",
 			"type": "string"
 		}
 	]
