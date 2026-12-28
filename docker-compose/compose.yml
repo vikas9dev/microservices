@@ -52,6 +52,23 @@ services:
             file: common-config.yml
             service: network-deploy-service
 
+    # Kafbat UI: a web UI for Kafka (topics, messages, consumer groups). http://localhost:8085
+    # Inside the Docker network it reaches the broker on kafka:29092. Host port 8085, because accounts uses 8080.
+    kafka-ui:
+        image: ghcr.io/kafbat/kafka-ui:v1.5.1
+        container_name: kafka-ui
+        ports:
+            - "127.0.0.1:8085:8080"  # 127.0.0.1 only: the UI has no login, and it can read and delete topics.
+        depends_on:
+            kafka:
+                condition: service_healthy
+        environment:
+            KAFKA_CLUSTERS_0_NAME: peoplebank
+            KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+        extends:
+            file: common-config.yml
+            service: network-deploy-service
+
     # Redis keeps the gateway's rate limiter buckets (RedisRateLimiter on the cards route).
     redis:
         image: redis:8
