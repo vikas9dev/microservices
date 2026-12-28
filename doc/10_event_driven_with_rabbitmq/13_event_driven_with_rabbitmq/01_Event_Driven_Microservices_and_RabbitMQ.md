@@ -247,20 +247,45 @@ We do **not** put the email and SMS logic inside `accounts`. We build a new, sep
 ### The seven steps
 
 ```mermaid
-sequenceDiagram
-    participant U as End user
-    participant A as accounts
-    participant B as Event broker (RabbitMQ)
-    participant M as message
-    U->>A: 1. POST create account
-    A->>A: 2. save the account in the DB
-    A-->>U: 3. 201 Created (immediate)
-    A->>B: 3. publish "account created" event
-    B-->>M: 4. message reads the event from its queue
-    M->>M: send email and SMS
-    M->>B: 5. publish "communication sent" event
-    B-->>A: 6. accounts reads the event from its queue
-    A->>A: 7. update the DB column: communication sent
+flowchart LR
+    U(["End user"])
+
+    subgraph ACC["accounts microservice"]
+        direction TB
+        A1{{"2. Save the new account.<br/>Publish an event.<br/>Answer the user"}}
+        A2{{"7. Read the event.<br/>Update the DB column:<br/>communication sent"}}
+    end
+
+    subgraph BRK["Event broker (RabbitMQ)"]
+        direction TB
+        Q1[("Queue that<br/>message subscribes to")]
+        Q2[("Queue that<br/>accounts subscribes to")]
+    end
+
+    subgraph MSG["message service"]
+        direction TB
+        M1{{"4. Read the event.<br/>Send email and SMS"}}
+        M2{{"5. Publish an event:<br/>communication sent"}}
+    end
+
+    U -->|"1. create account"| A1
+    A1 -.->|"3. 201 Created"| U
+    A1 -->|"3. account created"| Q1
+    Q1 -->|"4. deliver"| M1
+    M1 --> M2
+    M2 -->|"6. communication sent"| Q2
+    Q2 -->|"7. deliver"| A2
+
+    classDef user fill:#3B82F6,stroke:#3B82F6,color:#fff
+    classDef acc fill:#059669,stroke:#059669,color:#fff
+    classDef q1 fill:#DC2626,stroke:#DC2626,color:#fff
+    classDef q2 fill:#0891B2,stroke:#0891B2,color:#fff
+    classDef msg fill:#D97706,stroke:#D97706,color:#fff
+    class U user
+    class A1,A2 acc
+    class Q1 q1
+    class Q2 q2
+    class M1,M2 msg
 ```
 
 | Step | Who | What | Sync or async |
