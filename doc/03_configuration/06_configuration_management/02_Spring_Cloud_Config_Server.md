@@ -377,14 +377,17 @@ Repeat Steps 1–4 in `loans/` and `cards/`. Both also use `spring.profiles.acti
 The steps are the same for 3 services or for 100.
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant A as accounts (8080)
     participant CS as Config Server (8071)
     participant R as config files
-    A->>CS: GET /accounts/prod
-    CS->>R: read accounts-prod.yml + accounts.yml
-    R-->>CS: properties
-    CS-->>A: propertySources (prod first)
+    rect rgba(37,99,235,0.25)
+        A->>CS: GET /accounts/prod
+        CS->>R: read accounts-prod.yml + accounts.yml
+        R-->>CS: properties
+        CS-->>A: propertySources (prod first)
+    end
     Note over A: starts with prod values
 ```
 
