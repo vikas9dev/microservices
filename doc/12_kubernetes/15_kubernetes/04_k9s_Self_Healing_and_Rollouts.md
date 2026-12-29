@@ -309,16 +309,21 @@ The other accounts pod kept running the whole time. So the `accounts` Service ke
 **Events.** Type `:events` (same as `kubectl get events`). Filter with `/accounts`.
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant U as You (k9s)
     participant P as Old accounts pod
     participant RS as accounts ReplicaSet
     participant N as New accounts pod
-    U->>P: Ctrl+D (delete)
-    P-->>RS: Killing (container stopped)
-    RS->>N: SuccessfulCreate (new pod)
-    N->>N: Scheduled → Pulled → Created → Started
-    N-->>RS: startup probe passes → Ready 1/1
+    rect rgba(220,38,38,0.25)
+        U->>P: Ctrl+D (delete)
+        P-->>RS: Killing (container stopped)
+    end
+    rect rgba(5,150,105,0.25)
+        RS->>N: SuccessfulCreate (new pod)
+        N->>N: Scheduled → Pulled → Created → Started
+        N-->>RS: startup probe passes → Ready 1/1
+    end
 ```
 
 `Killing` is the moment we deleted the pod. `SuccessfulCreate` is the ReplicaSet creating a new one. The rest are the normal start events of the new pod.
@@ -418,16 +423,21 @@ The apply output: the Deployment is `configured`, the Service is `unchanged`. Th
 ### Step 3 — Watch the rollout in k9s
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant D as Deployment
     participant Old as Old pod (s14)
     participant New as New pod (s11)
     participant S as gatewayserver Service
-    D->>New: create pod (new ReplicaSet)
-    S->>Old: traffic still goes here
-    New->>New: startup → readiness probe passes
-    S->>New: traffic now goes here too
-    D->>Old: terminate
+    rect rgba(37,99,235,0.25)
+        D->>New: create pod (new ReplicaSet)
+        S->>Old: traffic still goes here
+    end
+    rect rgba(5,150,105,0.25)
+        New->>New: startup → readiness probe passes
+        S->>New: traffic now goes here too
+        D->>Old: terminate
+    end
 ```
 
 | What the lecture shows | Meaning |

@@ -71,19 +71,26 @@ Big companies cannot accept downtime during a release. A rollout avoids it.
 Example from the lecture: accounts runs 3 containers in production. You release a new image.
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant O as Orchestrator
     participant Old as accounts v1 (3 containers)
     participant New as accounts v2
-    O->>New: Start container 1 with the new image
-    New-->>O: Container 1 is up and ready
-    O->>Old: Stop one old container
-    O->>New: Start container 2 with the new image
-    New-->>O: Container 2 is up and ready
-    O->>Old: Stop the second old container
-    O->>New: Start container 3 with the new image
-    New-->>O: Container 3 is up and ready
-    O->>Old: Stop the last old container
+    rect rgba(37,99,235,0.25)
+        O->>New: Start container 1 with the new image
+        New-->>O: Container 1 is up and ready
+        O->>Old: Stop one old container
+    end
+    rect rgba(5,150,105,0.25)
+        O->>New: Start container 2 with the new image
+        New-->>O: Container 2 is up and ready
+        O->>Old: Stop the second old container
+    end
+    rect rgba(217,119,6,0.25)
+        O->>New: Start container 3 with the new image
+        New-->>O: Container 3 is up and ready
+        O->>Old: Stop the last old container
+    end
     Note over O,New: Users always reach at least 3 running containers.<br/>No downtime.
 ```
 
@@ -203,41 +210,9 @@ A Kubernetes cluster has two types of nodes:
 | **Master node** | **Control plane** | Controls and maintains the whole cluster |
 | **Worker node** | — | Does the real work: runs our microservices and handles their traffic |
 
-```mermaid
-flowchart LR
-    U["kubectl CLI<br/>or admin UI"]
-    subgraph CP["Master node (control plane)"]
-        API["kube-apiserver"]
-        SCH["Scheduler"]
-        CM["Controller manager"]
-        ETCD[("etcd")]
-    end
-    subgraph W["Worker node"]
-        KL["kubelet"]
-        KP["kube-proxy"]
-        POD["Pod<br/>accounts container"]
-    end
-    U -->|"YAML instructions"| API
-    API <--> SCH
-    API <--> CM
-    API <--> ETCD
-    API <--> KL
-    KL --> POD
-    KP -.->|"network rules"| POD
+![A Kubernetes cluster: admin tools send YAML to the kube API server in the control plane, which also holds the controller manager, scheduler and etcd. The API server talks to the kubelet on two worker nodes. Each worker node has kube-proxy, kubelet, a container runtime and two pods. Users reach the services through kube-proxy.](img/06-cluster-architecture.svg)
 
-    classDef user fill:#2563EB,stroke:#2563EB,color:#fff
-    classDef api fill:#7C3AED,stroke:#7C3AED,color:#fff
-    classDef cp fill:#0891B2,stroke:#0891B2,color:#fff
-    classDef store fill:#D97706,stroke:#D97706,color:#fff
-    classDef worker fill:#059669,stroke:#059669,color:#fff
-    classDef pod fill:#DC2626,stroke:#DC2626,color:#fff
-    class U user
-    class API api
-    class SCH,CM cp
-    class ETCD store
-    class KL,KP worker
-    class POD pod
-```
+> 🖼️ *One control plane manages two worker nodes. Each worker node runs its pods through the kubelet and the container runtime.* Source: drawn for this repo.
 
 The lecture's slide shows one master node and two worker nodes. A real cluster can have any number of both:
 
@@ -309,6 +284,7 @@ flowchart LR
 What happens when you ask to deploy accounts with 3 replicas:
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant U as kubectl / admin UI
     participant API as kube-apiserver
@@ -316,14 +292,20 @@ sequenceDiagram
     participant S as Scheduler
     participant K as kubelet (chosen worker node)
     participant CM as Controller manager
-    U->>API: YAML: deploy accounts, 3 replicas
-    API->>E: Store the desired state
-    API->>S: Which worker node should run it?
-    S-->>API: Worker node 2 has free capacity
-    API->>K: Run accounts on this node
-    K->>K: Start the containers inside pods
-    CM->>API: Read the desired state (from etcd)
-    CM->>CM: Compare with the actual state, fix any gap
+    rect rgba(37,99,235,0.25)
+        U->>API: YAML: deploy accounts, 3 replicas
+        API->>E: Store the desired state
+    end
+    rect rgba(5,150,105,0.25)
+        API->>S: Which worker node should run it?
+        S-->>API: Worker node 2 has free capacity
+        API->>K: Run accounts on this node
+        K->>K: Start the containers inside pods
+    end
+    rect rgba(217,119,6,0.25)
+        CM->>API: Read the desired state (from etcd)
+        CM->>CM: Compare with the actual state, fix any gap
+    end
 ```
 
 Notice that every arrow goes through the **kube-apiserver**. The scheduler and the controller manager also read the desired state from etcd **through** the API server.
