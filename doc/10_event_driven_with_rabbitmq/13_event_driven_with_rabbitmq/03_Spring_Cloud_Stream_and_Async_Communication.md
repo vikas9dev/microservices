@@ -39,19 +39,24 @@ The previous note built the **message** service with Spring Cloud Function:
 This note connects the functions to RabbitMQ with **Spring Cloud Stream**. Then accounts sends an event after it creates an account. The message service reads it and "sends" the email and SMS.
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant P as Postman
     participant A as accounts :8080
     participant X as Exchange send-communication
     participant Q as Queue send-communication.message
     participant M as message :9010
-    P->>A: POST /api/create (Hari Om, 1234567890)
-    A->>A: save customer + account
-    A->>X: StreamBridge.send("sendCommunication-out-0", AccountsMsgDto)
-    A-->>P: 201 Created (does not wait for message)
-    X->>Q: route the event
-    Q->>M: deliver to email|sms
-    M->>M: log "Sending email..." then "Sending sms..."
+    rect rgba(37,99,235,0.25)
+        P->>A: POST /api/create (Hari Om, 1234567890)
+        A->>A: save customer + account
+        A->>X: StreamBridge.send("sendCommunication-out-0", AccountsMsgDto)
+        A-->>P: 201 Created (does not wait for message)
+    end
+    rect rgba(217,119,6,0.25)
+        X->>Q: route the event
+        Q->>M: deliver to email|sms
+        M->>M: log "Sending email..." then "Sending sms..."
+    end
 ```
 
 The key point: accounts returns **201** at once. It does not wait for the email or SMS. This is **asynchronous** communication.
@@ -567,17 +572,22 @@ This is the real value of events.
 The instructor set a breakpoint in the function to catch it. The message was processed before he could. The logs still showed it.
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant A as accounts
     participant Q as Queue send-communication.message
     participant M as message
-    Note over M: stopped
-    A->>Q: AccountsMsgDto (new account)
-    A-->>A: 201 Created
-    Note over Q: event waits in the queue
-    Note over M: started again
-    Q->>M: deliver the waiting event
-    M->>M: Sending email, Sending sms
+    rect rgba(220,38,38,0.25)
+        Note over M: stopped
+        A->>Q: AccountsMsgDto (new account)
+        A-->>A: 201 Created
+        Note over Q: event waits in the queue
+    end
+    rect rgba(5,150,105,0.25)
+        Note over M: started again
+        Q->>M: deliver the waiting event
+        M->>M: Sending email, Sending sms
+    end
 ```
 
 > 💡 **Temporal decoupling.** accounts and message do not need to run at the same time. With a REST call, a down message service would break account creation. The lecture says "temporal coupling" here. It means the services are now **free** of it.
