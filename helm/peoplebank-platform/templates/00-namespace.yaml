@@ -1,0 +1,9 @@
+{{- /* File name numbers are only for reading order: Helm sorts objects by kind (Namespace first), not by file name. */}}
+{{- if .Values.namespace.create }}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Values.global.namespace }}
+  labels:
+    {{- include "peoplebank.commonLabels" $ | nindent 4 }}
+{{- end }}

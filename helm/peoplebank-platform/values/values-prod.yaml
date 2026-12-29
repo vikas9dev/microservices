@@ -1,0 +1,24 @@
+# Prod overrides, merged on top of ../values.yaml. From helm/peoplebank-platform:
+#   helm install peoplebank-prod . -f values/values-prod.yaml
+#
+# Only the changes from the defaults are here.
+
+global:
+  namespace: peoplebank-prod
+  # Loads the prod config files from the config server (accounts-prod.yml, loans-prod.yml, ...).
+  springProfilesActive: prod
+
+# Per-service overrides go under each service's dependency name. Helm merges them into
+# that chart's own values.yaml. Two pods for each service that keeps no state.
+# This needs a lot of RAM: do not run it on a laptop.
+accounts:
+  replicaCount: 2
+
+loans:
+  replicaCount: 2
+
+cards:
+  replicaCount: 2
+
+gatewayserver:
+  replicaCount: 2

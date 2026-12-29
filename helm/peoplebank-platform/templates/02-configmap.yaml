@@ -1,0 +1,2 @@
+{{- /* The same library template that the service charts read their keys from. */}}
+{{ include "peoplebank.configmap" . }}

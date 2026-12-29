@@ -1,0 +1,97 @@
+# Apache Kafka (KRaft mode, no ZooKeeper): the event broker between accounts and message.
+# No volume: topics and messages are lost when the pod restarts.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-deployment
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "peoplebank.labels" (dict "ctx" $ "name" "kafka") | nindent 4 }}
+spec:
+  replicas: 1
+  # Stop the old pod before the new one starts. A rolling update would run two separate
+  # one-broker "clusters" behind the same kafka Service for a short time.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: kafka
+  template:
+    metadata:
+      labels:
+        {{- include "peoplebank.podLabels" (dict "ctx" $ "name" "kafka") | nindent 8 }}
+    spec:
+      # Kubernetes normally adds variables such as KAFKA_PORT=tcp://10.x.x.x:9092 for each
+      # Service. The Kafka image turns every KAFKA_* variable into a broker setting, so turn
+      # those extra variables off here.
+      enableServiceLinks: false
+      containers:
+        - name: kafka
+          image: {{ .Values.kafka.image | quote }}
+          ports:
+            - name: broker
+              containerPort: 9092
+          env:
+            - name: KAFKA_NODE_ID
+              value: "1"
+            - name: KAFKA_PROCESS_ROLES
+              value: "broker,controller"
+            - name: KAFKA_LISTENERS
+              value: "PLAINTEXT://:9092,CONTROLLER://:9093"
+            # The address Kafka gives back to clients: the kafka Service name and port.
+            - name: KAFKA_ADVERTISED_LISTENERS
+              value: "PLAINTEXT://kafka:9092"
+            - name: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP
+              value: "PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT"
+            - name: KAFKA_INTER_BROKER_LISTENER_NAME
+              value: "PLAINTEXT"
+            - name: KAFKA_CONTROLLER_LISTENER_NAMES
+              value: "CONTROLLER"
+            - name: KAFKA_CONTROLLER_QUORUM_VOTERS
+              value: "1@localhost:9093"
+            # One broker only, so every internal topic can have just one copy.
+            - name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR
+              value: "1"
+            - name: KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR
+              value: "1"
+            - name: KAFKA_TRANSACTION_STATE_LOG_MIN_ISR
+              value: "1"
+            - name: KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS
+              value: "0"
+            - name: KAFKA_LOG_DIRS
+              value: "/tmp/kraft-combined-logs"
+            - name: CLUSTER_ID
+              value: {{ .Values.kafka.clusterId | quote }}
+          resources:
+            {{- toYaml .Values.kafka.resources | nindent 12 }}
+          startupProbe:
+            tcpSocket:
+              port: 9092
+            failureThreshold: {{ .Values.kafka.startupProbe.failureThreshold }}
+            periodSeconds: {{ .Values.kafka.startupProbe.periodSeconds }}
+          readinessProbe:
+            tcpSocket:
+              port: 9092
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 9092
+            periodSeconds: 15
+---
+# ClusterIP: only accounts and message talk to Kafka.
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "peoplebank.labels" (dict "ctx" $ "name" "kafka") | nindent 4 }}
+spec:
+  selector:
+    app: kafka
+  type: ClusterIP
+  ports:
+    - name: broker
+      protocol: TCP
+      port: 9092
+      targetPort: 9092

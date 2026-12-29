@@ -1,0 +1,4 @@
+# Build output of `helm dependency build`. Every developer creates these locally,
+# so they are not committed (see README.md).
+**/charts/*.tgz
+**/Chart.lock

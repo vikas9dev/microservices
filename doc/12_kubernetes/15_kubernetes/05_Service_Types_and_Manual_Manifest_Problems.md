@@ -3,7 +3,7 @@
 > [!NOTE]
 > 📖 **CONCEPT** — theory with short demos.  
 > ⬅️ Previous: [k9s, Self-Healing and Rollouts](04_k9s_Self_Healing_and_Rollouts.md)  
-> ➡️ Next: Part 13 Helm (coming soon)
+> ➡️ Next: [Helm Basics and Chart Structure](../../13_helm/16_helm/01_Helm_Basics_and_Chart_Structure.md)
 
 > 💡 **The repo already has the final Service types.** Look at the `type:` line in each file under `kubernetes/`. The NodePort and ExternalName YAML in this note is **demo only**. It is not in the repo. The course keeps its experiments in a copy folder `kubernetes-v1`; this repo has only `kubernetes/`.
 
