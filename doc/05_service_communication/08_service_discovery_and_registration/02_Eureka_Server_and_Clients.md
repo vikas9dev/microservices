@@ -496,18 +496,25 @@ curl -X POST http://localhost:8090/actuator/shutdown
 Refresh the dashboard: **no instances** are registered. `/eureka/apps` returns no applications.
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant A as accounts (8080)
     participant E as eurekaserver (8070)
-    A->>E: register at startup
-    E-->>A: 204
-    loop every 30 seconds
-        A->>E: heartbeat (PUT)
+    rect rgba(5,150,105,0.25)
+        A->>E: register at startup
+        E-->>A: 204
+    end
+    rect rgba(37,99,235,0.25)
+        loop every 30 seconds
+            A->>E: heartbeat (PUT)
+            E-->>A: 200
+        end
+    end
+    rect rgba(217,119,6,0.25)
+        Note over A: POST /actuator/shutdown
+        A->>E: deregister
         E-->>A: 200
     end
-    Note over A: POST /actuator/shutdown
-    A->>E: deregister
-    E-->>A: 200
 ```
 
 > ⚠️ A process that is killed (IDE Stop, `kill -9`, a crash) does **not** deregister. Eureka removes it only after its heartbeats stop for long enough. Until then, other services may still get its address.
