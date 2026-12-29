@@ -319,19 +319,24 @@ helm uninstall my-podinfo
 | `helm uninstall my-podinfo` | All pods, Deployments and Services of the release are deleted. The dashboard is empty again |
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant U as You
     participant H as Helm CLI
     participant R as ghcr.io (OCI registry)
     participant K as Kubernetes API
-    U->>H: helm install my-podinfo oci://...
-    H->>R: pull chart (given --version)
-    R-->>H: chart package
-    H->>H: render templates + values.yaml
-    H->>K: create Deployment, Service
-    H-->>U: STATUS deployed + NOTES
-    U->>H: helm uninstall my-podinfo
-    H->>K: delete every object of the release
+    rect rgba(37,99,235,0.25)
+        U->>H: helm install my-podinfo oci://...
+        H->>R: pull chart (given --version)
+        R-->>H: chart package
+        H->>H: render templates + values.yaml
+        H->>K: create Deployment, Service
+        H-->>U: STATUS deployed + NOTES
+    end
+    rect rgba(217,119,6,0.25)
+        U->>H: helm uninstall my-podinfo
+        H->>K: delete every object of the release
+    end
 ```
 
 ---
