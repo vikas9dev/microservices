@@ -513,21 +513,28 @@ The numbers only make the folder easier to read.
 Helm creates all Deployments at almost the same time. It does not wait for config server before it starts accounts.
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant H as helm install
     participant K as Kubernetes
     participant CS as configserver pod
     participant A as accounts pod
-    H->>K: Create all objects (sorted by kind)
-    K->>CS: Start
-    K->>A: Start (same moment)
-    A->>CS: Fetch config
-    CS--xA: Not ready yet
-    A->>A: Fails, Kubernetes restarts it
-    CS->>CS: Becomes ready
-    A->>CS: Fetch config (after restart)
-    CS-->>A: Config
-    A->>A: Ready
+    rect rgba(37,99,235,0.25)
+        H->>K: Create all objects (sorted by kind)
+        K->>CS: Start
+        K->>A: Start (same moment)
+    end
+    rect rgba(220,38,38,0.25)
+        A->>CS: Fetch config
+        CS--xA: Not ready yet
+        A->>A: Fails, Kubernetes restarts it
+    end
+    rect rgba(5,150,105,0.25)
+        CS->>CS: Becomes ready
+        A->>CS: Fetch config (after restart)
+        CS-->>A: Config
+        A->>A: Ready
+    end
 ```
 
 In the lecture, most pods show three or four restarts before all are running. **That is normal.** Startup probes and Kubernetes self-healing handle it.
