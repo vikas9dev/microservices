@@ -50,15 +50,20 @@ Part 05 explained this in detail: [Service Discovery Concepts](../../05_service_
 Each service **registers** with Eureka at startup. It sends **heartbeats** to prove it is alive. It **unregisters** when it shuts down.
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant L as loans pods (2)
     participant E as Eureka server
     participant A as accounts
-    L->>E: 1. Register (host, port, instance info)
-    A->>E: 2. Where is loans?
-    E-->>A: 3. Two IP addresses
-    A->>A: Spring Cloud LoadBalancer picks one
-    A->>L: 4. Request to the chosen pod
+    rect rgba(5,150,105,0.25)
+        L->>E: 1. Register (host, port, instance info)
+    end
+    rect rgba(37,99,235,0.25)
+        A->>E: 2. Where is loans?
+        E-->>A: 3. Two IP addresses
+        A->>A: Spring Cloud LoadBalancer picks one
+        A->>L: 4. Request to the chosen pod
+    end
 ```
 
 The **client** (accounts) picks the instance. So this is **client-side** discovery and load balancing.
@@ -80,17 +85,22 @@ Two things change:
 2. **The caller does not pick a pod.** It sends the request to the **Kubernetes Service name** (a DNS, Domain Name System, name such as `loans`). The Service forwards it to one of the pods.
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant DS as Discovery server
     participant API as Kubernetes API
     participant G as gatewayserver
     participant S as Service "loans"
     participant P as loans pod (one of N)
-    DS->>API: 1. Read Services and Endpoints
-    API-->>DS: Current pods, Services, Endpoints
-    G->>S: 2. http://loans:8090/...
-    S->>P: 3. Kubernetes picks a ready pod
-    P-->>G: Response
+    rect rgba(217,119,6,0.25)
+        DS->>API: 1. Read Services and Endpoints
+        API-->>DS: Current pods, Services, Endpoints
+    end
+    rect rgba(37,99,235,0.25)
+        G->>S: 2. http://loans:8090/...
+        S->>P: 3. Kubernetes picks a ready pod
+        P-->>G: Response
+    end
 ```
 
 The load balancing now happens **inside the cluster**, not in the caller. That is why it is called **server-side** load balancing.
@@ -367,20 +377,25 @@ public RouteLocator peopleBankRouteConfig(RouteLocatorBuilder builder) {
 The filters (circuit breaker, retry, rate limiter) do not change.
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant C as Postman
     participant G as gatewayserver
     participant S as Service "accounts" (ClusterIP)
     participant P1 as accounts pod 1
     participant P2 as accounts pod 2
-    C->>G: /peoplebank/accounts/api/fetch?mobileNumber=1234567890
-    G->>S: http://accounts:8080/api/fetch?...
-    alt Kubernetes picks pod 1
-        S->>P1: Forward
-        P1-->>G: Response
-    else Kubernetes picks pod 2
-        S->>P2: Forward
-        P2-->>G: Response
+    rect rgba(37,99,235,0.25)
+        C->>G: /peoplebank/accounts/api/fetch?mobileNumber=1234567890
+        G->>S: http://accounts:8080/api/fetch?...
+    end
+    rect rgba(8,145,178,0.25)
+        alt Kubernetes picks pod 1
+            S->>P1: Forward
+            P1-->>G: Response
+        else Kubernetes picks pod 2
+            S->>P2: Forward
+            P2-->>G: Response
+        end
     end
     G-->>C: Response
 ```
@@ -417,18 +432,23 @@ The group names `loans` and `cards` come from `@ImportHttpServices(group = "loan
 The lecture says the discovery server does the load balancing for these calls too. Be exact here:
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant A as accounts
     participant DC as Discovery client (in accounts)
     participant DS as Discovery server
     participant LB as Spring Cloud LoadBalancer (in accounts)
     participant P as loans pod
-    A->>DC: Instances of "loans"?
-    DC->>DS: GET /apps/loans
-    DS-->>DC: Pod addresses
-    DC-->>LB: Instance list
-    LB->>LB: Pick one pod
-    A->>P: Request straight to that pod
+    rect rgba(217,119,6,0.25)
+        A->>DC: Instances of "loans"?
+        DC->>DS: GET /apps/loans
+        DS-->>DC: Pod addresses
+        DC-->>LB: Instance list
+        LB->>LB: Pick one pod
+    end
+    rect rgba(5,150,105,0.25)
+        A->>P: Request straight to that pod
+    end
 ```
 
 | Call path | URI | Who picks the pod | Kind |

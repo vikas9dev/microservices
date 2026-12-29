@@ -488,25 +488,32 @@ That result shows both things the lecture wanted to prove:
 - **Load balancing works.** Requests reach **both** pods.
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant PM as Postman
     participant GW as gatewayserver
     participant SVC as Service accounts:8080
     participant A as accounts pod A
     participant B as accounts pod B
-    PM->>GW: POST /peoplebank/accounts/api/create
-    GW->>SVC: http://accounts:8080/api/create
-    SVC->>A: picks pod A
-    A-->>PM: 201 (customer saved in pod A's H2)
-    PM->>GW: GET .../fetchCustomerDetails
-    GW->>SVC: http://accounts:8080/...
-    SVC->>B: picks pod B
-    B-->>PM: 404 (pod B's H2 is empty)
+    rect rgba(5,150,105,0.25)
+        PM->>GW: POST /peoplebank/accounts/api/create
+        GW->>SVC: http://accounts:8080/api/create
+        SVC->>A: picks pod A
+        A-->>PM: 201 (customer saved in pod A's H2)
+    end
+    rect rgba(220,38,38,0.25)
+        PM->>GW: GET .../fetchCustomerDetails
+        GW->>SVC: http://accounts:8080/...
+        SVC->>B: picks pod B
+        B-->>PM: 404 (pod B's H2 is empty)
+    end
     Note over PM,B: a few minutes later
-    PM->>GW: GET .../fetchCustomerDetails
-    GW->>SVC: http://accounts:8080/...
-    SVC->>A: picks pod A
-    A-->>PM: 200 with customer details
+    rect rgba(5,150,105,0.25)
+        PM->>GW: GET .../fetchCustomerDetails
+        GW->>SVC: http://accounts:8080/...
+        SVC->>A: picks pod A
+        A-->>PM: 200 with customer details
+    end
 ```
 
 ### Which part is server-side?
