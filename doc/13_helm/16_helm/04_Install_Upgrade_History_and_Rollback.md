@@ -430,16 +430,21 @@ Helm compares the new YAML with the release and changes only what is different. 
 ### Step 4 — Watch and check
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant H as helm upgrade
     participant D as gatewayserver Deployment
     participant Old as Old pod (s14)
     participant New as New pod (s11)
-    H->>D: new image tag s11 (revision 2)
-    D->>New: create pod
-    Note over Old: still serves traffic
-    New->>New: startup, then readiness probe passes
-    D->>Old: terminate
+    rect rgba(37,99,235,0.25)
+        H->>D: new image tag s11 (revision 2)
+        D->>New: create pod
+    end
+    rect rgba(217,119,6,0.25)
+        Note over Old: still serves traffic
+        New->>New: startup, then readiness probe passes
+        D->>Old: terminate
+    end
 ```
 
 | What the lecture shows | Meaning |

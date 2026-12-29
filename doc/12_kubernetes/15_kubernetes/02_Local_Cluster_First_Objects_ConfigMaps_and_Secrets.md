@@ -257,17 +257,20 @@ kubectl apply -f kubernetes/00_namespace.yml
 What happens behind the scenes:
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant U as You
     participant K as kubectl
     participant A as API server
     participant E as etcd
     participant C as Controller manager
-    U->>K: kubectl apply -f 00_namespace.yml
-    K->>A: send the manifest
-    A->>A: validate it
-    A->>E: store the desired state
-    A-->>K: namespace/peoplebank created
+    rect rgba(37,99,235,0.25)
+        U->>K: kubectl apply -f 00_namespace.yml
+        K->>A: send the manifest
+        A->>A: validate it
+        A->>E: store the desired state
+        A-->>K: namespace/peoplebank created
+    end
     C->>A: watch desired vs actual state
 ```
 
