@@ -2,9 +2,11 @@
 
 > Adapted from [eazybytes/microservices](https://github.com/eazybytes/microservices/tree/4.1.0/section6/v2-spring-cloud-config/build-scripts) (Apache License 2.0).
 
-Build (and optionally push) the Docker images for all microservices (`configserver`, `eurekaserver`,
+Build (and optionally push) the Docker images for all microservices (`configserver`,
 `accounts`, `loans`, `cards`, `gatewayserver`, `message`) with one command, instead of running
 `mvn clean compile jib:dockerBuild` and `docker image push ...` by hand in each module directory.
+From part 14 on there is no `eurekaserver`: the Spring Cloud Kubernetes discovery server is a
+ready-made image (`springcloud/spring-cloud-kubernetes-discoveryserver`), so there is nothing to build.
 
 ## Contents
 
@@ -14,7 +16,7 @@ Build (and optionally push) the Docker images for all microservices (`configserv
 | `build-images.cmd` | Windows       | Batch script, same behavior as the `.sh`  |
 
 Both scripts resolve paths relative to their own location, so the service folders
-(`configserver/`, `eurekaserver/`, `accounts/`, `loans/`, `cards/`, `gatewayserver/`, `message/`) must stay one level above `build-scripts/`
+(`configserver/`, `accounts/`, `loans/`, `cards/`, `gatewayserver/`, `message/`) must stay one level above `build-scripts/`
 at the repo root — you don't need to run the scripts from any particular working directory.
 
 When run with `--parallel`/`-p`, each service's Maven output is written to
@@ -33,11 +35,11 @@ Run from the repository root.
 ### macOS / Linux
 
 ```bash
-./build-scripts/build-images.sh                    # build all 7 services, one at a time
+./build-scripts/build-images.sh                    # build all 6 services, one at a time
 ./build-scripts/build-images.sh accounts cards      # build only the named services
-./build-scripts/build-images.sh --parallel          # build all 7 services concurrently
+./build-scripts/build-images.sh --parallel          # build all 6 services concurrently
 ./build-scripts/build-images.sh -p accounts cards   # build named services concurrently
-./build-scripts/build-images.sh --push              # build all 7 locally, then push each to Docker Hub
+./build-scripts/build-images.sh --push              # build all 6 locally, then push each to Docker Hub
 ./build-scripts/build-images.sh -p --push cards     # push just cards, and combine with -p
 ```
 
@@ -62,7 +64,7 @@ build-scripts\build-images.cmd -p --push cards
 
 ## Behavior
 
-- **No arguments**: builds all seven services, `configserver eurekaserver accounts loans cards gatewayserver message`.
+- **No arguments**: builds all six services, `configserver accounts loans cards gatewayserver message`.
 - **Service names as arguments**: builds only the services listed, in the order given.
 - **`--parallel` / `-p`**: builds the selected services concurrently instead of one at a time.
   Progress and errors for each service go to its own log file under `.build-logs/`; a summary
@@ -71,7 +73,7 @@ build-scripts\build-images.cmd -p --push cards
   `jib:dockerBuild` step as always), runs `docker push` for that image before moving on —
   the same two steps you'd run by hand, just chained together and never pushing a build that
   failed. The image ref is read straight out of each service's `pom.xml` (`<to><image>`,
-  currently `vikas9dev/<service>:s14` on Docker Hub) rather than hardcoded here, so it can't
+  currently `vikas9dev/<service>:s17` on Docker Hub) rather than hardcoded here, so it can't
   drift out of sync if the tag changes later. Combine freely with `--parallel`/`-p` and
   specific service names.
 - **Exit code**: non-zero if any service fails to build (or push). In sequential mode the script

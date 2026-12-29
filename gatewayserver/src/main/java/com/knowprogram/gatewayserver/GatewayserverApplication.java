@@ -2,6 +2,7 @@ package com.knowprogram.gatewayserver;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.cloud.gateway.filter.ratelimit.KeyResolver;
 import org.springframework.cloud.gateway.filter.ratelimit.RedisRateLimiter;
 import org.springframework.cloud.gateway.route.RouteLocator;
@@ -14,13 +15,16 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 
 @SpringBootApplication
+@EnableDiscoveryClient
 public class GatewayserverApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(GatewayserverApplication.class, args);
     }
 
-    // Custom routes: /peoplebank/<service>/** goes to lb://<SERVICE> (the Eureka name), without the prefix.
+    // Custom routes: /peoplebank/<service>/** goes to http://<service>:<port>, without the prefix.
+    // From part 14 the URI is the Kubernetes Service name and port, not lb://<SERVICE>:
+    // the Kubernetes Service spreads the requests over the pods (server-side load balancing).
     // Note: LocalDateTime.now() runs once, when this bean is built. So X-Response-Time always shows
     // the gateway's start time, not the time of each response.
     // Each route also gets one resilience pattern:
@@ -38,7 +42,7 @@ public class GatewayserverApplication {
                     .circuitBreaker(config -> config
                         .setName("accountsCircuitBreaker")
                         .setFallbackUri("forward:/contactSupport")))
-                .uri("lb://ACCOUNTS"))
+                .uri("http://accounts:8080"))
             .route("loans_route", p -> p
                 .path("/peoplebank/loans/**")
                 .filters(f -> f
@@ -52,7 +56,7 @@ public class GatewayserverApplication {
                         // Gateway 5.1 computes each wait as firstBackoff x factor^n, capped at maxBackoff.
                         // The course passes a 4th argument (basedOnPreviousValue); 5.1 no longer has it.
                         .setBackoff(Duration.ofMillis(100), Duration.ofMillis(1000), 2)))
-                .uri("lb://LOANS"))
+                .uri("http://loans:8090"))
             .route("cards_route", p -> p
                 .path("/peoplebank/cards/**")
                 .filters(f -> f
@@ -61,7 +65,7 @@ public class GatewayserverApplication {
                     .requestRateLimiter(config -> config
                         .setRateLimiter(redisRateLimiter())
                         .setKeyResolver(userKeyResolver())))
-                .uri("lb://CARDS"))
+                .uri("http://cards:9000"))
             .build();
     }
 

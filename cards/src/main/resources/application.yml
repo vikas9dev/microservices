@@ -22,6 +22,14 @@ spring:
     # config server url
     import: "optional:configserver:http://localhost:8071/"
 
+  # Service discovery on Kubernetes (part 14). The Spring Cloud Kubernetes discovery client asks
+  # the discovery server for the Kubernetes Services, so the app no longer registers anywhere.
+  # all-namespaces: also find services in other namespaces.
+  cloud:
+    kubernetes:
+      discovery:
+        all-namespaces: true
+
 management:
   # Observability: send traces, logs and metrics to the OTLP endpoint (grafana-lgtm, port 4318).
   opentelemetry:
@@ -67,14 +75,6 @@ management:
     env:
       enabled: true
 
-eureka:
-  instance:
-    preferIpAddress: true
-  client:
-    fetchRegistry: true
-    registerWithEureka: true
-    serviceUrl:
-      defaultZone: http://localhost:8070/eureka/
 
 logging:
   pattern:

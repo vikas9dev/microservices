@@ -3,7 +3,7 @@ name: peoplebank-platform
 description: Umbrella chart that installs the whole PeopleBank stack (infrastructure and all microservices) in one release
 type: application
 version: 0.1.0
-appVersion: "s14"
+appVersion: "s17"
 
 # Paths are relative to this folder. Run `helm dependency build` in each service chart
 # first, then here (see ../README.md).
@@ -16,9 +16,9 @@ dependencies:
     version: 0.1.0
     repository: "file://../peoplebank-services/configserver"
 
-  - name: eurekaserver
+  - name: discoveryserver
     version: 0.1.0
-    repository: "file://../peoplebank-services/eurekaserver"
+    repository: "file://../peoplebank-services/discoveryserver"
 
   - name: accounts
     version: 0.1.0
