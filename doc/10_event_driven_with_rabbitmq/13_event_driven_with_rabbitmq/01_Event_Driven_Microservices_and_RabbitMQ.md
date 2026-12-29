@@ -113,16 +113,21 @@ There are two common ways to do sync communication.
 | **Reactive** | One thread sends the call, then **goes back to the thread pool** for the next request. When the answer arrives, a thread from the pool picks it up. | Efficient |
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant T as Thread (imperative)
     participant R as Thread pool (reactive)
     participant M2 as Microservice 2
-    T->>M2: call
-    Note over T: blocked, waiting
-    M2-->>T: response
-    R->>M2: call
-    Note over R: thread returns to the pool
-    M2-->>R: response (any free thread takes it)
+    rect rgba(37,99,235,0.25)
+        T->>M2: call
+        Note over T: blocked, waiting
+        M2-->>T: response
+    end
+    rect rgba(5,150,105,0.25)
+        R->>M2: call
+        Note over R: thread returns to the pool
+        M2-->>R: response (any free thread takes it)
+    end
 ```
 
 > ⚠️ **Reactive is still synchronous.** It uses threads better. But microservice 1 still does not move to the next step of its business logic until the response comes back. The temporal coupling stays.
@@ -154,14 +159,19 @@ When an event happens, we must tell the services that care about it.
 This is a classic event-driven microservice. The communication is **async**, because the sender does not wait for an answer.
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant O as Order service
     participant B as Event broker
     participant D as Delivery service
-    O->>B: event "order confirmed"
-    Note over O: done, does not wait
-    B-->>D: deliver the event
-    D->>D: start the delivery (later, at its own speed)
+    rect rgba(37,99,235,0.25)
+        O->>B: event "order confirmed"
+        Note over O: done, does not wait
+    end
+    rect rgba(217,119,6,0.25)
+        B-->>D: deliver the event
+        D->>D: start the delivery (later, at its own speed)
+    end
 ```
 
 | | Sync (REST) | Async (event) |
