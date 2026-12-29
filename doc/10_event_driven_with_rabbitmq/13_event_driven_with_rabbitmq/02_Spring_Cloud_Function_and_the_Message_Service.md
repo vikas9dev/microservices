@@ -423,18 +423,23 @@ The composed function gets one path: the function names **joined, with no pipe a
 | `email\|sms` | `POST http://localhost:9010/emailsms` |
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant P as Postman
     participant M as message :9010
     participant E as email()
     participant S as sms()
     P->>M: POST /emailsms (AccountsMsgDto JSON)
-    M->>E: apply(AccountsMsgDto)
-    E->>E: log "Sending email with the details"
-    E-->>M: AccountsMsgDto
-    M->>S: apply(AccountsMsgDto)
-    S->>S: log "Sending sms with the details"
-    S-->>M: accountNumber (Long)
+    rect rgba(37,99,235,0.25)
+        M->>E: apply(AccountsMsgDto)
+        E->>E: log "Sending email with the details"
+        E-->>M: AccountsMsgDto
+    end
+    rect rgba(5,150,105,0.25)
+        M->>S: apply(AccountsMsgDto)
+        S->>S: log "Sending sms with the details"
+        S-->>M: accountNumber (Long)
+    end
     M-->>P: account number
 ```
 
