@@ -561,18 +561,25 @@ dependencies:
 What happens when Helm renders the accounts Deployment:
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant U as helm install peoplebank
     participant P as peoplebank-platform
     participant A as accounts chart
     participant L as peoplebank-common
-    U->>P: render the umbrella chart
-    P->>A: pass global.* (namespace, configMapName, ...)
-    A->>L: include "peoplebank.deployment" with accounts' dot
-    L->>L: check .Values.global is set
-    L->>L: include labels and podLabels (dict ctx + name)
-    L-->>A: Deployment YAML text
-    A-->>U: accounts-deployment in namespace peoplebank
+    rect rgba(37,99,235,0.25)
+        U->>P: render the umbrella chart
+        P->>A: pass global.* (namespace, configMapName, ...)
+    end
+    rect rgba(217,119,6,0.25)
+        A->>L: include "peoplebank.deployment" with accounts' dot
+        L->>L: check .Values.global is set
+        L->>L: include labels and podLabels (dict ctx + name)
+    end
+    rect rgba(5,150,105,0.25)
+        L-->>A: Deployment YAML text
+        A-->>U: accounts-deployment in namespace peoplebank
+    end
 ```
 
 The values come from two places:
