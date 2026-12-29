@@ -315,23 +315,30 @@ Each side owns one output and one input. The destination names must match across
 | accounts | `updateCommunication-in-0` | in | `communication-sent` | queue `communication-sent.accounts` |
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant C as Client (Postman)
     participant G as Gateway :8072
     participant A as accounts :8080
     participant R as RabbitMQ :5672
     participant M as message :9010
-    C->>G: POST /peoplebank/accounts/api/create
-    G->>A: forward the request
-    A->>A: save customer + account
-    A->>R: StreamBridge.send("sendCommunication-out-0", AccountsMsgDto)
-    A-->>G: 201 Created
-    G-->>C: 201 Created
-    R->>M: queue send-communication.message
-    M->>M: email() then sms()
-    M->>R: account number (return value of sms)
-    R->>A: queue communication-sent.accounts
-    A->>A: updateCommunication: communicationSw = true
+    rect rgba(37,99,235,0.25)
+        C->>G: POST /peoplebank/accounts/api/create
+        G->>A: forward the request
+        A->>A: save customer + account
+        A->>R: StreamBridge.send("sendCommunication-out-0", AccountsMsgDto)
+        A-->>G: 201 Created
+        G-->>C: 201 Created
+    end
+    rect rgba(5,150,105,0.25)
+        R->>M: queue send-communication.message
+        M->>M: email() then sms()
+    end
+    rect rgba(217,119,6,0.25)
+        M->>R: account number (return value of sms)
+        R->>A: queue communication-sent.accounts
+        A->>A: updateCommunication: communicationSw = true
+    end
 ```
 
 Note the order. The client gets `201` **before** the message service runs. The `communicationSw` update happens later, in the background.
