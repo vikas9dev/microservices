@@ -288,17 +288,22 @@ kubectl get nodes
 | `kubectl get nodes` | Three nodes, all `Ready` |
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant You as Your terminal
     participant G as gcloud
     participant K as kubeconfig
     participant C as GKE cluster
-    You->>G: gcloud container clusters get-credentials
-    G->>C: read the API address and CA (Certificate Authority) data
-    G->>K: write a new entry, set the current context
-    You->>K: kubectl get nodes
-    K->>C: send the call to the GKE API server
-    C-->>You: 3 nodes, Ready
+    rect rgba(5,150,105,0.25)
+        You->>G: gcloud container clusters get-credentials
+        G->>C: read the API address and CA (Certificate Authority) data
+        G->>K: write a new entry, set the current context
+    end
+    rect rgba(37,99,235,0.25)
+        You->>K: kubectl get nodes
+        K->>C: send the call to the GKE API server
+        C-->>You: 3 nodes, Ready
+    end
 ```
 
 ---
@@ -418,19 +423,24 @@ Each POST needs a new client-credentials token (**Get New Access Token** in the 
 The `404` is not a failure of the cloud setup. It comes from the data store:
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant P as Postman
     participant G as gatewayserver
     participant S as accounts Service
     participant A1 as accounts pod 1 (H2)
     participant A2 as accounts pod 2 (H2)
-    P->>G: POST /accounts/api/create
-    G->>S: forward
-    S->>A1: saved in pod 1 memory only
-    P->>G: GET fetchCustomerDetails
-    G->>S: forward
-    S->>A2: pod 2 has no such customer
-    A2-->>P: 404 Not Found
+    rect rgba(5,150,105,0.25)
+        P->>G: POST /accounts/api/create
+        G->>S: forward
+        S->>A1: saved in pod 1 memory only
+    end
+    rect rgba(220,38,38,0.25)
+        P->>G: GET fetchCustomerDetails
+        G->>S: forward
+        S->>A2: pod 2 has no such customer
+        A2-->>P: 404 Not Found
+    end
 ```
 
 - accounts runs **2 pods** (`replicaCount: 2` in `helm/peoplebank-services/accounts/values.yaml`).
