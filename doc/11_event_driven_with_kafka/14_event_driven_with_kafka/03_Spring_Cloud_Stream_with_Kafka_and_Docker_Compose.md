@@ -282,6 +282,52 @@ flowchart LR
 
 Four containers run in Docker: Redis, Grafana LGTM (`grafana/otel-lgtm`), Keycloak and Kafka. The only change from part 10: Kafka runs in place of RabbitMQ.
 
+<details>
+<summary>🐳 Commands to start the four containers (click to open)</summary>
+
+<br/>
+
+The services run in your IDE, so they reach each container on `localhost`. Stop RabbitMQ first if it still runs from part 10: `docker rm -f rabbitmq`.
+
+```bash
+# 1. Kafka: the broker (this part). --name kafka makes the docker exec commands below work.
+docker run -d --name kafka -p 127.0.0.1:9092:9092 apache/kafka:4.3.1
+
+# 2. Redis: the gateway's rate limiter (part 07)
+docker run -d --name peoplebankredis -p 127.0.0.1:6379:6379 redis:8
+
+# 3. Grafana LGTM: logs, traces and metrics (part 08). Grafana: http://localhost:3000 (admin / admin)
+docker run -d --name grafana-lgtm \
+  -p 127.0.0.1:3000:3000 -p 127.0.0.1:4317:4317 -p 127.0.0.1:4318:4318 \
+  grafana/otel-lgtm:0.43.0
+
+# 4. Keycloak (part 09). It reuses the volume keycloak-data, so the clients, roles and users are already there.
+docker run -d --name keycloak -p 127.0.0.1:7080:8080 \
+  -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
+  -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
+  -v keycloak-data:/opt/keycloak/data \
+  quay.io/keycloak/keycloak:26.7.3 start-dev
+```
+
+| Check | Command or URL |
+|---|---|
+| All four containers run | `docker ps --format '{{.Names}}\t{{.Status}}'` |
+| Kafka answers | `docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list` (empty before the services start) |
+| Keycloak still has your data | http://localhost:7080 → log in `admin` / `admin` → **Clients** shows `peoplebank-callcenter-cc` |
+| Redis answers | `docker exec peoplebankredis redis-cli ping` → `PONG` |
+
+- **Kafka started with the course command** (`docker run -d -p 9092:9092 apache/kafka:4.3.1`, no `--name`): it works, but Docker gives it a random name. Use that name from `docker ps` in the `docker exec` commands, or remove it with `docker rm -f <name>` and use the command above.
+- **No volume for Kafka:** its data (topics, offsets) lives inside the container. `docker rm` deletes it. Spring Cloud Stream creates the topics again when the services start.
+- **`The container name "/keycloak" is already in use`:** the container exists but is stopped. Start it with `docker start keycloak`. The same works for the other three.
+- **Next day:** these commands have no `--rm`, so the containers stay after a stop. Run `docker start kafka peoplebankredis grafana-lgtm keycloak`.
+- **`127.0.0.1`:** only your own machine can reach the ports. Kafka, Redis, the OTLP ports and Keycloak's dev mode have no real security of their own here.
+- **Lost the Keycloak volume?** Start Keycloak with the command above, then run `docker-compose/keycloak-setup.sh` with `KEYCLOAK_CONTAINER=keycloak` (part 09, note 05 §11).
+- **Port already in use:** a Compose stack may still run. Stop it from the `docker-compose` folder with `docker compose down`. Your volumes stay.
+
+---
+
+</details><br/>
+
 ### Start the services in the IDE
 
 Start them in this order:
@@ -292,6 +338,50 @@ Start them in this order:
 4. gatewayserver
 
 ### Check the topics and consumer groups
+
+<details>
+<summary>🖥️ A web UI: Kafbat UI (click to open)</summary>
+
+<br/>
+
+Kafbat UI is a free, open-source (Apache 2.0) web UI for Kafka. It is the maintained continuation of **Provectus Kafka UI**, the best-known Kafka web UI. Provectus has had no new code since July 2024, and key contributors carry it on as Kafbat.
+
+```bash
+docker run -d --name kafka-ui --network host \
+  -e SERVER_PORT=8085 \
+  -e KAFKA_CLUSTERS_0_NAME=local \
+  -e KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=localhost:9092 \
+  ghcr.io/kafbat/kafka-ui:latest
+```
+
+Open http://localhost:8085.
+
+| Part | Why |
+|---|---|
+| `--network host` | Kafka tells its clients to connect to `localhost:9092`. With host networking, `localhost` inside the UI container is your machine, so that address works |
+| `SERVER_PORT=8085` | The UI uses port 8080 by default, but accounts already uses 8080 |
+| `KAFKA_CLUSTERS_0_*` | The cluster name shown in the UI, and the broker address |
+
+| Where in the UI | What you see |
+|---|---|
+| Dashboard | Cluster `local`: **ONLINE**, 1 broker, KRaft |
+| **Topics** | `send-communication` and `communication-sent`. Click one → **Messages** shows each `AccountsMsgDto` JSON |
+| **Consumers** | `accounts` and `message`, state **STABLE**. Click one to see its partitions, offsets and lag |
+
+- ⚠️ **Linux only.** `--network host` works this way only on Linux. On Docker Desktop (Windows or Mac), use `-p 8085:8085` and the broker `host.docker.internal:9092`. Kafka must then also advertise that address, so the Compose setup below is easier there.
+- **With Docker Compose:** the repo's `compose.yml` already has a `kafka-ui` service (section 9). It starts with the stack, at the same address http://localhost:8085.
+- **Stop it:** `docker rm -f kafka-ui`.
+
+| Other Kafka UIs | Licence |
+|---|---|
+| Redpanda Console | BSL (Business Source License): source-available, free for local use |
+| AKHQ | Apache 2.0 |
+| Offset Explorer | Desktop app, free for personal use |
+| Conduktor | Commercial, with a free tier |
+
+---
+
+</details><br/>
 
 Kafka has **no official UI** (user interface). The course uses an IntelliJ plugin, **Kafkalytic**:
 
@@ -341,23 +431,33 @@ You get **201**. (When you run accounts without the gateway, use **Accounts** �
 The full flow on Kafka:
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant C as Client (Postman)
     participant G as Gateway :8072
     participant A as accounts :8080
     participant K as Kafka :9092
     participant M as message :9010
-    C->>G: POST /peoplebank/accounts/api/create
-    G->>A: forward the request
-    A->>A: save customer + account
-    A->>K: StreamBridge → topic send-communication
-    A-->>G: 201 Created
-    G-->>C: 201 Created
-    K->>M: consumer group "message"
-    M->>M: email() then sms()
-    M->>K: account number → topic communication-sent
-    K->>A: consumer group "accounts"
-    A->>A: updateCommunication: communicationSw = true
+    rect rgba(37,99,235,0.25)
+        Note over C,A: sync: the client waits
+        C->>G: POST /peoplebank/accounts/api/create
+        G->>A: forward the request
+        A->>A: save customer + account
+        A->>K: StreamBridge → topic send-communication
+        A-->>G: 201 Created
+        G-->>C: 201 Created
+    end
+    rect rgba(5,150,105,0.25)
+        Note over A,M: async: send
+        K->>M: consumer group "message"
+        M->>M: email() then sms()
+    end
+    rect rgba(217,119,6,0.25)
+        Note over A,M: async: reply
+        M->>K: account number → topic communication-sent
+        K->>A: consumer group "accounts"
+        A->>A: updateCommunication: communicationSw = true
+    end
 ```
 
 ---
@@ -480,6 +580,31 @@ In both services, replace `rabbitmq` with `kafka` in `depends_on`, and replace t
 
 `SPRING_CLOUD_STREAM_KAFKA_BINDER_BROKERS` overrides `spring.cloud.stream.kafka.binder.brokers` from `application.yml`. The message service gets the same variable, with `SPRING_APPLICATION_NAME: "message"`.
 
+### Kafka UI (repo only)
+
+The repo adds a `kafka-ui` service, Kafbat UI from section 7. The course does not have it.
+
+```yaml
+    kafka-ui:
+        image: ghcr.io/kafbat/kafka-ui:v1.5.1
+        container_name: kafka-ui
+        ports:
+            - "127.0.0.1:8085:8080"  # 127.0.0.1 only: the UI has no login, and it can read and delete topics.
+        depends_on:
+            kafka:
+                condition: service_healthy
+        environment:
+            KAFKA_CLUSTERS_0_NAME: peoplebank
+            KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+```
+
+| Part | Why |
+|---|---|
+| `127.0.0.1:8085:8080` | The UI listens on 8080 inside the container. On the host it gets 8085, because accounts uses 8080 when it runs in the IDE |
+| `127.0.0.1` | Only your own machine can open it. The UI has no login, and anyone who opens it can delete topics |
+| `kafka:29092` | The container listener. Inside the Docker network `localhost` is the UI container itself |
+| `depends_on` + `service_healthy` | The UI starts after Kafka passes its healthcheck |
+
 ### Tags and env files
 
 - Replace every `s13` with `s14` in `compose.yml`.
@@ -514,6 +639,8 @@ You cannot open the H2 console now. From part 09 on, accounts has no host port i
 
 All of these lines share one traceId (section 5).
 
+> 💡 **Or open Kafbat UI** at http://localhost:8085 → **Topics** → `send-communication` → **Messages**. You see the event that accounts sent.
+
 ### Clean up
 
 ```bash
@@ -540,7 +667,7 @@ This stops and deletes all the containers.
 | `SPRING_CLOUD_STREAM_KAFKA_BINDER_BROKERS` | `kafka:9092` | `kafka:29092` |
 | Healthcheck | A shell command with the host name `kafka` | `nc -z localhost 9092` |
 | Kafka image | Version from the Quick Start page at that time | `apache/kafka:4.3.1` |
-| Checking topics | IntelliJ plugin Kafkalytic | Kafkalytic, or `kafka-topics.sh` / `kafka-consumer-groups.sh` in the container |
+| Checking topics | IntelliJ plugin Kafkalytic | Kafkalytic, `kafka-topics.sh` / `kafka-consumer-groups.sh` in the container, or Kafbat UI (`kafka-ui` service, http://localhost:8085) |
 | Gateway path | `/<course-bank>/accounts/**` | `/peoplebank/accounts/**` |
 | Versions | Spring Boot 4.1 | Spring Boot 4.2.0, Spring Cloud 2026.0.0, Java 25, Kafka 4.3.1 |
 

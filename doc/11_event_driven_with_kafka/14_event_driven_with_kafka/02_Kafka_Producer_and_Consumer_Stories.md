@@ -50,18 +50,25 @@ So each service is a producer for one topic and a consumer for the other.
 ## 2. 📤 The Producer Story in Seven Steps
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant P as Producer (accounts)
     participant L as Leader broker
     participant F as Follower brokers
-    Note over P: 1. configure (brokers, serializer, batching)
-    Note over P: 2. pick the topic
-    P->>L: 3. send (topic, serialized message, optional key)
-    Note over L: 4. partition chosen
-    Note over L: 5. offset assigned, message appended
-    L->>F: 6. replicate (if enabled)
-    L-->>P: 7. acknowledgement or error
-    Note over P: retry on error, or carry on
+    rect rgba(5,150,105,0.25)
+        Note over P: 1. configure (brokers, serializer, batching)
+        Note over P: 2. pick the topic
+    end
+    rect rgba(37,99,235,0.25)
+        P->>L: 3. send (topic, serialized message, optional key)
+        Note over L: 4. partition chosen
+        Note over L: 5. offset assigned, message appended
+        L->>F: 6. replicate (if enabled)
+    end
+    rect rgba(217,119,6,0.25)
+        L-->>P: 7. acknowledgement or error
+        Note over P: retry on error, or carry on
+    end
 ```
 
 | Step | What happens |
@@ -219,17 +226,22 @@ Kafka calls this setting `acks`:
 The message is now stored safely in a partition. Next, a consumer must read it.
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant C as Consumer (message)
     participant B as Kafka broker
-    C->>B: 1. join group "message", subscribe to topic
-    B-->>C: 2. assign partitions
-    Note over C: 3. know the last processed offset
-    loop poll loop
-        C->>B: 4. fetch request (topic, partition, offset, how many)
-        B-->>C: 5. fetch response (messages + offsets + metadata)
-        Note over C: 6. process the messages
-        C->>B: 7. commit the offset
+    rect rgba(5,150,105,0.25)
+        C->>B: 1. join group "message", subscribe to topic
+        B-->>C: 2. assign partitions
+        Note over C: 3. know the last processed offset
+    end
+    rect rgba(217,119,6,0.25)
+        loop poll loop
+            C->>B: 4. fetch request (topic, partition, offset, how many)
+            B-->>C: 5. fetch response (messages + offsets + metadata)
+            Note over C: 6. process the messages
+            C->>B: 7. commit the offset
+        end
     end
 ```
 
