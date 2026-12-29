@@ -354,16 +354,23 @@ Both end with **the same final colour**. That final colour is the **session key*
 ### The six steps
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant B as Browser (client)
     participant S as Server (amazon.com)
-    B->>S: 1. TCP handshake (connection set up)
-    B->>S: 2. Client hello + browser's key share
-    S->>B: 3. Server hello + server's key share
-    Note over B,S: Both compute the same session key.<br/>It is never sent.
-    S->>B: 4. Certificate + signature made with private key
-    Note over B: 5. Check certificate with CA root certificates.<br/>Check signature with the public key.
-    B->>S: 6. Encrypted data, both ways, with the session key
+    rect rgba(5,150,105,0.25)
+        B->>S: 1. TCP handshake (connection set up)
+        B->>S: 2. Client hello + browser's key share
+        S->>B: 3. Server hello + server's key share
+        Note over B,S: Both compute the same session key.<br/>It is never sent.
+    end
+    rect rgba(217,119,6,0.25)
+        S->>B: 4. Certificate + signature made with private key
+        Note over B: 5. Check certificate with CA root certificates.<br/>Check signature with the public key.
+    end
+    rect rgba(37,99,235,0.25)
+        B->>S: 6. Encrypted data, both ways, with the session key
+    end
 ```
 
 TCP = Transmission Control Protocol. In step 5, the CA **root certificates** live in the OS (Operating System) or in the browser. Anyone can **check** a signature with the public key. No one can **make** a new signature with it.
@@ -456,20 +463,25 @@ So we need two things: the traffic is **encrypted**, and accounts is **sure** it
 ### The steps
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant CP as Control plane (istiod)
     participant A as accounts container
     participant PA as accounts proxy
     participant PL as loans proxy
     participant L as loans container
-    CP->>PA: 0. certificate + mesh root certificate
-    CP->>PL: 0. certificate + mesh root certificate
-    A->>PA: 1. plain HTTP request to loans
-    PA->>PL: 2. TLS handshake, both present certificates
-    Note over PA,PL: 3. Each checks the other's certificate<br/>locally with the mesh root certificate
-    PA->>PL: 4. original request, encrypted
-    PL->>L: 5. decrypt, forward as plain HTTP
-    L-->>A: response returns the same way
+    rect rgba(124,58,237,0.25)
+        CP->>PA: 0. certificate + mesh root certificate
+        CP->>PL: 0. certificate + mesh root certificate
+    end
+    rect rgba(37,99,235,0.25)
+        A->>PA: 1. plain HTTP request to loans
+        PA->>PL: 2. TLS handshake, both present certificates
+        Note over PA,PL: 3. Each checks the other's certificate<br/>locally with the mesh root certificate
+        PA->>PL: 4. original request, encrypted
+        PL->>L: 5. decrypt, forward as plain HTTP
+        L-->>A: response returns the same way
+    end
 ```
 
 - **Step 0** happens before any request, when each pod starts. The control plane also **renews** the certificates automatically.

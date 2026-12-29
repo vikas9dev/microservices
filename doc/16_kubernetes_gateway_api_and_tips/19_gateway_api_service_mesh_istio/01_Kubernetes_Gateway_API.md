@@ -272,19 +272,24 @@ The setup in the lecture:
 A client calls `peoplebank.com/accounts`:
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant C as Client
     participant D as DNS
     participant G as Gateway (load balancer)
     participant S as accounts Service (ClusterIP)
     participant P as accounts Pod
-    C->>D: Resolve peoplebank.com
-    D-->>C: IP of the Gateway
-    C->>G: GET /accounts
-    Note over G: Match host + path to an HTTPRoute<br/>Apply extra rules (add/remove headers)
-    G->>S: Forward request
-    S->>P: Send to one Pod
-    P-->>C: Response (back through the Gateway)
+    rect rgba(8,145,178,0.25)
+        C->>D: Resolve peoplebank.com
+        D-->>C: IP of the Gateway
+    end
+    rect rgba(37,99,235,0.25)
+        C->>G: GET /accounts
+        Note over G: Match host + path to an HTTPRoute<br/>Apply extra rules (add/remove headers)
+        G->>S: Forward request
+        S->>P: Send to one Pod
+        P-->>C: Response (back through the Gateway)
+    end
 ```
 
 - DNS gives the Gateway's IP. Usually this is a load balancer created automatically with the Gateway.
