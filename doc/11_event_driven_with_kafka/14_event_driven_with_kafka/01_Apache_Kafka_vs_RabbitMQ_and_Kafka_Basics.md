@@ -32,16 +32,23 @@ In part 10, `accounts` and `message` talked **asynchronously** through **RabbitM
 This part builds the **same flow** with **Apache Kafka**:
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2'}}}%%
 sequenceDiagram
     participant A as accounts
     participant K as Kafka
     participant M as message
-    A->>K: event on topic send-communication
-    K-->>M: message reads it (group "message")
-    M->>M: log "Sending email..." and "Sending sms..."
-    M->>K: account number on topic communication-sent
-    K-->>A: accounts reads it (group "accounts")
-    A->>A: set communicationSw = true
+    rect rgba(5,150,105,0.25)
+        Note over A,M: send: accounts → Kafka → message
+        A->>K: event on topic send-communication
+        K-->>M: message reads it (group "message")
+        M->>M: log "Sending email..." and "Sending sms..."
+    end
+    rect rgba(217,119,6,0.25)
+        Note over A,M: reply: message → Kafka → accounts
+        M->>K: account number on topic communication-sent
+        K-->>A: accounts reads it (group "accounts")
+        A->>A: set communicationSw = true
+    end
 ```
 
 | Part | Broker | Model |
@@ -263,6 +270,8 @@ flowchart LR
     class P1,P2 prod
     class T1,T2 topic
     class B2,B3 broker
+    style C fill:#1E1E2E,stroke:#3B82F6,color:#fff
+    style B1 fill:#1E1E2E,stroke:#D97706,stroke-width:2px,color:#fff
 ```
 
 ---
@@ -349,6 +358,8 @@ flowchart LR
     classDef p1 fill:#059669,stroke:#059669,color:#fff
     class A0,A1,A2,A3 p0
     class B0,B1,B2 p1
+    style P0 fill:#1E1E2E,stroke:#2563EB,stroke-width:2px,color:#fff
+    style P1 fill:#1E1E2E,stroke:#059669,stroke-width:2px,color:#fff
 ```
 
 Once a message is stored in a partition and has its offset, it is ready for the consumers.
@@ -392,6 +403,8 @@ flowchart LR
     classDef cons fill:#059669,stroke:#059669,color:#fff
     class P0,P1 part
     class C1,C2 cons
+    style T fill:#1E1E2E,stroke:#0891B2,stroke-width:2px,color:#fff
+    style G fill:#1E1E2E,stroke:#059669,stroke-width:2px,color:#fff
 ```
 
 > 💡 **The group rules interviewers ask about.** *(Interview extra, not in the lecture.)*
