@@ -210,41 +210,9 @@ A Kubernetes cluster has two types of nodes:
 | **Master node** | **Control plane** | Controls and maintains the whole cluster |
 | **Worker node** | — | Does the real work: runs our microservices and handles their traffic |
 
-```mermaid
-flowchart LR
-    U["kubectl CLI<br/>or admin UI"]
-    subgraph CP["Master node (control plane)"]
-        API["kube-apiserver"]
-        SCH["Scheduler"]
-        CM["Controller manager"]
-        ETCD[("etcd")]
-    end
-    subgraph W["Worker node"]
-        KL["kubelet"]
-        KP["kube-proxy"]
-        POD["Pod<br/>accounts container"]
-    end
-    U -->|"YAML instructions"| API
-    API <--> SCH
-    API <--> CM
-    API <--> ETCD
-    API <--> KL
-    KL --> POD
-    KP -.->|"network rules"| POD
+![A Kubernetes cluster: admin tools send YAML to the kube API server in the control plane, which also holds the controller manager, scheduler and etcd. The API server talks to the kubelet on two worker nodes. Each worker node has kube-proxy, kubelet, a container runtime and two pods. Users reach the services through kube-proxy.](img/06-cluster-architecture.svg)
 
-    classDef user fill:#2563EB,stroke:#2563EB,color:#fff
-    classDef api fill:#7C3AED,stroke:#7C3AED,color:#fff
-    classDef cp fill:#0891B2,stroke:#0891B2,color:#fff
-    classDef store fill:#D97706,stroke:#D97706,color:#fff
-    classDef worker fill:#059669,stroke:#059669,color:#fff
-    classDef pod fill:#DC2626,stroke:#DC2626,color:#fff
-    class U user
-    class API api
-    class SCH,CM cp
-    class ETCD store
-    class KL,KP worker
-    class POD pod
-```
+> 🖼️ *One control plane manages two worker nodes. Each worker node runs its pods through the kubelet and the container runtime.* Source: drawn for this repo.
 
 The lecture's slide shows one master node and two worker nodes. A real cluster can have any number of both:
 
