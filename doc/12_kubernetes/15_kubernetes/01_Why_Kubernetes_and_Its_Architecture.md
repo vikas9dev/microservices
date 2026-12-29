@@ -71,19 +71,26 @@ Big companies cannot accept downtime during a release. A rollout avoids it.
 Example from the lecture: accounts runs 3 containers in production. You release a new image.
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant O as Orchestrator
     participant Old as accounts v1 (3 containers)
     participant New as accounts v2
-    O->>New: Start container 1 with the new image
-    New-->>O: Container 1 is up and ready
-    O->>Old: Stop one old container
-    O->>New: Start container 2 with the new image
-    New-->>O: Container 2 is up and ready
-    O->>Old: Stop the second old container
-    O->>New: Start container 3 with the new image
-    New-->>O: Container 3 is up and ready
-    O->>Old: Stop the last old container
+    rect rgba(37,99,235,0.25)
+        O->>New: Start container 1 with the new image
+        New-->>O: Container 1 is up and ready
+        O->>Old: Stop one old container
+    end
+    rect rgba(5,150,105,0.25)
+        O->>New: Start container 2 with the new image
+        New-->>O: Container 2 is up and ready
+        O->>Old: Stop the second old container
+    end
+    rect rgba(217,119,6,0.25)
+        O->>New: Start container 3 with the new image
+        New-->>O: Container 3 is up and ready
+        O->>Old: Stop the last old container
+    end
     Note over O,New: Users always reach at least 3 running containers.<br/>No downtime.
 ```
 
@@ -309,6 +316,7 @@ flowchart LR
 What happens when you ask to deploy accounts with 3 replicas:
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant U as kubectl / admin UI
     participant API as kube-apiserver
@@ -316,14 +324,20 @@ sequenceDiagram
     participant S as Scheduler
     participant K as kubelet (chosen worker node)
     participant CM as Controller manager
-    U->>API: YAML: deploy accounts, 3 replicas
-    API->>E: Store the desired state
-    API->>S: Which worker node should run it?
-    S-->>API: Worker node 2 has free capacity
-    API->>K: Run accounts on this node
-    K->>K: Start the containers inside pods
-    CM->>API: Read the desired state (from etcd)
-    CM->>CM: Compare with the actual state, fix any gap
+    rect rgba(37,99,235,0.25)
+        U->>API: YAML: deploy accounts, 3 replicas
+        API->>E: Store the desired state
+    end
+    rect rgba(5,150,105,0.25)
+        API->>S: Which worker node should run it?
+        S-->>API: Worker node 2 has free capacity
+        API->>K: Run accounts on this node
+        K->>K: Start the containers inside pods
+    end
+    rect rgba(217,119,6,0.25)
+        CM->>API: Read the desired state (from etcd)
+        CM->>CM: Compare with the actual state, fix any gap
+    end
 ```
 
 Notice that every arrow goes through the **kube-apiserver**. The scheduler and the controller manager also read the desired state from etcd **through** the API server.

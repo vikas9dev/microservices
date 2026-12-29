@@ -116,16 +116,21 @@ What the lecture shows next:
 The second row is the goal. The third row shows the normal path still works.
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant C as Client (Postman)
     participant G as gatewayserver<br/>(LoadBalancer, 8072)
     participant A as accounts<br/>(ClusterIP, 8080)
-    C->>A: POST localhost:8080/api/create
-    A--xC: Connection refused (no outside access)
-    C->>G: GET localhost:8072/peoplebank/accounts/api/...
-    G->>A: GET accounts:8080/api/... (inside the cluster)
-    A-->>G: 200 OK
-    G-->>C: 200 OK
+    rect rgba(220,38,38,0.25)
+        C->>A: POST localhost:8080/api/create
+        A--xC: Connection refused (no outside access)
+    end
+    rect rgba(5,150,105,0.25)
+        C->>G: GET localhost:8072/peoplebank/accounts/api/...
+        G->>A: GET accounts:8080/api/... (inside the cluster)
+        A-->>G: 200 OK
+        G-->>C: 200 OK
+    end
 ```
 
 ### In this repo
