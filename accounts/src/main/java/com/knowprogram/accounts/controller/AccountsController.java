@@ -3,7 +3,7 @@ package com.knowprogram.accounts.controller;
 import com.knowprogram.accounts.constants.AccountConstants;
 import com.knowprogram.accounts.dto.AccountsContactDto;
 import com.knowprogram.accounts.dto.CustomerDTO;
-import com.knowprogram.accounts.dto.ErrorResponseDTO;
+import com.knowprogram.common.dto.ErrorResponseDto;
 import com.knowprogram.accounts.dto.ResponseDTO;
 import com.knowprogram.accounts.service.AccountService;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
@@ -57,7 +57,7 @@ public class AccountsController {
         @ApiResponse(
             responseCode = "500",
             description = "HTTP Status 500 - Internal Server Error",
-            content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))
+            content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))
         )
     })
     @PostMapping("/create")
@@ -79,7 +79,7 @@ public class AccountsController {
         @ApiResponse(
             responseCode = "500",
             description = "HTTP Status 500 - Internal Server Error",
-            content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))
+            content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))
         )
     })
     @GetMapping("/fetch")
@@ -102,7 +102,7 @@ public class AccountsController {
         @ApiResponse(
             responseCode = "500",
             description = "HTTP Status 500 - Internal Server Error",
-            content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))
+            content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))
         )
     })
     @PutMapping("/update")
@@ -128,7 +128,7 @@ public class AccountsController {
         @ApiResponse(
             responseCode = "500",
             description = "HTTP Status 500 - Internal Server Error",
-            content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))
+            content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))
         )
     })
     @DeleteMapping("/delete")

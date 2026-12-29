@@ -1,4 +1,4 @@
-package com.knowprogram.loans.dto;
+package com.knowprogram.common.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;

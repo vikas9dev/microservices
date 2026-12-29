@@ -3,7 +3,7 @@ name: peoplebank-platform
 description: Umbrella chart that installs the whole PeopleBank stack (infrastructure and all microservices) in one release
 type: application
 version: 0.1.0
-appVersion: "s17"
+appVersion: "s20"
 
 # Paths are relative to this folder. Run `helm dependency build` in each service chart
 # first, then here (see ../README.md).

@@ -3,7 +3,7 @@ package com.knowprogram.cards.controller;
 import com.knowprogram.cards.constants.CardsConstants;
 import com.knowprogram.cards.dto.CardsDto;
 import com.knowprogram.cards.dto.ContactDto;
-import com.knowprogram.cards.dto.ErrorResponseDto;
+import com.knowprogram.common.dto.ErrorResponseDto;
 import com.knowprogram.cards.dto.ResponseDto;
 import com.knowprogram.cards.service.CardsService;
 import io.github.resilience4j.bulkhead.annotation.Bulkhead;

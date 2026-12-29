@@ -2,7 +2,7 @@ package com.knowprogram.loans.controller;
 
 import com.knowprogram.loans.constants.LoansConstants;
 import com.knowprogram.loans.dto.ContactDto;
-import com.knowprogram.loans.dto.ErrorResponseDto;
+import com.knowprogram.common.dto.ErrorResponseDto;
 import com.knowprogram.loans.dto.LoansDto;
 import com.knowprogram.loans.dto.ResponseDto;
 import com.knowprogram.loans.service.LoansService;

@@ -10,8 +10,8 @@ replicaCount: 1
 
 image:
   repository: vikas9dev/configserver
-  tag: s17
-  # The s17 tag is rebuilt under the same name, so check Docker Hub for a newer image on every
+  tag: s20
+  # The s20 tag is rebuilt under the same name, so check Docker Hub for a newer image on every
   # start. Images built only on your machine (no --push) need IfNotPresent instead.
   pullPolicy: Always
 
