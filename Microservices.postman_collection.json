@@ -1048,7 +1048,7 @@
 					"response": []
 				}
 			],
-			"description": "Direct calls to accounts, without the gateway. From part 09, Docker Compose publishes no host port for accounts, loans and cards, so these work only when the service runs locally (IDE or mvn). In Docker, use the gateway folders."
+			"description": "Direct calls to accounts, without the gateway. From part 09, Docker Compose publishes no host port for accounts, loans and cards, so these work only when the service runs locally (IDE or mvn). In Docker, use the gateway folders. On Kubernetes (part 12 on), accounts is a ClusterIP Service, so a direct call gives Connection refused. To test it directly, run: kubectl port-forward -n peoplebank svc/accounts 8080:8080"
 		},
 		{
 			"name": "Loans",
@@ -1700,7 +1700,7 @@
 					"response": []
 				}
 			],
-			"description": "Direct calls to loans, without the gateway. From part 09, Docker Compose publishes no host port for accounts, loans and cards, so these work only when the service runs locally (IDE or mvn). In Docker, use the gateway folders."
+			"description": "Direct calls to loans, without the gateway. From part 09, Docker Compose publishes no host port for accounts, loans and cards, so these work only when the service runs locally (IDE or mvn). In Docker, use the gateway folders. On Kubernetes (part 12 on), loans is a ClusterIP Service, so a direct call gives Connection refused. To test it directly, run: kubectl port-forward -n peoplebank svc/loans 8090:8090"
 		},
 		{
 			"name": "Cards",
@@ -2516,7 +2516,7 @@
 					"response": []
 				}
 			],
-			"description": "Direct calls to cards, without the gateway. From part 09, Docker Compose publishes no host port for accounts, loans and cards, so these work only when the service runs locally (IDE or mvn). In Docker, use the gateway folders."
+			"description": "Direct calls to cards, without the gateway. From part 09, Docker Compose publishes no host port for accounts, loans and cards, so these work only when the service runs locally (IDE or mvn). In Docker, use the gateway folders. On Kubernetes (part 12 on), cards is a ClusterIP Service, so a direct call gives Connection refused. To test it directly, run: kubectl port-forward -n peoplebank svc/cards 9000:9000"
 		},
 		{
 			"name": "Config Server",
@@ -4387,7 +4387,7 @@
 		},
 		{
 			"name": "Gateway Server - Security",
-			"description": "Part 09: the gateway is an OAuth2 resource server. GET calls are open. POST/PUT/DELETE need a JWT with the role ACCOUNTS, CARDS or LOANS. The Client Credentials and Authorization Code requests use the OAuth 2.0 auth tab: click \"Get New Access Token\", then \"Use Token\". Each create uses mobile number 1234567890. A second create with the same number returns 400 (already registered): run Accounts → Delete data first, or restart accounts. To see 403, remove the role from the client or user in Keycloak, get a new token and send the request again.",
+			"description": "Part 09: the gateway is an OAuth2 resource server. GET calls are open. POST/PUT/DELETE need a JWT with the role ACCOUNTS, CARDS or LOANS. The Client Credentials and Authorization Code requests use the OAuth 2.0 auth tab: click \"Get New Access Token\", then \"Use Token\". Each create uses mobile number 1234567890. A second create with the same number returns 400 (already registered): run Accounts → Delete data first, or restart accounts. To see 403, remove the role from the client or user in Keycloak, get a new token and send the request again. After a new Kubernetes or Helm install, Keycloak is empty: create the clients, roles and secrets again (part 12 note 03). The Authorization Code requests also need the peoplebank-callcenter-ac client and a user with the roles.",
 			"item": [
 				{
 					"name": "Accounts contact-info - GET is open",

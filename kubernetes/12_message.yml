@@ -1,0 +1,83 @@
+# Message service: reads the new-account events from Kafka, "sends" the email and SMS (it only
+# logs them), then publishes the account number back to accounts. It talks only to Kafka and
+# grafana-lgtm: no config server and no Eureka, the same as in Docker Compose.
+# No Service: nothing calls it over HTTP. Port 9010 is declared only for the probes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: message-deployment
+  namespace: peoplebank
+  labels:
+    app: message
+    app.kubernetes.io/name: message
+    app.kubernetes.io/part-of: peoplebank
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: message
+  template:
+    metadata:
+      labels:
+        app: message
+        app.kubernetes.io/name: message
+        app.kubernetes.io/part-of: peoplebank
+    spec:
+      containers:
+        - name: message
+          image: vikas9dev/message:s14
+          # The s14 tag is rebuilt under the same name, so check Docker Hub for a newer image on every
+          # start. Images built only on your machine (no --push) need IfNotPresent instead.
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 9010
+          env:
+            - name: SPRING_APPLICATION_NAME
+              value: "message"
+            - name: SPRING_CLOUD_STREAM_KAFKA_BINDER_BROKERS
+              valueFrom:
+                configMapKeyRef:
+                  name: peoplebank-configmap
+                  key: KAFKA_BROKER
+            - name: MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: peoplebank-configmap
+                  key: OTLP_TRACES_ENDPOINT
+            - name: MANAGEMENT_OPENTELEMETRY_LOGGING_EXPORT_OTLP_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: peoplebank-configmap
+                  key: OTLP_LOGS_ENDPOINT
+            - name: MANAGEMENT_OTLP_METRICS_EXPORT_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: peoplebank-configmap
+                  key: OTLP_METRICS_ENDPOINT
+          # Same memory limit as Docker Compose (700m).
+          resources:
+            requests:
+              cpu: 250m
+              memory: 384Mi
+            limits:
+              cpu: 500m
+              memory: 700Mi
+          # Spring Boot Actuator probe endpoints (management.endpoint.health.probes.enabled).
+          # The startup probe gives the app time to start; the other two begin after it passes.
+          startupProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 9010
+            failureThreshold: 30
+            periodSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 9010
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 9010
+            periodSeconds: 15

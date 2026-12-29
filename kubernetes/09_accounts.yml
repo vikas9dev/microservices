@@ -1,0 +1,116 @@
+# Accounts service. It calls loans and cards, and it publishes and reads Kafka events.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: accounts-deployment
+  namespace: peoplebank
+  labels:
+    app: accounts
+    app.kubernetes.io/name: accounts
+    app.kubernetes.io/part-of: peoplebank
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: accounts
+  template:
+    metadata:
+      labels:
+        app: accounts
+        app.kubernetes.io/name: accounts
+        app.kubernetes.io/part-of: peoplebank
+    spec:
+      containers:
+        - name: accounts
+          image: vikas9dev/accounts:s14
+          # The s14 tag is rebuilt under the same name, so check Docker Hub for a newer image on every
+          # start. Images built only on your machine (no --push) need IfNotPresent instead.
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: SPRING_APPLICATION_NAME
+              value: "accounts"
+            - name: SPRING_PROFILES_ACTIVE
+              valueFrom:
+                configMapKeyRef:
+                  name: peoplebank-configmap
+                  key: SPRING_PROFILES_ACTIVE
+            - name: SPRING_CONFIG_IMPORT
+              valueFrom:
+                configMapKeyRef:
+                  name: peoplebank-configmap
+                  key: SPRING_CONFIG_IMPORT
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              valueFrom:
+                configMapKeyRef:
+                  name: peoplebank-configmap
+                  key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+            - name: SPRING_CLOUD_STREAM_KAFKA_BINDER_BROKERS
+              valueFrom:
+                configMapKeyRef:
+                  name: peoplebank-configmap
+                  key: KAFKA_BROKER
+            - name: MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: peoplebank-configmap
+                  key: OTLP_TRACES_ENDPOINT
+            - name: MANAGEMENT_OPENTELEMETRY_LOGGING_EXPORT_OTLP_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: peoplebank-configmap
+                  key: OTLP_LOGS_ENDPOINT
+            - name: MANAGEMENT_OTLP_METRICS_EXPORT_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: peoplebank-configmap
+                  key: OTLP_METRICS_ENDPOINT
+          # Same memory limit as Docker Compose (700m).
+          resources:
+            requests:
+              cpu: 250m
+              memory: 384Mi
+            limits:
+              cpu: 500m
+              memory: 700Mi
+          # Spring Boot Actuator probe endpoints (management.endpoint.health.probes.enabled).
+          # The startup probe gives the app time to start; the other two begin after it passes.
+          startupProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            failureThreshold: 60
+            periodSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            periodSeconds: 15
+---
+# ClusterIP: reachable only inside the cluster. Since part 09 the Docker Compose setup publishes
+# no host port for this service either: clients go through the gateway.
+apiVersion: v1
+kind: Service
+metadata:
+  name: accounts
+  namespace: peoplebank
+  labels:
+    app: accounts
+    app.kubernetes.io/name: accounts
+    app.kubernetes.io/part-of: peoplebank
+spec:
+  selector:
+    app: accounts
+  type: ClusterIP
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: 8080
