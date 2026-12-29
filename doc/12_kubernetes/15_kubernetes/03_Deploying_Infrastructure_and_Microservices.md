@@ -334,18 +334,25 @@ Grafana LGTM starts several tools in one container, so start-up is slow. With on
 It is like a probation period for a new employee.
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'actorBkg':'#7C3AED','actorBorder':'#7C3AED','actorTextColor':'#fff','actorLineColor':'#94A3B8','signalColor':'#94A3B8','signalTextColor':'#94A3B8','noteBkgColor':'#0891B2','noteTextColor':'#fff','noteBorderColor':'#0891B2','loopTextColor':'#fff','labelBoxBkgColor':'#D97706','labelBoxBorderColor':'#D97706','labelTextColor':'#fff'}}}%%
 sequenceDiagram
     participant K as kubelet
     participant C as Container
-    loop every 5 s, up to 30 tries
-        K->>C: startupProbe GET /api/health
-        C-->>K: no answer (still starting)
+    rect rgba(220,38,38,0.25)
+        loop every 5 s, up to 30 tries
+            K->>C: startupProbe GET /api/health
+            C-->>K: no answer (still starting)
+        end
     end
-    K->>C: startupProbe GET /api/health
-    C-->>K: 200 OK
-    Note over K,C: startup probe done
-    K->>C: readinessProbe every 10 s
-    K->>C: livenessProbe every 15 s
+    rect rgba(5,150,105,0.25)
+        K->>C: startupProbe GET /api/health
+        C-->>K: 200 OK
+        Note over K,C: startup probe done
+    end
+    rect rgba(37,99,235,0.25)
+        K->>C: readinessProbe every 10 s
+        K->>C: livenessProbe every 15 s
+    end
 ```
 
 ### The Service is a LoadBalancer
