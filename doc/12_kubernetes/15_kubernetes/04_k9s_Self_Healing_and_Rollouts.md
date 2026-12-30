@@ -87,6 +87,38 @@ On macOS:
 brew install derailed/k9s/k9s
 ```
 
+<details>
+<summary>🐧 Commands to install k9s on Linux / Ubuntu (no sudo)</summary>
+
+These commands take the latest release from the k9s GitHub page, check it, and put it in `~/.local/bin`. This is the same folder as `kubectl` in note 2.
+
+```bash
+cd /tmp
+V=$(curl -fsSL https://api.github.com/repos/derailed/k9s/releases/latest | grep -m1 '"tag_name"' | cut -d'"' -f4)
+echo "k9s $V"                                          # e.g. k9s v0.60.0
+curl -fsSLO "https://github.com/derailed/k9s/releases/download/${V}/k9s_Linux_amd64.tar.gz"
+curl -fsSLO "https://github.com/derailed/k9s/releases/download/${V}/checksums.sha256"
+grep ' k9s_Linux_amd64.tar.gz$' checksums.sha256 | sha256sum --check   # must print: OK
+tar -xzf k9s_Linux_amd64.tar.gz k9s
+mkdir -p ~/.local/bin
+install -m 0755 k9s ~/.local/bin/k9s
+rm k9s k9s_Linux_amd64.tar.gz checksums.sha256
+k9s version --short
+```
+
+| Line | Why |
+|---|---|
+| `releases/latest` | Finds the newest version tag, so the commands do not go out of date |
+| `checksums.sha256` | One file with the checksum of every download. `grep` picks our file's line, and `sha256sum --check` checks it. Stop if it does not print `OK` |
+| `tar -xzf … k9s` | Takes only the `k9s` program out of the archive (it also has a README and a licence) |
+| `~/.local/bin` | No `sudo` needed. If `k9s` is not found, open a new terminal |
+
+- On an ARM laptop, change `amd64` to `arm64` in both places.
+- Other ways: `brew install derailed/k9s/k9s` works on Linux too (if you use Homebrew), and `sudo snap install k9s --devmode` uses Snap.
+- To update later, run the same commands again.
+
+</details>
+
 Check the install with `k9s version`. If it prints the version, the install worked.
 
 ### Which cluster does k9s use?
