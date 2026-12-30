@@ -99,6 +99,36 @@ There are two ways to talk to a cluster: an admin UI (User Interface) and the `k
 | macOS, Windows | Yes. It is installed when Docker Desktop creates the cluster |
 | Linux | No. Install it yourself from the Kubernetes install guide |
 
+<details>
+<summary>🐧 Commands to install <code>kubectl</code> on Linux (no sudo)</summary>
+
+First, find the cluster's Kubernetes version. Docker Desktop shows it in the **Kubernetes** view, for example `v1.36.4`. Install the `kubectl` release with the **same minor version** (`1.36`). `kubectl` is supported only within one minor version of the cluster, so the newest `kubectl` can be too new.
+
+```bash
+K8S_MINOR=1.36                                   # the cluster's minor version
+V=$(curl -fsSL https://dl.k8s.io/release/stable-${K8S_MINOR}.txt)   # latest patch, e.g. v1.36.8
+cd /tmp
+curl -fsSLO "https://dl.k8s.io/release/${V}/bin/linux/amd64/kubectl"
+curl -fsSLO "https://dl.k8s.io/release/${V}/bin/linux/amd64/kubectl.sha256"
+echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check   # must print: kubectl: OK
+mkdir -p ~/.local/bin
+install -m 0755 kubectl ~/.local/bin/kubectl
+rm kubectl kubectl.sha256
+kubectl version --client
+```
+
+| Line | Why |
+|---|---|
+| `stable-1.36.txt` | Gives the latest patch release of 1.36. `stable.txt` gives the newest release of all, which may be too new for the cluster |
+| `sha256sum --check` | Checks that the download is complete and not changed. Stop if it does not print `kubectl: OK` |
+| `~/.local/bin` | A folder in your home, so no `sudo` is needed. Ubuntu adds it to `PATH` when it exists. If `kubectl` is still not found, open a new terminal |
+
+- On an ARM (Advanced RISC Machine) laptop, change `amd64` to `arm64` in both URLs.
+- With `sudo`, you can install it for all users instead: `sudo install -m 0755 kubectl /usr/local/bin/kubectl`.
+- When Docker Desktop later moves the cluster to a new minor version, install the matching `kubectl` again.
+
+</details>
+
 Run these commands to check the setup:
 
 ```bash
