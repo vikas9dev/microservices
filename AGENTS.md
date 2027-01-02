@@ -16,7 +16,7 @@ The course's own code is at <https://github.com/eazybytes/microservices>. Check 
 | `message/` | Message service: reads account events from the broker (RabbitMQ in part 10, Kafka from part 11 on) and sends email/SMS (from part 10 on) |
 | `docker-compose/` | One `compose.yml` + `common-config.yml`; env files pick the profile: `.env` (default), `qa.env`, `prod.env` (parts 03–13; removed in part 14) |
 | `kubernetes/` | Kubernetes manifests `00_namespace.yml` … `13_gateway.yml` for the whole stack, and a README (parts 12–13; removed in part 14) |
-| `helm/` | Helm charts: library chart `peoplebank-common`, one chart per service in `peoplebank-services/`, and the umbrella chart `peoplebank-platform` that you install (from part 13 on; from part 14 on the only way to run the stack) |
+| `helm/` | Helm charts: library chart `peoplebank-common`, one chart per service in `peoplebank-services/`, and the umbrella chart `peoplebank-platform` that you install (from part 13 on; from part 14 on the only way to run the stack). From part 14 on also `keycloak-setup.sh`, which re-creates the Keycloak clients, roles and user in the cluster (it replaces `docker-compose/keycloak-setup.sh`) |
 | `build-scripts/` | `build-images.sh` / `.cmd`: build (and push) all Jib images in one command (from part 03 on) |
 | `doc/` | Course notes, one folder per course part (`01_foundations/`, `02_containers_and_cloud_native/`, …) |
 | `.github/workflows/` | CI — currently the forward-merge workflow (see §3) |
