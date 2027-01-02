@@ -5,7 +5,7 @@
 > ⬅️ Previous: [OpenID Connect and Keycloak](02_OpenID_Connect_and_Keycloak.md)  
 > ➡️ Next: [Gateway as OAuth2 Resource Server](04_Gateway_as_OAuth2_Resource_Server.md)
 
-> 💡 **The repo has this setup.** The `keycloak` service is in `docker-compose/compose.yml`. The token request is in `Microservices.postman_collection.json`, folder **Keycloak**, request **Client Credentials - Access Token**. The client itself (`peoplebank-callcenter-cc`) is not in the repo. You create it by hand in the Keycloak admin console, as this note shows.
+> 💡 **The repo has this setup.** The `keycloak` service is in `docker-compose/compose.yml`. The token request is in `Microservices.postman_collection.json`, folder **Keycloak**, request **Client Credentials - Access Token**. This note creates the client (`peoplebank-callcenter-cc`) by hand in the Keycloak admin console, so you learn each step. To skip the clicks later, run `./docker-compose/keycloak-setup.sh` (Git Bash on Windows). It creates this client, plus the roles, the second client and the user from notes 4 and 5, skips anything that already exists, and prints the client secrets for Postman.
 
 ## Contents
 
