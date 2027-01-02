@@ -445,6 +445,14 @@ The rest is familiar: resources (`500m`/`512Mi` request, `"1"`/`1Gi` limit) and 
 
 `args` passes arguments to the container at start, like `command` in Docker Compose. `start-dev` is development mode: almost no setup. But it keeps its data **inside the container**. When the pod restarts, every client, role and user you created is gone.
 
+> ⚠️ **Re-create the Keycloak setup after each restart.** Run this from the repo root (Git Bash on Windows):
+>
+> ```bash
+> KEYCLOAK_NAMESPACE=peoplebank ./docker-compose/keycloak-setup.sh
+> ```
+>
+> It runs Keycloak's admin CLI inside the pod with `kubectl exec`. It creates the roles `ACCOUNTS`, `CARDS` and `LOANS`, the clients `peoplebank-callcenter-cc` and `peoplebank-callcenter-ac`, and the user `priya` (part 09). It skips anything that already exists. Keycloak makes **new client secrets** each time, so copy the printed values into the Postman variables `cc-client-secret` and `ac-client-secret`.
+
 ### `valueFrom` + `secretKeyRef`
 
 ```yaml
