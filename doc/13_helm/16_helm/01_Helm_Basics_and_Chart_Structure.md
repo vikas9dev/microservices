@@ -208,7 +208,7 @@ The next note explains this picture in detail.
 ### Where charts are stored
 
 - Today charts are often stored in **OCI (Open Container Initiative) registries**. These are the same registries that hold Docker images: Docker Hub, GitHub Container Registry, Amazon ECR (Elastic Container Registry).
-- To find public charts, use **Artifact Hub** (`artifacthub.io`). Choose **Browse all packages**, then filter by kind **Helm charts** and **Official**.
+- To find public charts, use **[Artifact Hub](https://artifacthub.io/)**. Choose **Browse all packages**, then filter by kind **Helm charts** and **Official**.
 - Example: to run HashiCorp Vault in Kubernetes, you do not write a chart. You use the official chart from Artifact Hub and follow its instructions.
 
 ### Rollback: kubectl vs Helm
@@ -225,7 +225,7 @@ Note 4 shows `helm upgrade`, `helm history` and `helm rollback` on the real Peop
 
 ## 6. 🛠️ Installing Helm
 
-The install steps are on `helm.sh`. Pick the command for your OS (Operating System):
+The install steps are on [helm.sh](https://helm.sh/docs/intro/install/). Pick the command for your OS (Operating System):
 
 | OS | Command |
 |---|---|
@@ -268,11 +268,13 @@ Helm uses the **same connection details as `kubectl`** (your kubeconfig file). S
 helm search hub podinfo
 ```
 
-This searches Artifact Hub. The lecture gets two results.
+This searches [Artifact Hub](https://artifacthub.io/). The lecture gets two results.
 
 ### Step 2 — Install it
 
-You can also install straight from the OCI registry path:
+There are two ways to install the chart. Pick **one**. Both create a release named `my-podinfo`, so a second install with the same name fails with `cannot re-use a name that is still in use`.
+
+#### Option A — From the OCI registry (no repo setup)
 
 ```bash
 helm install my-podinfo oci://ghcr.io/stefanprodan/charts/podinfo --version <version>
@@ -283,6 +285,24 @@ helm install my-podinfo oci://ghcr.io/stefanprodan/charts/podinfo --version <ver
 | `my-podinfo` | The **release name**. You choose it |
 | `oci://ghcr.io/stefanprodan/charts/podinfo` | Registry (`ghcr.io`), user, then the chart name |
 | `--version <version>` | The chart version. Use the one on the podinfo docs page |
+
+#### Option B — From a chart repository
+
+This is the way Artifact Hub shows under **Install**. First add the repository, then install from it:
+
+```bash
+helm repo add podinfo https://stefanprodan.github.io/podinfo
+helm repo update
+helm install my-podinfo podinfo/podinfo --version <version>
+```
+
+| Command | What it does |
+|---|---|
+| `helm repo add podinfo <url>` | Saves the repository on your machine under the local name `podinfo` |
+| `helm repo update` | Downloads the latest chart list from every added repository |
+| `podinfo/podinfo` | `<repo name>/<chart name>`: the chart `podinfo` from the repo you named `podinfo` |
+
+> ⚠️ If you skip `helm repo add`, the install fails with `Error: INSTALLATION FAILED: repo podinfo not found`. `helm search hub` only searches Artifact Hub. It does not add any repository on your machine. Option A needs no `repo add`, because the `oci://` path already says where the chart is.
 
 The output says the chart was pulled and deployed. At the end it prints **NOTES**: a command to reach the app.
 
