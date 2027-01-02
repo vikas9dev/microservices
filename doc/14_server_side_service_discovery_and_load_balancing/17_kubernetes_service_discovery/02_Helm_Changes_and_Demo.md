@@ -462,6 +462,14 @@ Keycloak has no volume, so a new install starts empty. (Kubernetes has persisten
 4. **Service accounts roles** → **Assign role** → pick the three realm roles.
 5. Copy the client secret. In Postman, paste it into the `cc-client-secret` variable (it replaces `<client-secret>` from the last install).
 
+> 💡 **Faster: run the setup script.** From the repo root (Git Bash on Windows):
+>
+> ```bash
+> ./helm/keycloak-setup.sh
+> ```
+>
+> It does steps 2–4 for you, plus the authorization code client `peoplebank-callcenter-ac` and the user `priya` from part 09. It skips anything that already exists, and prints the new `cc-client-secret` and `ac-client-secret` for Postman. It replaces `docker-compose/keycloak-setup.sh`, which part 14 removed with the rest of `docker-compose/`.
+
 ---
 
 ## 10. ⚖️ Demo — Load Balancing Across Two accounts Pods

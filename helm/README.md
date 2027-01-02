@@ -117,6 +117,19 @@ If you changed a service chart (for example the gateway image tag), run
 | Grafana | <http://localhost:3000> (admin / admin) |
 | Config server | <http://localhost:8071> |
 
-accounts, loans and cards are ClusterIP: call them through the gateway. Keycloak has no
-volume, so after a new install or a pod restart create the client and roles again (see the
-part 09 notes). Only one release at a time can hold these host ports.
+accounts, loans and cards are ClusterIP: call them through the gateway. Only one release at
+a time can hold these host ports.
+
+## Keycloak setup
+
+Keycloak runs `start-dev` with no volume, so its clients, roles and user are lost after a new
+install or a pod restart. Re-create them from the repo root (Git Bash on Windows):
+
+```bash
+./helm/keycloak-setup.sh
+```
+
+It creates the roles `ACCOUNTS`, `CARDS` and `LOANS`, the clients `peoplebank-callcenter-cc`
+and `peoplebank-callcenter-ac`, and the user `priya` (part 09), and skips anything that
+already exists. Keycloak makes new client secrets each time: copy the printed values into the
+Postman variables `cc-client-secret` and `ac-client-secret`.
