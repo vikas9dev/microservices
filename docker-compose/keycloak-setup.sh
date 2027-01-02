@@ -9,11 +9,17 @@
 # Keycloak creates the client secrets. The script prints them at the end for Postman.
 # No secret is stored in this repo.
 #
-# Usage (Keycloak must be running, e.g. after `docker compose up -d`):
-#   ./keycloak-setup.sh
+# Usage (Keycloak must be running):
+#   ./keycloak-setup.sh                                  # Docker Compose (docker compose up -d)
+#   KEYCLOAK_NAMESPACE=peoplebank ./keycloak-setup.sh    # Kubernetes (Deployment keycloak-deployment)
+#
+# In Kubernetes, Keycloak runs `start-dev` with no volume, so this setup is lost when the pod
+# restarts. Run the script again after each restart; the client secrets change each time.
 #
 # Optional environment variables:
-#   KEYCLOAK_CONTAINER       container name             (default: keycloak)
+#   KEYCLOAK_NAMESPACE       Kubernetes namespace; set it to use kubectl instead of docker
+#   KEYCLOAK_DEPLOYMENT      Kubernetes Deployment name (default: keycloak-deployment)
+#   KEYCLOAK_CONTAINER       Docker container name      (default: keycloak)
 #   KEYCLOAK_ADMIN           admin user                 (default: admin, same as compose.yml)
 #   KEYCLOAK_ADMIN_PASSWORD  admin password             (default: admin, same as compose.yml)
 #   PEOPLEBANK_USER_PASSWORD password for the user priya (asked for if not set)
@@ -21,6 +27,8 @@
 set -euo pipefail
 
 CONTAINER="${KEYCLOAK_CONTAINER:-keycloak}"
+NAMESPACE="${KEYCLOAK_NAMESPACE:-}"
+DEPLOYMENT="${KEYCLOAK_DEPLOYMENT:-keycloak-deployment}"
 ADMIN_USER="${KEYCLOAK_ADMIN:-admin}"
 ADMIN_PASSWORD="${KEYCLOAK_ADMIN_PASSWORD:-admin}"
 REALM="master"
@@ -29,9 +37,19 @@ CC_CLIENT="peoplebank-callcenter-cc"
 AC_CLIENT="peoplebank-callcenter-ac"
 END_USER="priya"
 
-# Run kcadm.sh inside the container. Its login config goes to /tmp, not the image's home folder.
+# Git Bash on Windows rewrites arguments that start with / (like /opt/...) into Windows paths.
+# This turns that off. It changes nothing on Linux or macOS.
+export MSYS_NO_PATHCONV=1
+
+# Run kcadm.sh inside the container (Docker) or the pod (Kubernetes).
+# Its login config goes to /tmp, not the image's home folder.
 kcadm() {
-    docker exec "$CONTAINER" /opt/keycloak/bin/kcadm.sh "$@" --config /tmp/kcadm.config
+    if [ -n "$NAMESPACE" ]; then
+        kubectl exec -n "$NAMESPACE" "deploy/$DEPLOYMENT" -- \
+            /opt/keycloak/bin/kcadm.sh "$@" --config /tmp/kcadm.config
+    else
+        docker exec "$CONTAINER" /opt/keycloak/bin/kcadm.sh "$@" --config /tmp/kcadm.config
+    fi
 }
 
 # Print the internal id of a client, or nothing if the client does not exist.
@@ -39,12 +57,21 @@ client_id_of() {
     kcadm get clients -r "$REALM" -q "clientId=$1" --fields id --format csv --noquotes
 }
 
-if ! docker ps --format '{{.Names}}' | grep -qx "$CONTAINER"; then
-    echo "Container '$CONTAINER' is not running. Start it first: docker compose up -d" >&2
-    exit 1
+if [ -n "$NAMESPACE" ]; then
+    if ! kubectl get deployment "$DEPLOYMENT" -n "$NAMESPACE" >/dev/null 2>&1; then
+        echo "Deployment '$DEPLOYMENT' not found in namespace '$NAMESPACE'. Install the chart first." >&2
+        exit 1
+    fi
+    TARGET="deployment/$DEPLOYMENT (namespace $NAMESPACE)"
+else
+    if ! docker ps --format '{{.Names}}' | grep -qx "$CONTAINER"; then
+        echo "Container '$CONTAINER' is not running. Start it first: docker compose up -d" >&2
+        exit 1
+    fi
+    TARGET="container $CONTAINER"
 fi
 
-echo "Waiting for Keycloak in '$CONTAINER' ..."
+echo "Waiting for Keycloak in $TARGET ..."
 for attempt in $(seq 1 60); do
     if kcadm config credentials --server http://localhost:8080 --realm master \
         --user "$ADMIN_USER" --password "$ADMIN_PASSWORD" >/dev/null 2>&1; then
