@@ -1,0 +1,54 @@
+# Defaults for this chart. peoplebank-platform can override any of them under the
+# chart's name (for example "accounts: {replicaCount: 2}"). The chart also needs
+# .Values.global from peoplebank-platform: installed on its own, it stops with a clear error.
+#
+# Spring Cloud Kubernetes discovery server (replaces Eureka from part 14). It has no registry
+# of its own: it reads Pods, Services and Endpoints from the Kubernetes API (so it needs the
+# ServiceAccount and Role in templates/rbac.yaml) and serves them over HTTP to the services
+# that use spring-cloud-starter-kubernetes-discoveryclient. Services do not register with it.
+# The names match the upstream manifest in the Spring Cloud Kubernetes docs.
+
+deploymentName: spring-cloud-kubernetes-discoveryserver-deployment
+serviceName: spring-cloud-kubernetes-discoveryserver
+appLabel: spring-cloud-kubernetes-discoveryserver
+serviceAccountName: spring-cloud-kubernetes-discoveryserver
+# No springApplicationName: this is a ready-made image, not one of our apps.
+
+replicaCount: 1
+
+image:
+  # Built and published by the Spring Cloud Kubernetes team, so there is no discoveryserver/
+  # folder and no Jib build in this repo.
+  repository: springcloud/spring-cloud-kubernetes-discoveryserver
+  tag: 3.1.0
+  # A fixed release tag that never changes, so the local copy is enough.
+  pullPolicy: IfNotPresent
+
+containerPort: 8761
+
+# Only reachable inside the cluster, at http://spring-cloud-kubernetes-discoveryserver:80
+# (global.discoveryServerUrl in peoplebank-platform/values.yaml).
+service:
+  port: 80
+  targetPort: 8761
+
+# Upstream image: none of the PeopleBank environment variables apply to it.
+profileEnabled: false
+configImportEnabled: false
+discoveryEnabled: false
+jwkEnabled: false
+redisEnabled: false
+kafkaEnabled: false
+otelEnabled: false
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 384Mi
+  limits:
+    cpu: 500m
+    memory: 700Mi
+
+startupProbe:
+  failureThreshold: 30
+  periodSeconds: 5

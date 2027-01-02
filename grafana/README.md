@@ -15,6 +15,6 @@
 
 ## Import it
 
-1. Start the stack: `cd docker-compose && docker compose up -d`.
+1. Start the stack with Helm: see [`helm/README.md`](../helm/README.md).
 2. Open Grafana at <http://localhost:3000> (login `admin` / `admin`).
 3. Go to **Dashboards → New → Import**, upload the JSON file and pick the Prometheus and Loki data sources.

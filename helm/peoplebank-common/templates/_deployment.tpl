@@ -6,9 +6,10 @@ Without it the chart stops with a clear error, instead of rendering a
 Deployment that points to a ConfigMap that does not exist.
 
 Each service chart picks its environment variables with on/off flags in its
-values.yaml (profileEnabled, configImportEnabled, eurekaEnabled, jwkEnabled,
+values.yaml (profileEnabled, configImportEnabled, discoveryEnabled, jwkEnabled,
 redisEnabled, kafkaEnabled, otelEnabled). The values come from the shared
 ConfigMap. containerPort turns on the container port and the three probes.
+serviceAccountName (discovery server only) runs the pod under that ServiceAccount.
 */}}
 {{- define "peoplebank.deployment" -}}
 {{- if not .Values.global }}
@@ -31,6 +32,10 @@ spec:
       labels:
         {{- include "peoplebank.podLabels" (dict "ctx" . "name" .Values.appLabel) | nindent 8 }}
     spec:
+      {{- /* Only the discovery server sets one: its ServiceAccount may read the Kubernetes API. */}}
+      {{- with .Values.serviceAccountName }}
+      serviceAccountName: {{ . }}
+      {{- end }}
       containers:
         - name: {{ .Values.appLabel }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -63,12 +68,12 @@ spec:
                   name: {{ .Values.global.configMapName }}
                   key: SPRING_CONFIG_IMPORT
             {{- end }}
-            {{- if .Values.eurekaEnabled }}
-            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+            {{- if .Values.discoveryEnabled }}
+            - name: SPRING_CLOUD_KUBERNETES_DISCOVERY_DISCOVERY_SERVER_URL
               valueFrom:
                 configMapKeyRef:
                   name: {{ .Values.global.configMapName }}
-                  key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+                  key: SPRING_CLOUD_KUBERNETES_DISCOVERY_DISCOVERY_SERVER_URL
             {{- end }}
             {{- if .Values.jwkEnabled }}
             - name: SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK-SET-URI

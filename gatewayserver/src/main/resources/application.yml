@@ -10,17 +10,18 @@ spring:
     gateway:
       server:
         webflux:
-          discovery:
-            locator:
-              # false: no default /<service>/** routes from Eureka. Only the custom
-              # /peoplebank/<service>/** routes in GatewayserverApplication stay.
-              enabled: false
-              lowerCaseServiceId: true
           # HTTP timeouts for every route. Without them, a slow service keeps the
           # gateway thread waiting with no limit.
           httpclient:
             connect-timeout: 1000   # ms to open the connection
             response-timeout: 10s   # max wait for the response
+    # Service discovery on Kubernetes (part 14), in place of Eureka. The gateway is the edge
+    # server, so it turns discovery on explicitly. all-namespaces: also find services in
+    # other namespaces.
+    kubernetes:
+      discovery:
+        all-namespaces: true
+        enabled: true
   # Security: the gateway is an OAuth2 resource server. It downloads Keycloak's public keys
   # (the JWK set) from this URL and uses them to check the signature of each JWT access token.
   security:
