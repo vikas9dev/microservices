@@ -279,6 +279,26 @@ But what are `.name` and `.ctx`? The answer is in how it is called, for example 
 | `dict` builds a small dictionary (a `Map` in Java) | We pass one map with two entries |
 | `"ctx" .` holds the whole Helm context. `"name" .Values.appLabel` holds the component name | Inside, `.name` reads the name and `.ctx` reads the context |
 
+The map that `dict "ctx" . "name" .Values.appLabel` builds, when the accounts chart calls it:
+
+| Key | Value passed in | Read inside the template as | Value for accounts |
+|---|---|---|---|
+| `ctx` | `.` (the whole Helm context) | `.ctx` | The full context: `.Release`, `.Chart`, `.Values` of the accounts chart |
+| `name` | `.Values.appLabel` | `.name` | `accounts` |
+
+In Java it would look like `Map.of("ctx", context, "name", "accounts")`.
+
+> 💡 **What `| nindent 4` does:** `include` returns plain text with no indent. `nindent 4` adds a **new line** first, then puts **4 spaces** in front of **every** line of that text. YAML uses spaces to decide where a line belongs, so this places the labels under `labels:`. The `-` in `{{-` removes the line break before the tag, and `nindent` adds one clean line break back.
+>
+> ```yaml
+> metadata:
+>   labels:
+>     app: accounts                       # 4 spaces, added by nindent 4
+>     app.kubernetes.io/name: accounts
+> ```
+>
+> `indent 4` does the same but adds **no** new line first. The full indent rule comes later, in the Service template.
+
 `.ctx` is then handed to `peoplebank.commonLabels`, which needs the full context.
 
 Why no dashes on `{{ include "peoplebank.commonLabels" .ctx }}`? It already starts at the beginning of a line. And `commonLabels` trims itself with its own dashes.

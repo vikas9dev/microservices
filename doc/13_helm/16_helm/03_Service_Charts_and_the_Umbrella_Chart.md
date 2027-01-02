@@ -120,6 +120,27 @@ cd helm/peoplebank-services/accounts
 helm dependency build .
 ```
 
+> ⚠️ **Do this for all 7 service charts, not only accounts:** accounts, loans, cards, configserver, eurekaserver, gatewayserver and message. Each one depends on `peoplebank-common` and has its own empty `charts/` folder. To build them all in one go, with the platform chart last, run this from the repo root (Git Bash on Windows):
+>
+> ```bash
+> cd helm
+> for d in peoplebank-services/*/ peoplebank-platform; do
+>   (cd "$d" && helm dependency build .)
+> done
+> ```
+>
+> On Windows **Command Prompt**, run this from the repo root instead:
+>
+> ```bat
+> cd helm
+> for /d %d in (peoplebank-services\*) do helm dependency build "%d"
+> helm dependency build peoplebank-platform
+> ```
+>
+> In a `.bat` file, write `%%d` instead of `%d`.
+>
+> [§12 Build the Platform Chart](#12--build-the-platform-chart) explains why the platform chart must come last.
+
 After the build, two things appear:
 
 | Output | What it is |
